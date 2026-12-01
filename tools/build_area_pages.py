@@ -38,7 +38,7 @@ SPLIT_MAP = ROOT / "assets" / "split-map.json"
 TRIPS_HTML = ROOT / "east-japan-dog-trips.html"
 OUT_DIR = ROOT / "areas"
 SITEMAP = ROOT / "sitemap.xml"
-CSS_HREF = "../assets/area-pages.css?v=20261019a"
+CSS_HREF = "../assets/area-pages.css?v=20261202a"
 
 MIN_ITEMS = 8          # これ以上の掲載がある県・市町村・観光地だけページを作る
 NEAR_SPOT_KM = 5.0     # 宿カードに「近くのおでかけ先」を出す距離(直線)
@@ -276,6 +276,14 @@ def read_cards(path, pattern):
     return cards
 
 
+def card_photos(card):
+    """おでかけカードに施設の許諾写真の区画があれば、地域ページ用(areas/ から見た相対パス)に直して返す。2026-12-02"""
+    m = re.search(r"<!-- wanko-facility-photos:[^:]+:start -->.*?<!-- wanko-facility-photos:[^:]+:end -->", card, re.S)
+    if not m:
+        return ""
+    return m.group(0).replace(' src="assets/', ' src="../assets/')
+
+
 def card_ad(card):
     """カードの中の広告ボタン(既存の URL と文言)を、そのまま取り出す。無ければ None。"""
     for m in re.finditer(r"<a\b([^>]*)>([^<]*)</a>", card):
@@ -332,6 +340,7 @@ def load():
             "kinds": [k for k in KIND_LABELS if k in (p.get("kinds") or [])],
             "checked": card_checked(card, kind) or (p.get("checked_at") or ""),
             "ad": card_ad(card) if kind == "lodging" else None,
+            "photos": card_photos(card) if kind == "spot" else "",
             "plan": ("route-planner/?dest=%s" % p["id"]) in card,
             "point": usable_point(p.get("geocode")),
             "exact": (p.get("geocode") or {}).get("precision") == "facility" and usable_point(p.get("geocode")) is not None,
@@ -516,6 +525,8 @@ def render_card(it, near, hl, local_ids=()):
         out.append('<ul class="ar-tags">%s</ul>' % "".join("<li>%s</li>" % E(t) for t in tags))
     if it["theme"]:
         out.append('<p class="ar-theme">%s</p>' % E(it["theme"]))
+    if it.get("photos"):
+        out.append(it["photos"])
     if it["facts"]:
         out.append('<dl class="ar-facts">%s</dl>' % "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (E(k), E(v)) for k, v in it["facts"]))
     if it["id"] in near:

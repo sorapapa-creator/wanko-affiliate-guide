@@ -90,3 +90,5 @@
   .ar-summary a{flex:1 1 100%}
   .ar-pref .ar-btn,.ar-more .ar-btn,.ar-rows-more .ar-btn{width:100%}
 }
+/* 2026-12-02 おでかけカードの施設写真(許諾済み) */
+.ar-card .facility-photos{margin:10px 0 8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;align-items:start}.ar-card .facility-photo{margin:0}.ar-card .facility-photo-credit{grid-column:1/-1}.ar-card .facility-photos img{display:block;width:100%;height:auto;border-radius:12px}.ar-card .facility-photos figcaption{font-size:.82rem;color:#6f665d;margin:4px 2px 0}.ar-card .facility-photo-credit{margin:4px 0 0;font-size:.78rem;color:#6f665d}
