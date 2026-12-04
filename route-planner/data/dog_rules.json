@@ -73,11 +73,11 @@
    "body_sha256": "484208ee694d004d74731981a0cb13d92911c5273ad3a1d5f7d86b30d025f0bb"
   },
   "p-3ce4269772": {
-   "mode": "unknown",
-   "text": "",
+   "mode": "manual",
+   "text": "大型犬も可、多頭も可(施設への確認 2026-12-04)。頭数は小型犬（10kg未満）4頭・中型犬（10〜20kg未満）3頭・大型犬（20kg以上）2頭までで、1人2頭・1室4頭まで(公式確認 2026-10-03)。",
    "source_url": "https://www.resol-no-mori.com/dearwan/stay/",
    "checked_at": null,
-   "body_sha256": "6f37a40d8449b94eae7b4f06365025025d21eb0137140c6966089cec7b5449d3"
+   "body_sha256": "b94abf2263f49a0160a97fc92382ce9e1bc699cf5b49eb1c90ea7fcfa6acbdb4"
   },
   "tsukubasan": {
    "mode": "manual",
