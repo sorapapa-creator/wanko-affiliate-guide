@@ -590,8 +590,7 @@
   .arrive-lead-opts span { font-size: .75rem; color: var(--muted); white-space: nowrap; }
   .arrive-lead-opts button[aria-pressed="true"] { background: var(--site-green); border-color: var(--site-green); color: #fff; }
   .arrive-lead-opts button[aria-pressed="true"] span { color: #fff; }
-  .arrive-lead-opts button { position: relative; }
-  .arrive-lead-opts button[aria-pressed="true"]::before { content: "✓"; position: absolute; top: 2px; left: 6px; font-size: .75rem; font-weight: 700; line-height: 1.2; }
+  .arrive-lead-opts button[aria-pressed="true"] span::before { content: "✓ "; font-weight: 700; }
   .arrive-lead-ci { margin-left: 8px; font-size: .8rem; font-weight: 400; color: var(--muted); white-space: nowrap; }
   .arrive-lead-opts button:focus-visible { outline: 3px solid #b27048; outline-offset: 2px; }
   @media (prefers-color-scheme: dark) {
