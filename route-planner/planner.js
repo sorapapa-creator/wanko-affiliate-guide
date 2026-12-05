@@ -179,25 +179,12 @@ function wankoStayCta(url) {
       place.type !== "trip_plan" && hasRouteCoordinates(place));
 
     const select = $("dest-q");
-    const groups = [
-      ["lodging", "宿泊先｜犬と泊まる場所"],
-      ["spot", "おでかけ先｜日帰り・立ち寄り"],
-    ];
-    for (const [type, label] of groups) {
-      const options = DESTINATIONS.filter((place) => place.type === type).sort(compareDestinations);
-      if (!options.length) continue;
-      const group = document.createElement("optgroup");
-      group.label = `${label}（${options.length}件）`;
-      for (const place of options) {
-        const option = document.createElement("option");
-        option.value = place.id;
-        const hints = place.dog_hints || {};
-        if (hints.cert_required) option.dataset.cert = "1";
-        option.textContent = `${place.name}（${place.area || "地域未登録"}）${hints.cert_required ? "【証明書】" : ""}`;
-        group.appendChild(option);
-      }
-      select.appendChild(group);
-    }
+    // 選択肢は renderDestOptions が作る(種類・都県・名前の絞り込みに合うものだけ)
+    destKw.clear();
+    for (const place of DESTINATIONS) destKw.set(place.id, normDestKw(`${place.name} ${place.area || ""} ${place.theme || ""}`));
+    for (const [type] of DEST_GROUPS) destSorted[type] = DESTINATIONS.filter((place) => place.type === type).sort(compareDestinations);
+    setupDestFilter();
+    renderDestOptions();
     const withRoute = DESTINATIONS.filter(hasRouteCoordinates).length;
     const withoutRoute = DESTINATIONS.length - withRoute;
     destinationSummary = pageErrors.length
@@ -235,6 +222,7 @@ function wankoStayCta(url) {
     // 空室逆算(vacancy.js)などの別スクリプトへ、行き先データと所要時間データを渡す
     window.PlannerData = {
       byId: (id) => byId.get(id),
+      ensureDest: (id) => ensureDest(id),
       drive: () => DRIVE,
       // 主要駅(drive_times の hub)の id から出発地プルダウンを合わせる(駅名で一致)
       originForHub: (hubId) => {
@@ -256,12 +244,99 @@ function wankoStayCta(url) {
   const hasCert = () => !$("vaccine") || $("vaccine").checked;
   function applyCertFilter() {
     const has = hasCert();
-    let n = 0;
-    for (const o of $("dest-q").options) if (o.dataset.cert) { o.disabled = !has; n++; }
+    // 件数は全体から数える(選択欄は絞り込みで一部しか並んでいないことがある)
+    const n = DESTINATIONS.filter((place) => place.dog_hints?.cert_required).length;
+    for (const o of $("dest-q").options) if (o.dataset.cert) o.disabled = !has;
     const sel = $("dest-q").selectedOptions[0];
     if (sel && sel.disabled) { $("dest-q").value = ""; updateDestinationLink(); }
     const hint = $("cert-hint");
     if (hint) hint.textContent = has ? "" : `ワクチン・狂犬病の証明書の提示・持参が条件の宿・おでかけ先(${n}件、【証明書】印)は、持っていない場合は選べません。持っていくならチェックを入れてください。`;
+  }
+
+  // ---------------------------------------------------------------- 行き先の絞り込み(種類・都県・名前)
+  // select はそのまま残し、条件に合う選択肢だけに作り直す(iPhone は option を隠せないため)。ほかのスクリプトは今までどおり $("dest-q").value を読む
+  const DEST_GROUPS = [["lodging", "宿泊先｜犬と泊まる場所"], ["spot", "おでかけ先｜日帰り・立ち寄り"]];
+  const PREF_ORDER = ["東京都", "神奈川県", "千葉県", "埼玉県", "茨城県", "栃木県", "群馬県", "山梨県", "長野県", "新潟県", "静岡県", "福島県", "宮城県", "山形県"];
+  const destFilter = { type: "", pref: "", kw: "" };
+  const destSorted = { lodging: [], spot: [] };
+  const destKw = new Map();
+  let destFilterReady = false;
+  // ひらがな・カタカナ、全角・半角、大文字・小文字の違いを無視して比べる
+  const normDestKw = (s) => String(s || "").normalize("NFKC").toLowerCase().replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60)).replace(/\s+/g, "");
+  const prefOf = (place) => (/^(北海道|東京都|(?:京都|大阪)府|[\p{Script=Han}]{2,3}?県)/u.exec(place.area || "") || [])[1] || "";
+  const destFilterOn = () => Boolean(destFilter.type || destFilter.pref || destFilter.kw.trim());
+
+  function renderDestOptions() {
+    const select = $("dest-q"); if (!select) return;
+    const keep = select.value, on = destFilterOn();
+    const tokens = destFilter.kw.split(/[\s、,]+/).map(normDestKw).filter(Boolean);
+    const match = (place) => (!destFilter.type || place.type === destFilter.type)
+      && (!destFilter.pref || prefOf(place) === destFilter.pref)
+      && tokens.every((t) => (destKw.get(place.id) || "").includes(t));
+    select.querySelectorAll("optgroup").forEach((g) => g.remove());
+    const counts = { lodging: 0, spot: 0 };
+    for (const [type, label] of DEST_GROUPS) {
+      // いま選んでいる行き先は、条件から外れても残す(黙って選択が消えないように)
+      const options = destSorted[type].filter((place) => match(place) || place.id === keep);
+      counts[type] = options.length;
+      if (!options.length) continue;
+      const group = document.createElement("optgroup");
+      group.label = `${label}（${options.length}件）`;
+      for (const place of options) {
+        const option = document.createElement("option");
+        option.value = place.id;
+        const hints = place.dog_hints || {};
+        if (hints.cert_required) option.dataset.cert = "1";
+        option.textContent = `${place.name}（${place.area || "地域未登録"}）${hints.cert_required ? "【証明書】" : ""}`;
+        group.appendChild(option);
+      }
+      select.appendChild(group);
+    }
+    if (keep) select.value = keep;
+    const total = counts.lodging + counts.spot;
+    if (select.options[0]) select.options[0].textContent = !on ? "宿泊先・おでかけ先から選択" : total ? `条件に合う ${total}件から選択` : "条件に合う行き先がありません";
+    const count = $("dest-count");
+    if (count) count.textContent = !on ? "種類・都県・名前で絞れます。"
+      : total ? `条件に合う行き先 ${total}件(宿泊先 ${counts.lodging}件・おでかけ先 ${counts.spot}件)。下の欄から選んでください。`
+      : "条件に合う行き先がありません。ことばを短くするか、都県を「すべて」に戻してください。";
+    $("dest-filter-reset")?.classList.toggle("hidden", !on);
+    document.querySelectorAll("#dest-filter [data-dest-type]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.destType === destFilter.type)));
+    applyCertFilter();
+  }
+
+  function setupDestFilter() {
+    const pref = $("dest-pref"), kw = $("dest-kw");
+    if (!pref || !kw) return;
+    const n = new Map();
+    for (const place of DESTINATIONS) { const p = prefOf(place); if (p) n.set(p, (n.get(p) || 0) + 1); }
+    const names = [...PREF_ORDER.filter((p) => n.has(p)), ...[...n.keys()].filter((p) => !PREF_ORDER.includes(p)).sort()];
+    pref.replaceChildren(new Option("すべて", ""), ...names.map((p) => new Option(`${p}（${n.get(p)}件）`, p)));
+    pref.value = destFilter.pref;
+    if (destFilterReady) return;
+    destFilterReady = true;
+    let timer = 0;
+    const applyKw = () => { clearTimeout(timer); destFilter.kw = kw.value; renderDestOptions(); };
+    pref.addEventListener("change", () => { destFilter.pref = pref.value; renderDestOptions(); });
+    kw.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(applyKw, 150); });
+    // Enter でフォームを送らない(プランの計算が始まってしまう)。絞った結果の選択欄へ移る
+    kw.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); applyKw(); $("dest-q").focus(); } });
+    document.querySelectorAll("#dest-filter [data-dest-type]").forEach((b) => b.addEventListener("click", () => {
+      destFilter.type = destFilter.type === b.dataset.destType ? "" : b.dataset.destType;
+      renderDestOptions();
+    }));
+    $("dest-filter-reset")?.addEventListener("click", () => resetDestFilter());
+  }
+
+  function resetDestFilter() {
+    destFilter.type = ""; destFilter.pref = ""; destFilter.kw = "";
+    if ($("dest-pref")) $("dest-pref").value = "";
+    if ($("dest-kw")) $("dest-kw").value = "";
+    renderDestOptions();
+  }
+
+  // ほかの場所(空室からの逆算など)から行き先を入れるとき、絞り込みで外れていたら解除してから入れる
+  function ensureDest(id) {
+    if (id && byId.has(id) && ![...$("dest-q").options].some((o) => o.value === id)) resetDestFilter();
   }
 
   // 掲載カードの予約サイトへのリンク(rel=sponsored)を予約先ごとに 1 本ずつ。楽天の空室データとは独立した「掲載情報」由来のリンク
@@ -1370,7 +1445,7 @@ function wankoStayCta(url) {
   // 計算中の仮の進み具合バー。本物と同じ 6 項目で高さをそろえ、結果が届いたときに下の表が動かないようにする(配置ずれの予防)
   function renderStepsPlaceholder() {
     const nav = $("steps"); if (!nav || nav.children.length) return;
-    const items = [["#compare-card", "出発時刻", "計算中"], ["#map-card", "寄り道", "任意"], ["#rest-card", "休憩", "任意"], ["#nearby-card", "近くの場所", "任意"], ["#return-card", "帰り", "未計算"], ["#check-card", "行程表・予約", "最後に作る"]];
+    const items = [["#map-card", "地図・寄り道", "任意"], ["#plan-card", "行程・出発時刻", "計算中"], ["#rest-card", "休憩", "任意"], ["#nearby-card", "近くの場所", "任意"], ["#return-card", "帰り", "未計算"], ["#check-card", "行程表・予約", "最後に作る"]];
     nav.innerHTML = items.map(([href, label, note], i) => `<a class="opt" href="${href}"><span class="n">${i + 1}</span>${esc(label)}<small>${esc(note)}</small></a>`).join("");
   }
   // 進み具合バー(結果の先頭)。済 / 任意 / 未 を状態から決める。押すとその場所へ
@@ -1378,8 +1453,8 @@ function wankoStayCta(url) {
     const nav = $("steps"); if (!nav) return;
     const itin = !$("itinerary-card").classList.contains("hidden");
     const steps = [
-      { href: "#compare-card", label: "出発時刻", cls: "done", note: fmtClock(state.options[state.current].dep) + "発" },
-      { href: "#map-card", label: "寄り道", cls: state.waypoints.length ? "done" : x.pend.length ? "todo" : "opt", note: state.waypoints.length ? `${state.waypoints.length}か所` : x.pend.length ? "未適用あり" : "任意" },
+      { href: "#map-card", label: "地図・寄り道", cls: state.waypoints.length ? "done" : x.pend.length ? "todo" : "opt", note: state.waypoints.length ? `${state.waypoints.length}か所` : x.pend.length ? "未適用あり" : "任意" },
+      { href: "#plan-card", label: "行程・出発時刻", cls: "done", note: fmtClock(state.options[state.current].dep) + "発" },
       { href: "#rest-card", label: "休憩", cls: x.over ? "todo" : x.goRests ? "done" : "opt", note: x.over ? "長い区間あり" : x.goRests ? `${x.goRests}回` : "任意" },
       { href: "#nearby-card", label: "近くの場所", cls: x.picks.length ? "done" : "opt", note: x.picks.length ? `${x.picks.length}件` : "任意" },
       { href: "#return-card", label: "帰り", cls: x.rs ? "done" : "opt", note: x.rs ? `${fmtClock(returnHome(x.rs))}帰宅` : "未計算" },
@@ -2042,7 +2117,7 @@ function wankoStayCta(url) {
       // 検索した駅は先頭に追加されるため、削除してから既定の出発地に戻す。
       $("origin").querySelectorAll("optgroup[data-searched]").forEach(g => g.remove());
       $("origin-hint").textContent = initialOriginHint;
-      $("origin").selectedIndex = 0; $("dest-q").value = "";
+      $("origin").selectedIndex = 0; resetDestFilter(); $("dest-q").value = "";
       $("date").value = jstYmd(new Date(Date.now() + 86400000));
       $("origin-q").value = ""; hideSug();
       document.querySelectorAll("#wps .wp-del").forEach(b => b.click());

@@ -312,11 +312,11 @@
   #dest-q optgroup { color: #6e5843; font-style: normal; font-weight: 700; }
   #nearby-select { min-height: 46px; border-radius: 12px; background: #fffdf7; color: #29251f; border-color: #d8cdbd; }
   .destination-choice-guide { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 0 0 8px; }
-  .destination-choice-guide > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 8px 10px; border: 1px solid #eee6da; border-radius: 11px; background: #f8f4ed; }
+  .destination-choice-guide > button { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 8px 10px; border: 1px solid #eee6da; border-radius: 11px; background: #f8f4ed; }
   .destination-choice-guide strong { color: #75563d; font-size: .76rem; }
   .destination-choice-guide span { color: #766b5e; font-size: .69rem; line-height: 1.35; }
   .destination-instruction { margin: 0 0 8px; color: #74695d; font-size: .76rem; }
-  @media (max-width: 540px) { .destination-choice-guide { grid-template-columns: repeat(2, minmax(0, 1fr)); } .destination-choice-guide > div:last-child { grid-column: 1 / -1; } }
+  @media (max-width: 540px) { .destination-choice-guide { grid-template-columns: repeat(2, minmax(0, 1fr)); } .destination-choice-guide > button:last-child { grid-column: 1 / -1; } }
   /* 立ち寄り先 */
   .wp { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 6px 8px; align-items: center; padding: 8px 0; border-top: 1px dashed var(--line); }
   .wp > select, .wp-ctrl { min-width: 0; }
@@ -380,7 +380,7 @@
   #form select:focus-visible, #form input:focus-visible, #nearby-select:focus-visible { outline-color: #b27048; border-color: var(--site-green); }
   #dest-q, .wp-q { background: #fbfbf8; border-color: var(--site-field); color: var(--text); }
   #dest-q optgroup { color: var(--site-green); }
-  .destination-choice-guide > div { background: #f6f7f2; border-color: var(--line); }
+  .destination-choice-guide > button { background: #f6f7f2; border-color: var(--line); }
   .destination-choice-guide strong { color: var(--site-green); }
   .destination-choice-guide span, .destination-instruction { color: var(--muted); }
   .rest-leg, .rest-opt { border-color: var(--line); }
@@ -415,7 +415,18 @@
   .more-options > summary .note { flex-basis: 100%; font-weight: 400; order: 2; }
   .more-options > summary::after { order: 1; }
   #form .destination-choice-guide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #form .destination-choice-guide > div:last-child { grid-column: auto; }
+  #form .destination-choice-guide > button:last-child { grid-column: auto; }
+  /* 行き先の絞り込み: 種類(押しボタン 2 つ)・都県・名前。絞った結果は下の選択欄に出る */
+  #form .dest-filter { margin: 0 0 8px; }
+  #form .destination-choice-guide > button { font: inherit; text-align: left; cursor: pointer; min-height: 48px; }
+  #form .destination-choice-guide > button strong { font-size: .9rem; }
+  #form .destination-choice-guide > button span { font-size: .75rem; }
+  #form .destination-choice-guide > button[aria-pressed="true"] { background: var(--site-green); border-color: var(--site-green); }
+  #form .destination-choice-guide > button[aria-pressed="true"] strong, #form .destination-choice-guide > button[aria-pressed="true"] span { color: #fff; }
+  #form .dest-filter-row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 7px; margin: 0 0 6px; }
+  #form .dest-f { display: flex; flex-direction: column; gap: 2px; min-width: 0; margin: 0; font-size: .8rem; color: var(--muted); }
+  #form .dest-count { margin: 0 0 6px; }
+  #form .dest-count button { margin-left: 4px; }
   .more-options > :not(summary) { margin-left: 10px; margin-right: 10px; }
   .more-options[open] { padding-bottom: 4px; }
   #go { min-height: 52px; font-size: 1.05rem; }
@@ -533,9 +544,16 @@
     <p class="form-lead" id="form-lead"><span class="req">必須</span> の 2 つを選べば計算できます。ほかは既定値のままで大丈夫です(あとから変えられます)。</p>
     <fieldset class="step-field">
       <label class="t planner-field-label" for="dest-q"><span><span class="step-no" aria-hidden="true">1</span>行き先(宿・おでかけ先)</span><span class="req">必須</span></label>
-      <div class="destination-choice-guide" aria-hidden="true">
-        <div><strong>宿泊先</strong><span>犬と泊まる場所</span></div>
-        <div><strong>おでかけ先</strong><span>カフェ・ラン・観光</span></div>
+      <div class="dest-filter" id="dest-filter" role="group" aria-label="行き先を絞る">
+        <div class="destination-choice-guide">
+          <button type="button" data-dest-type="lodging" aria-pressed="false"><strong>宿泊先だけ</strong><span>犬と泊まる場所</span></button>
+          <button type="button" data-dest-type="spot" aria-pressed="false"><strong>おでかけ先だけ</strong><span>カフェ・ラン・観光</span></button>
+        </div>
+        <div class="dest-filter-row">
+          <label class="dest-f" for="dest-pref"><span>都県</span><select id="dest-pref"><option value="">すべて</option></select></label>
+          <label class="dest-f" for="dest-kw"><span>名前・地名</span><input type="search" id="dest-kw" placeholder="例: 伊豆" autocomplete="off" enterkeyhint="search"></label>
+        </div>
+        <p class="note dest-count"><span id="dest-count" aria-live="polite"></span> <button type="button" class="sub hidden" id="dest-filter-reset">絞り込みを解除</button></p>
       </div>
       <select id="dest-q" aria-required="true" aria-describedby="dest-hint"><option value="">宿泊先・おでかけ先から選択</option></select>
       <p class="destination-instruction">各区分の中は50音順です。読み未登録の英字名は末尾に表記順で表示します。</p>
@@ -638,23 +656,6 @@
       <p class="note next-more">休憩・寄り道・帰りの時刻まで決めるときは、この下を順に。<a href="#check-card" id="next-itin-link">最後に行程表を作る</a></p>
     </div>
     <nav class="steps" id="steps" aria-label="プラン作りの進み具合"></nav>
-    <div class="card" id="plan-card">
-      <h2 id="plan-title">わんこ旅行プラン</h2>
-      <div class="warnbox hidden" id="plan-stale"></div>
-      <div id="plan-summary"></div>
-      <div id="plan-warn"></div>
-      <div id="plan-diff"></div>
-      <ol class="timeline" id="plan"></ol>
-      <div class="actions" id="plan-actions"></div>
-    </div>
-
-    <div class="card" id="dest-card"></div>
-    <div class="card" id="compare-card">
-      <h2 id="compare-title">出発時刻ごとの予想時間</h2>
-      <table><thead><tr id="compare-head"><th>出発</th><th>運転時間</th><th>到着</th><th>渋滞の影響</th></tr></thead><tbody id="compare"></tbody></table>
-      <p class="note" id="compare-note"></p>
-    </div>
-
     <div class="card hidden" id="map-card">
       <h2>地図で見る・中継地を選ぶ</h2>
       <p class="note" id="map-note">出発地・立ち寄り先・休憩・行き先と、選んだ出発時刻の経路を表示します。</p>
@@ -689,6 +690,23 @@
         <div class="map-key-body" id="map-key-body"></div>
       </details>
       <p class="note">候補はルートから直線で近い順の目安です。営業日・時間・犬の条件は施設情報で確認してください。地図を動かしたり候補を選んだりしても、経路の再計算(通信)はしません。地図: Google マップ。</p>
+    </div>
+
+    <div class="card" id="plan-card">
+      <h2 id="plan-title">わんこ旅行プラン</h2>
+      <div class="warnbox hidden" id="plan-stale"></div>
+      <div id="plan-summary"></div>
+      <div id="plan-warn"></div>
+      <div id="plan-diff"></div>
+      <ol class="timeline" id="plan"></ol>
+      <div class="actions" id="plan-actions"></div>
+    </div>
+
+    <div class="card" id="dest-card"></div>
+    <div class="card" id="compare-card">
+      <h2 id="compare-title">出発時刻ごとの予想時間</h2>
+      <table><thead><tr id="compare-head"><th>出発</th><th>運転時間</th><th>到着</th><th>渋滞の影響</th></tr></thead><tbody id="compare"></tbody></table>
+      <p class="note" id="compare-note"></p>
     </div>
 
     <div class="card" id="rest-card">
@@ -758,8 +776,8 @@
 <script src="route-map.js?v=20261205-map"></script>
 <script src="cls-reserve.js?v=20261030"></script>
 <script src="vacancy-rules.js?v=20261101-merge"></script>
-<script src="vacancy.js?v=20261101-merge"></script>
-<script src="planner.js?v=20261205-map"></script>
+<script src="vacancy.js?v=20261205-dest"></script>
+<script src="planner.js?v=20261205-dest"></script>
 <script src="trip-check.js?v=20261026-dogs"></script>
 <script src="ux.js?v=20261024"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "2847001768a143df87fa4e78edba9c7e"}'></script><!-- End Cloudflare Web Analytics -->

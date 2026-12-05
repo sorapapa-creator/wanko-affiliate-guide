@@ -157,7 +157,7 @@
     }));
     box.querySelectorAll(".vc-more").forEach((b) => b.addEventListener("click", () => { const g = b.closest(".vc-group"); g.querySelectorAll(".vc-hidden").forEach((c) => c.classList.remove("hidden", "vc-hidden")); b.remove(); }));
     box.querySelectorAll(".vc-make").forEach((b) => b.addEventListener("click", () => {
-      const dest = $("dest-q"); dest.value = b.dataset.id; dest.dispatchEvent(new Event("change", { bubbles: true }));
+      const dest = $("dest-q"); window.PlannerData?.ensureDest?.(b.dataset.id); dest.value = b.dataset.id; dest.dispatchEvent(new Event("change", { bubbles: true }));
       $("date").value = b.dataset.ci; $("date").dispatchEvent(new Event("change", { bubbles: true }));
       if (window.PlannerData?.originForHub) window.PlannerData.originForHub($("vc-origin").value);
       // 検索したときの条件(人数・犬の頭数・大きさ・チェックアウト日)を行程側にも引き継ぐ(Codex 指摘 2026-10-03)
