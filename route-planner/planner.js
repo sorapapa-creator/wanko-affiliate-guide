@@ -714,7 +714,7 @@ function wankoStayCta(url) {
       data.returnRests = rl.flatMap((l) => l.rests.map(stopPt));
       data.legs.push(...rl.map((l) => ({ points: l.points, back: true })));
     }
-    data.summary = `${fmtClock(o.dep)}出発の経路${state.waypoints.length ? `(立ち寄り${state.waypoints.length}か所)` : ""}${rs ? "・帰りは点線" : ""}。印をタップすると名前と詳細リンクが出ます。小さな印は中継地の候補です。`;
+    data.summary = `${fmtClock(o.dep)}出発の経路${state.waypoints.length ? `(立ち寄り${state.waypoints.length}か所)` : ""}${rs ? "・帰りは点線" : ""}。色付きの丸は立ち寄りの候補です。`;
     data.candidates = mapCandidates(state, legs);
     data.candidateKm = CAND_KM;
     data.maxWaypoints = MAX_WAYPOINTS;

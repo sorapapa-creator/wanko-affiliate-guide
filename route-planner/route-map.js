@@ -2,8 +2,8 @@
 // 経路沿いの中継地候補(ドッグラン・カフェ・公園・SA・PA・道の駅など)を印で出して、複数選んで立ち寄り先に入れられる。
 // 経路は Google Routes API の結果(planner.js が各区間に保存した polyline)なので、規約上 Google マップに重ねる。
 // 地図の操作・候補の選択では Routes API を呼ばない。再計算は「立ち寄りに入れて再計算」を押したときだけ(planner.js の onApply)。
-// 印の形: 経路に入っている地点 = しずく形のピン(立ち寄りは白い丸の番号 ①②③)、候補 = 丸形、候補のまとまり = 白い丸「候補 N件」。
-// 絵柄はこのファイルの自作の線画(SVG)。地図・種類のチップ・地図の見方・選んだ一覧で同じものを使う。
+// 印の形: 経路に入っている地点 = しずく形のピン(立ち寄りは白い丸の番号 ①②③)、候補 = 色付きの丸(下に種類の短い札)、候補のまとまり = 濃い丸に白い数字「N件」。
+// 絵柄はこのファイルの自作(SVG、1 モチーフの太い塗り)。地図・種類のチップ・地図の見方・選んだ一覧で同じものを使う。
 (() => {
   const CFG = window.PLANNER_CONFIG || {};
   const $ = (id) => document.getElementById(id);
@@ -11,27 +11,28 @@
   const COLOR = { origin: "#2e7d4f", dest: "#b3261e", via: "#c0612b", rest: "#6f665d", go: "#c0612b", back: "#1f5fa8" };
   // 候補の種類: 色・絵柄・表示名(planner.js の candCategory と対応。種類は増やさない)
   const CAT = {
-    run: { color: "#2e7d4f", icon: "run", label: "ドッグラン" },
-    cafe: { color: "#a8571f", icon: "cafe", label: "カフェ・食事" },
-    park: { color: "#3b7ea1", icon: "park", label: "公園・観光" },
-    animal: { color: "#8a6d3b", icon: "animal", label: "動物・牧場" },
-    shopping: { color: "#7b4fa3", icon: "shopping", label: "買い物" },
-    rest: { color: "#6f665d", icon: "rest", label: "SA・PA・道の駅" },
-    other: { color: "#857a70", icon: "info", label: "その他" },
+    run: { color: "#2e7d4f", icon: "run", label: "ドッグラン", tag: "ラン" },
+    cafe: { color: "#c8500a", icon: "cafe", label: "カフェ・食事", tag: "カフェ" },
+    park: { color: "#1f6fb5", icon: "park", label: "公園・観光", tag: "公園" },
+    animal: { color: "#9a7400", icon: "animal", label: "動物・牧場", tag: "動物" },
+    shopping: { color: "#8e3f9e", icon: "shopping", label: "買い物", tag: "買い物" },
+    rest: { color: "#37506b", icon: "rest", label: "SA・PA・道の駅", tag: "休憩" },
+    other: { color: "#6b6560", icon: "other", label: "その他", tag: "ほか" },
   };
   // 自作の絵柄(24×24)。白で描き、くり抜く部分は下地の色 bg で塗る
   const W = '#fff';
   const line = (d, w = 2) => `<path d="${d}" fill="none" stroke="${W}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
   const SVG = {
-    run: () => line("M3.5 21v-8l1.8-2 1.8 2v8M16.9 21v-8l1.8-2 1.8 2v8M3.5 16.2h17M3.5 20h17", 1.7)
-      + `<ellipse cx="12" cy="11.4" rx="2.7" ry="2.2" fill="${W}"/><circle cx="8.9" cy="7.9" r="1.3" fill="${W}"/><circle cx="12" cy="6.2" r="1.3" fill="${W}"/><circle cx="15.1" cy="7.9" r="1.3" fill="${W}"/>`,
-    cafe: () => `<path d="M4.5 9h11v4.6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z" fill="${W}"/>` + line("M15.5 10.6h1.7a2.5 2.5 0 0 1 0 5h-2M3.5 21.2h14M8 3.4c-.9 1 .9 2 0 3.2M11.6 3.4c-.9 1 .9 2 0 3.2", 1.7),
-    park: () => `<path d="M12 2.4l5.6 7.4h-2.9l4.4 6.2H4.9l4.4-6.2H6.4z" fill="${W}"/>` + line("M12 16v5.4", 2.6),
-    animal: (bg) => line("M8.6 7.6C7.7 5.7 8.1 4.3 9.4 3.6M15.4 7.6c.9-1.9.5-3.3-.8-4", 1.6)
-      + `<path d="M7 8.6 2.6 7.9l1.2 3.4H7zM17 8.6l4.4-.7-1.2 3.4H17z" fill="${W}"/><path d="M7 7.4h10v7.6a5 5 0 0 1-10 0z" fill="${W}"/>`
-      + `<circle cx="9.7" cy="11" r="1" fill="${bg}"/><circle cx="14.3" cy="11" r="1" fill="${bg}"/><ellipse cx="12" cy="16.3" rx="3.3" ry="2.2" fill="${bg}"/><circle cx="10.8" cy="16.3" r=".7" fill="${W}"/><circle cx="13.2" cy="16.3" r=".7" fill="${W}"/>`,
-    shopping: (bg) => `<path d="M5 8.6h14l-1.2 12.6H6.2z" fill="${W}"/>` + line("M8.9 11V7.2a3.1 3.1 0 0 1 6.2 0V11", 1.8) + `<circle cx="8.9" cy="11.2" r=".9" fill="${bg}"/><circle cx="15.1" cy="11.2" r=".9" fill="${bg}"/>`,
-    rest: () => `<path d="M2.2 11 12 4.2 21.8 11z" fill="${W}"/>` + line("M5.4 11v10M18.6 11v10", 2) + line("M8.2 15.4h7.6M9 15.4v4M15 15.4v4", 1.8),
+    run: () => `<path d="M12 12c-3.1 0-5.8 2.7-5.8 5.5 0 1.9 1.5 3 3.2 3 1 0 1.7-.4 2.6-.4s1.6.4 2.6.4c1.7 0 3.2-1.1 3.2-3 0-2.8-2.7-5.5-5.8-5.5z" fill="${W}"/>`
+      + `<ellipse cx="5.4" cy="10.6" rx="2" ry="2.5" fill="${W}"/><ellipse cx="9.4" cy="6.2" rx="2" ry="2.6" fill="${W}"/><ellipse cx="14.6" cy="6.2" rx="2" ry="2.6" fill="${W}"/><ellipse cx="18.6" cy="10.6" rx="2" ry="2.5" fill="${W}"/>`,
+    cafe: () => `<path d="M3.6 7h12.8v6a6 6 0 0 1-6 6h-.8a6 6 0 0 1-6-6z" fill="${W}"/>` + line("M16.4 9.2h1.2a2.9 2.9 0 0 1 0 5.8h-1.6", 2.3) + line("M4 21.6h12", 2.2),
+    park: () => `<path d="M12 1.8 18.4 10h-2.7l4.5 6.5H3.8L8.3 10H5.6z" fill="${W}"/><rect x="10.5" y="16.5" width="3" height="5.7" rx=".6" fill="${W}"/>`,
+    animal: (bg) => line("M8.2 7C7.3 5.3 7.8 3.8 9.2 3M15.8 7c.9-1.7.4-3.2-1-4", 2.1)
+      + `<path d="M7.2 8.4 2.2 7.5l1.4 3.9h3.6zM16.8 8.4l5-.9-1.4 3.9h-3.6z" fill="${W}"/><path d="M6.8 7.2h10.4v7.9a5.2 5.2 0 0 1-10.4 0z" fill="${W}"/>`
+      + `<circle cx="9.6" cy="10.8" r="1.2" fill="${bg}"/><circle cx="14.4" cy="10.8" r="1.2" fill="${bg}"/><ellipse cx="12" cy="16.4" rx="3.5" ry="2.4" fill="${bg}"/><circle cx="10.7" cy="16.4" r=".8" fill="${W}"/><circle cx="13.3" cy="16.4" r=".8" fill="${W}"/>`,
+    shopping: (bg) => `<path d="M4.6 8.6h14.8l-1.3 13H5.9z" fill="${W}"/>` + line("M8.6 11V7.2a3.4 3.4 0 0 1 6.8 0V11", 2.2) + `<circle cx="8.6" cy="11.4" r="1.1" fill="${bg}"/><circle cx="15.4" cy="11.4" r="1.1" fill="${bg}"/>`,
+    rest: () => `<text x="12.4" y="19.4" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="900" fill="${W}">P</text>`,
+    other: () => `<circle cx="5.2" cy="12" r="2.5" fill="${W}"/><circle cx="12" cy="12" r="2.5" fill="${W}"/><circle cx="18.8" cy="12" r="2.5" fill="${W}"/>`,
     info: (bg) => `<path d="M12 2a7 7 0 0 0-7 7c0 5.3 7 13 7 13s7-7.7 7-13a7 7 0 0 0-7-7z" fill="${W}"/><circle cx="12" cy="6.3" r="1.3" fill="${bg}"/><rect x="10.9" y="8.5" width="2.2" height="5.2" rx=".8" fill="${bg}"/>`,
     bed: () => line("M3 6v14M3 15.8h18V20M21 15.8v-3.3a2.4 2.4 0 0 0-2.4-2.4H11v5.7", 2) + `<circle cx="7" cy="12.6" r="2" fill="${W}"/>`,
     car: (bg) => `<path d="M2.4 16.6v-4.2L5 7.5h10.6l4.4 4.4h1a1.5 1.5 0 0 1 1.5 1.5v3.2z" fill="${W}"/><path d="M6.3 9.2h3.8v3H5.1zM11.7 9.2h3.3l2.9 3h-6.2z" fill="${bg}"/>`
@@ -67,8 +68,8 @@
     });
     return clusterLib;
   }
-  // 候補のまとまりの印: 白い丸に「候補 N件」(番号ピンと形も文言も別)。タップでその範囲へズーム(ライブラリ既定)
-  const clusterHtml = (count) => `<div class="mk-i"><small>候補</small><b>${count}件</b></div>`;
+  // 候補のまとまりの印: 濃い丸に白い数字「N件」(番号ピンと形も色も別)。押すとその範囲へ拡大し、地図の下に出すときは、その辺りの候補の一覧も出す(onCluster)
+  const clusterHtml = (count) => `<div class="mk-i"><b>${count}</b><small>件</small></div>`;
   const clusterRenderer = { render: ({ count, position }) => {
     const el = document.createElement("div"); el.className = "mk mk-dot mk-cluster";
     el.innerHTML = clusterHtml(count);
@@ -82,7 +83,32 @@
 
   const enabled = () => Boolean(CFG.mapEnabled && CFG.mapsApiKey && CFG.mapId && $("map"));
   const note = (text) => { const n = $("map-note"); if (n) n.textContent = text; };
-  const filters = () => new Set([...document.querySelectorAll("#map-filters input:checked")].map((i) => i.value));
+  // 種類の絞り込み: 最初は全部。全部のときに 1 つ押すと「その種類だけ」、そのあとは押すたびに足す・外す。空になったら全部に戻す
+  const ALL_CATS = Object.keys(CAT);
+  let selCats = new Set(ALL_CATS);
+  const filters = () => selCats;
+  const allCats = () => selCats.size === ALL_CATS.length;
+  function renderChips() {
+    const all = allCats();
+    document.querySelectorAll("#map-filters button[data-cat]").forEach((b) => {
+      const v = b.dataset.cat;
+      b.setAttribute("aria-pressed", String(v === "all" ? all : !all && selCats.has(v)));
+      b.classList.toggle("is-dim", v !== "all" && !all && !selCats.has(v));
+    });
+  }
+  function toggleCat(v) {
+    if (v === "all") selCats = new Set(ALL_CATS);
+    else if (allCats()) selCats = new Set([v]);
+    else { if (selCats.has(v)) selCats.delete(v); else selCats.add(v); if (!selCats.size) selCats = new Set(ALL_CATS); }
+    renderChips();
+    if (map && shown && !failed) drawCandidates();
+  }
+  // 詳細を地図の下に出すか(狭い画面と、大きい表示のとき)。そうでなければ地図の上の吹き出し
+  const stage = () => $("map-stage");
+  const isFull = () => Boolean(stage()?.classList.contains("is-full"));
+  const below = () => narrow() || isFull();
+  // 下は、行き先の名前と、その近くの候補の札が切れない分だけ広めに空ける
+  const fitPad = () => (narrow() ? { top: 64, right: 30, bottom: 64, left: 30 } : { top: 60, right: 48, bottom: 76, left: 48 });
   const stayChoices = () => pending?.stayChoices || [15, 30, 45, 60, 90, 120, 180, 240];
   const fmtStay = (min) => (min < 60 ? `${min}分` : `${min / 60}時間`.replace(".5時間", "時間30分"));
   const distText = (d) => (d < 1 ? "1km未満" : `約${Math.round(d)}km`);
@@ -94,7 +120,7 @@
   function loadApi() {
     if (apiPromise) return apiPromise;
     apiPromise = new Promise((resolve, reject) => {
-      window.gm_authFailure = () => { failed = true; reject(new Error("auth")); $("map").classList.add("hidden"); note("地図の認証に失敗しました(キーの制限か設定の問題)。行程表と候補の一覧はそのまま使えます。"); };
+      window.gm_authFailure = () => { failed = true; reject(new Error("auth")); $("map").classList.add("hidden"); stage()?.classList.add("hidden"); note("地図の認証に失敗しました(キーの制限か設定の問題)。行程表と候補の一覧はそのまま使えます。"); };
       ((g) => { var h, a, k, p = "The Google Maps JavaScript API", c = "google", l = "importLibrary", q = "__ib__", m = document, b = window; b = b[c] || (b[c] = {}); var d = b.maps || (b.maps = {}), r = new Set(), e = new URLSearchParams(), u = () => h || (h = new Promise(async (f, n) => { await (a = m.createElement("script")); e.set("libraries", [...r] + ""); for (k in g) e.set(k.replace(/[A-Z]/g, (t) => "_" + t[0].toLowerCase()), g[k]); e.set("callback", c + ".maps." + q); a.src = `https://maps.${c}apis.com/maps/api/js?` + e; d[q] = f; a.onerror = () => h = n(Error(p + " could not load.")); a.nonce = m.querySelector("script[nonce]")?.nonce || ""; m.head.append(a); })); d[l] ? console.warn(p + " only loads once. Ignoring:", g) : d[l] = (f, ...n) => r.add(f) && u().then(() => d[l](f, ...n)); })({ key: CFG.mapsApiKey, v: "weekly", language: "ja", region: "JP" });
       Promise.all([google.maps.importLibrary("maps"), google.maps.importLibrary("marker")]).then(resolve, reject);
     });
@@ -106,7 +132,8 @@
     if (!map) {
       map = new google.maps.Map($("map"), {
         mapId: CFG.mapId, center: { lat: 36.2, lng: 138.8 }, zoom: 7,
-        fullscreenControl: true, mapTypeControl: false, streetViewControl: false, clickableIcons: false,
+        fullscreenControl: false, mapTypeControl: false, streetViewControl: false, clickableIcons: false,
+        zoomControl: true, cameraControl: false,
       });
       info = new google.maps.InfoWindow();
       info.addListener("closeclick", () => setActiveMarker(null));
@@ -116,10 +143,38 @@
       fit.setAttribute("aria-label", "ルート全体が見える縮尺に戻す");
       fit.addEventListener("click", fitRoute);
       map.controls[google.maps.ControlPosition.LEFT_TOP].push(fit);
+      // 画面いっぱいに広げるボタン(Google の全画面ボタンは iPhone に出ないので、ページの中で広げる)
+      const big = document.createElement("button");
+      big.type = "button"; big.className = "map-fit map-big"; big.id = "map-big"; big.textContent = "大きく見る";
+      big.setAttribute("aria-pressed", "false");
+      big.addEventListener("click", () => setFull(!isFull()));
+      map.controls[google.maps.ControlPosition.RIGHT_TOP].push(big);
+      map.addListener("idle", () => setTimeout(updateNameMode, 80));
     }
     return map;
   }
-  function fitRoute() { if (map && routeBounds && !routeBounds.isEmpty()) map.fitBounds(routeBounds, narrow() ? 24 : 40); }
+  function fitRoute() { if (map && routeBounds && !routeBounds.isEmpty()) map.fitBounds(routeBounds, fitPad()); }
+  // 地図を画面いっぱいに広げる・戻す。広げている間は指 1 本で動かせる(ページは動かさない)
+  function setFull(on) {
+    const st = stage(); if (!st || !map) return;
+    const center = map.getCenter();
+    st.classList.toggle("is-full", on);
+    document.documentElement.classList.toggle("map-lock", on);
+    const b = $("map-big"); if (b) { b.textContent = on ? "地図を縮める" : "大きく見る"; b.setAttribute("aria-pressed", String(on)); }
+    map.setOptions({ gestureHandling: on ? "greedy" : "auto" });
+    requestAnimationFrame(() => { if (center) map.setCenter(center); if (!on) st.scrollIntoView({ block: "nearest" }); });
+  }
+  // 拡大して候補がばらけ、画面の中の印が少ないときは、種類の札の代わりに名前を出す
+  function updateNameMode() {
+    const el = $("map"); if (!el || !map) return;
+    const b = map.getBounds(); if (!b) return;
+    let n = 0;
+    for (const m of candMarkers.values()) if (m.map && b.contains(m.position)) n++;
+    const far = (map.getZoom() || 0) < 11;
+    el.classList.toggle("far", far);
+    // 広い範囲を見ているときは出さない(ピンの名前と重なるため)。町の大きさまで寄ってから
+    el.classList.toggle("show-names", (map.getZoom() || 0) >= 11 && n > 0 && n <= (narrow() && !isFull() ? 5 : 10));
+  }
 
   function clearLayers() {
     for (const l of layers) { if (l instanceof google.maps.marker.AdvancedMarkerElement) l.map = null; else l.setMap(null); }
@@ -135,13 +190,17 @@
       + (approx ? '<span class="mk-tag">目安</span>' : "");
   }
   // 候補の丸形の印(種類の絵柄)。選んだ候補(まだ経路に入っていない)は黒い縁とチェックの札
-  function dotHtml({ cat, picked }) {
-    return `<span class="mk-i" style="background:${cat.color}">${svgIcon(cat.icon, cat.color)}</span>` + (picked ? `<span class="mk-chk">${svgIcon("check")}</span>` : "");
+  function dotHtml({ cat, picked, tag = true }) {
+    return `<span class="mk-i" style="background:${cat.color}">${svgIcon(cat.icon, cat.color)}</span>` + (picked ? `<span class="mk-chk">${svgIcon("check")}</span>` : "")
+      + (tag ? `<span class="mk-c">${esc(cat.tag)}</span>` : "");
   }
   function markEl(cls, html, label) {
     const wrap = document.createElement("div");
     wrap.className = "mk " + cls;
-    wrap.innerHTML = html + (label ? `<span class="mk-l">${esc(label)}</span>` : "");
+    const sp = cls.includes("mk-pin") && label ? label.indexOf(" ") : -1;
+    wrap.innerHTML = html + (!label ? "" : sp > 0
+      ? `<span class="mk-l">${esc(label.slice(0, sp))}<span class="mk-ln">${esc(label.slice(sp))}</span></span>`
+      : `<span class="mk-l">${esc(label)}</span>`);
     return wrap;
   }
 
@@ -163,7 +222,7 @@
 
   function openInfo(m, html, content, name) {
     setActiveMarker(m);
-    if (narrow()) { showDetail(content || Object.assign(document.createElement("div"), { className: "gm-pop", innerHTML: html })); return; }
+    if (below()) { showDetail(content || Object.assign(document.createElement("div"), { className: "gm-pop", innerHTML: html })); return; }
     info.setOptions({ ariaLabel: name || "" });
     if (content) info.setContent(content);
     else info.setContent(`<div class="gm-pop">${html}</div>`);
@@ -191,11 +250,13 @@
     setActiveMarker(null);
   }
 
+  // 経路の線: 白い縁取りを下に敷いて、道路や地名の上でも追えるようにする
   function polyline(points, color, dashed) {
     const path = points.map(([lat, lon]) => ({ lat, lng: lon }));
+    layers.push(new google.maps.Polyline({ path, strokeColor: "#ffffff", strokeOpacity: dashed ? 0.8 : 0.95, strokeWeight: dashed ? 8 : 10, zIndex: dashed ? 1 : 0, map, clickable: false }));
     const opts = dashed
-      ? { path, strokeOpacity: 0, zIndex: 2, icons: [{ icon: { path: "M 0,-1 0,1", strokeOpacity: 1, strokeColor: color, strokeWeight: 4, scale: 3.5 }, offset: "0", repeat: "15px" }] }
-      : { path, strokeColor: color, strokeOpacity: 0.8, strokeWeight: 5, zIndex: 1 };
+      ? { path, strokeOpacity: 0, zIndex: 3, icons: [{ icon: { path: "M 0,-1 0,1", strokeOpacity: 1, strokeColor: color, strokeWeight: 4, scale: 3.5 }, offset: "0", repeat: "15px" }] }
+      : { path, strokeColor: color, strokeOpacity: 1, strokeWeight: 5, zIndex: 2 };
     const pl = new google.maps.Polyline({ ...opts, map, clickable: false });
     layers.push(pl);
     return pl;
@@ -214,17 +275,25 @@
     const picked = picks.has(c.id);
     const wrap = document.createElement("div");
     wrap.className = "gm-pop";
-    wrap.innerHTML = `<b class="gm-name">${esc(c.name)}</b>${picked ? '<span class="gm-state">選択中・まだ経路に入っていません</span>' : ""}<br>${candBadges(c)}
-      <p class="gm-detour">寄り道の目安 <b>+${detourMin(c.distance)}分</b>・ルートから直線${esc(distText(c.distance))}</p>
+    wrap.innerHTML = `<b class="gm-name">${esc(c.name)}</b>${picked ? '<span class="gm-state">選択中</span>' : ""}<br>${candBadges(c)}
+      <p class="gm-detour">寄り道の目安 <b>+${detourMin(c.distance)}分</b>(移動だけの概算)・ルートから直線${esc(distText(c.distance))}</p>
       <div class="gm-act"><label>滞在 <select class="gm-stay">${stayChoices().map((m) => `<option value="${m}"${m === (picks.get(c.id)?.stayMin || 60) ? " selected" : ""}>${fmtStay(m)}</option>`).join("")}</select></label>
-      <button type="button" class="gm-btn${picked ? " gm-off" : ""}">${picked ? "候補から外す" : "この場所を選ぶ"}</button></div>
-      ${picked ? '<p class="gm-note">地図の下の一覧に入っています。「立ち寄りに入れて再計算」で経路に入り、番号のピン(①②③)に変わります。</p>' : ""}
-      <span class="gm-note">${esc(c.area || "")}(寄り道の時間は概算。正確な差は「立ち寄りに入れて再計算」で出ます)${c.theme ? "<br>" + esc(c.theme) : ""}${c.checkedAt ? `<br>掲載情報の確認日 ${esc(c.checkedAt)}` : ""}</span>
-      ${c.url ? `<br><a href="${esc(c.url)}" target="_blank" rel="noopener">施設情報を開く</a>` : ""}`;
-    wrap.querySelector(".gm-btn").addEventListener("click", () => {
+      <button type="button" class="gm-btn gm-pick${picked ? " gm-off" : ""}">${picked ? "候補から外す" : "立ち寄り候補に入れる"}</button></div>
+      ${picked ? `<div class="gm-next"><p><b>立ち寄り候補に入れました(いま ${picks.size}件)。</b>まだ行程には入っていません。</p><button type="button" class="gm-btn gm-apply">立ち寄りに入れて再計算</button><span class="gm-note">続けてほかの印も選べます(最大${pending?.maxWaypoints || 3}か所)。</span></div>` : ""}
+      ${c.url ? `<a class="gm-link" href="${esc(c.url)}" target="_blank" rel="noopener">施設情報を開く</a>` : ""}
+      <span class="gm-note">${esc(c.area || "")}${c.theme ? "<br>" + esc(c.theme) : ""}${c.checkedAt ? `<br>掲載情報の確認日 ${esc(c.checkedAt)}` : ""}</span>`;
+    wrap.querySelector(".gm-pick").addEventListener("click", () => {
       if (picks.has(c.id)) unpick(c.id); else pick(c, Number(wrap.querySelector(".gm-stay").value));
-      if (narrow()) { const m = candMarkers.get(c.id); if (m) setActiveMarker(m); showDetail(candPopup(c), c.id); $("map-detail")?.querySelector(".gm-btn")?.focus(); }
-      else { info.close(); setActiveMarker(null); }
+      if (below()) { const m = candMarkers.get(c.id); if (m) setActiveMarker(m); showDetail(candPopup(c), c.id); ($("map-detail")?.querySelector(".gm-apply") || $("map-detail")?.querySelector(".gm-pick"))?.focus(); }
+      else { const m = candMarkers.get(c.id); if (m && picks.has(c.id)) openInfo(m, null, candPopup(c), c.name); else { info.close(); setActiveMarker(null); } }
+    });
+    // 入れた直後に、同じ枠の中から行程へ反映できる(地図の下の「立ち寄りに入れて再計算」と同じ働き)
+    wrap.querySelector(".gm-apply")?.addEventListener("click", () => {
+      const ap = $("map-apply"); if (!ap || ap.disabled) { const pn = $("map-pick-note"); if (pn && !pn.textContent) pn.textContent = STALE_TEXT; return; }
+      if (isFull()) setFull(false);
+      if (info) info.close();
+      ap.click();
+      $("map-pick-note")?.scrollIntoView({ block: "center", behavior: reduced() ? "auto" : "smooth" });
     });
     wrap.querySelector(".gm-stay").addEventListener("change", (ev) => { const p = picks.get(c.id); if (p) { p.stayMin = Number(ev.target.value); renderPicks(); } });
     return wrap;
@@ -235,15 +304,39 @@
     const cat = CAT[c.cat] || CAT.other;
     const picked = picks.has(c.id);
     const m = marker(c, { title: candTitle(c, picked), zIndex: picked ? 3 : 1, noMap: Boolean(clusterer) && !picked,
-      el: markEl("mk-dot" + (picked ? " mk-picked" : ""), dotHtml({ cat, picked }), picked ? `✓ ${shortName(c.name)}` : shortName(c.name)),
+      el: markEl("mk-dot" + (picked ? " mk-picked" : ""), dotHtml({ cat, picked }), picked ? `✓ ${c.name}` : c.name),
       onPick: (mk) => { setActive(c.id, false); openCand(mk, c); } });
+    m._cand = c;
     candMarkers.set(c.id, m);
     return m;
   }
   function openCand(m, c) {
     setActiveMarker(m);
-    if (narrow()) showDetail(candPopup(c), c.id);
+    // 地図の下に出すときは、押した印を地図の中央へ寄せる(端で名前が切れないように)
+    if (below()) { showDetail(candPopup(c), c.id); requestAnimationFrame(() => { if (map && m.position) map.panTo(m.position); }); }
     else openInfo(m, null, candPopup(c), c.name);
+  }
+  // まとまりを押したとき: その範囲へ拡大する。地図の下に出すときは、その辺りの候補を名前の一覧でも出す(名前から選べる)
+  function onCluster(ev, cluster, m) {
+    if (cluster.bounds) m.fitBounds(cluster.bounds, fitPad());
+    if (!below()) return;
+    const cs = (cluster.markers || []).map((mk) => mk._cand).filter(Boolean).sort((a, b) => a.along - b.along);
+    if (!cs.length) return;
+    setActiveMarker(null);
+    const MAX = 8;
+    const wrap = document.createElement("div"); wrap.className = "gm-pop";
+    wrap.innerHTML = `<b class="gm-name">この辺りの候補 ${cs.length}件</b><ul class="cl-list">` + cs.slice(0, MAX).map((c) => {
+      const cat = CAT[c.cat] || CAT.other;
+      return `<li><button type="button" class="cl-item" data-id="${esc(c.id)}"><span class="mk-i mk-inline" style="background:${cat.color}">${svgIcon(cat.icon, cat.color)}</span><span class="cl-t"><b>${esc(c.name)}</b><small>${esc(cat.label)}${esc(restKind(c))}・寄り道 +${detourMin(c.distance)}分</small></span></button></li>`;
+    }).join("") + "</ul>" + (cs.length > MAX ? `<span class="gm-note">ほか ${cs.length - MAX}件は、地図を拡大すると印で出ます。</span>` : "");
+    wrap.querySelectorAll(".cl-item").forEach((b) => b.addEventListener("click", () => { const c = cs.find((x) => x.id === b.dataset.id); if (c) focusCand(c); }));
+    showDetail(wrap);
+  }
+  function focusCand(c) {
+    const m = candMarkers.get(c.id); if (!m || !map) return;
+    if (map.getZoom() < 14) map.setZoom(14);
+    map.panTo(m.position);
+    openCand(m, c);
   }
 
   function drawCandidates() {
@@ -267,9 +360,19 @@
     if (cn) {
       cn.classList.toggle("hidden", !cands.length && !pending);
       cn.textContent = cands.length
-        ? `ルートから直線${pending.candidateKm || 8}km以内の候補 ${cands.length}件(${Object.entries(counts).map(([k, n]) => `${(CAT[k] || CAT.other).label} ${n}`).join("・")})。表示中 ${shownCount}件。丸い印を押して「この場所を選ぶ」。複数選べます。`
+        ? (shownCount === cands.length
+          ? `候補 ${cands.length}件を表示(ルートから直線${pending.candidateKm || 8}km以内)`
+          : `候補 ${cands.length}件のうち ${shownCount}件を表示`)
         : "ルートから近い候補が見つかりませんでした(位置が施設まで分かる場所だけを出しています)。";
     }
+    // チップに種類ごとの件数を出す。0 件の種類は並べない
+    document.querySelectorAll("#map-filters button[data-cat]").forEach((b) => {
+      const v = b.dataset.cat; if (v === "all") return;
+      const n = counts[v] || 0, sp = b.querySelector(".chip-n");
+      if (sp) sp.textContent = n ? String(n) : "";
+      b.classList.toggle("hidden", !n);
+    });
+    setTimeout(updateNameMode, 80);
   }
 
   function pick(c, stayMin) {
@@ -297,7 +400,10 @@
     if (!wrap || !list) return;
     const items = [...picks.values()].sort((a, b) => a.cand.along - b.cand.along);
     wrap.classList.toggle("hidden", !items.length && !pending?.candidates?.length);
-    $("map-picks-count").textContent = items.length ? `${items.length}件選択中(まだ経路に入っていません)` : "まだ選んでいません";
+    const inPlan = (pending?.waypoints || []).length;
+    $("map-picks-count").textContent = items.length ? `${items.length}件選択中(まだ行程に入っていません)`
+      : inPlan ? `行程に立ち寄りが${inPlan}か所入っています(地図の番号のピン)`
+      : "まだ選んでいません";
     $("map-apply").disabled = !items.length;
     const max = pending?.maxWaypoints || 3;
     list.innerHTML = items.map(({ cand: c, stayMin }, i) => `<li data-id="${esc(c.id)}"${c.id === activeId ? ' class="active"' : ""}>
@@ -382,15 +488,17 @@
       + `</ul><p class="key-h">経路の線と中継地の候補(丸形)</p><ul>`
       + row('<i class="lg-line"></i>', "<b>行きの経路</b>(実線)")
       + row('<i class="lg-line lg-back"></i>', "<b>帰りの経路</b>(青の点線)")
-      + row(dot({ cat: CAT.run }), "<b>候補</b>(絵柄は種類のチップと同じ)")
-      + row(dot({ cat: CAT.run, picked: true }), "<b>選んだ候補</b>(チェック付き・まだ経路の外)")
-      + row(`<span class="mk mk-dot mk-cluster mk-key">${clusterHtml(19)}</span>`, "<b>候補のまとまり</b>(件数。押すと拡大)")
+      + row(dot({ cat: CAT.run, tag: false }), "<b>候補</b>(色付きの丸。下の札は種類)")
+      + row(dot({ cat: CAT.run, picked: true, tag: false }), "<b>選んだ候補</b>(チェック付き・まだ行程の外)")
+      + row(`<span class="mk mk-dot mk-cluster mk-key">${clusterHtml(19)}</span>`, "<b>候補のまとまり</b>(数字は件数。押すと拡大)")
+      + `</ul><p class="key-h">候補の種類(地図の上のチップと同じ色・絵)</p><ul>`
+      + Object.values(CAT).map((cat) => row(dot({ cat, tag: false }), `<b>${esc(cat.label)}</b>(札は「${esc(cat.tag)}」)`)).join("")
       + `</ul><p class="key-foot">選んだ候補は「立ち寄りに入れて再計算」で番号のピン(①②③)に変わります。帰りの線と印は、帰りの時間を計算した後に出ます。</p>`;
   }
   // 種類のチップに、地図と同じ絵柄を入れる
   function renderChipIcons() {
-    document.querySelectorAll("#map-filters input").forEach((i) => {
-      const cat = CAT[i.value]; const span = i.parentElement?.querySelector(".mk-i");
+    document.querySelectorAll("#map-filters button[data-cat]").forEach((b) => {
+      const cat = CAT[b.dataset.cat]; const span = b.querySelector(".mk-i");
       if (cat && span) { span.style.background = cat.color; span.innerHTML = svgIcon(cat.icon, cat.color); }
     });
   }
@@ -398,6 +506,7 @@
   async function show() {
     if (shown || failed) return;
     shown = true;
+    stage()?.classList.remove("hidden");
     $("map").classList.remove("hidden");
     $("map-show")?.classList.add("hidden");
     $("map-filters")?.classList.remove("hidden");
@@ -408,15 +517,17 @@
       if (await loadClusterer()) {
         try {
           // スマホは画面が狭いので、まとめる範囲を広げて印の重なりを減らす
-          const algorithm = window.markerClusterer.SuperClusterAlgorithm ? new markerClusterer.SuperClusterAlgorithm({ radius: narrow() ? 100 : 80, maxZoom: 15 }) : undefined;
-          clusterer = new markerClusterer.MarkerClusterer({ map, markers: [], renderer: clusterRenderer, ...(algorithm ? { algorithm } : {}) });
+          // まとめる範囲は狭めにして、1 回の拡大で個別の印にばらけやすくする(印は 44px 四方で押せる)
+          const algorithm = window.markerClusterer.SuperClusterAlgorithm ? new markerClusterer.SuperClusterAlgorithm({ radius: narrow() ? 70 : 64, maxZoom: 13 }) : undefined;
+          clusterer = new markerClusterer.MarkerClusterer({ map, markers: [], renderer: clusterRenderer, onClusterClick: onCluster, ...(algorithm ? { algorithm } : {}) });
+          google.maps.event.addListener(clusterer, "clusteringend", () => setTimeout(updateNameMode, 0));
         } catch (e) { clusterer = null; }
       }
       draw(pending);
       note(pending?.summary || "");
     } catch (e) {
       failed = true;
-      $("map").classList.add("hidden");
+      $("map").classList.add("hidden"); stage()?.classList.add("hidden");
       if (!/auth/.test(String(e && e.message))) note("地図を読み込めませんでした。行程表と候補の一覧はそのまま使えます。");
     }
   }
@@ -438,7 +549,7 @@
       }
       renderPicks();
     },
-    hide() { pending = null; $("map-card")?.classList.add("hidden"); if (map && !failed) { clearLayers(); hideDetail(); if (clusterer) clusterer.clearMarkers(); if (info) info.close(); } },
+    hide() { pending = null; if (isFull()) setFull(false); $("map-card")?.classList.add("hidden"); if (map && !failed) { clearLayers(); hideDetail(); if (clusterer) clusterer.clearMarkers(); if (info) info.close(); } },
     // 前回の結果を表示中(条件変更・再計算中)は、候補の適用ボタンを止める。新しい結果が出たら注意を消す
     setStale(on) {
       const b = $("map-apply"); if (b) b.disabled = on || !picks.size;
@@ -455,5 +566,8 @@
   $("map-show")?.addEventListener("click", show);
   $("map-apply")?.addEventListener("click", applyPicks);
   $("map-clear")?.addEventListener("click", () => { picks.clear(); activeId = null; refreshAfterPick(); if (detailFor) hideDetail(); });
-  document.querySelectorAll("#map-filters input").forEach((i) => i.addEventListener("change", () => { if (map && shown && !failed) drawCandidates(); }));
+  document.querySelectorAll("#map-filters button[data-cat]").forEach((b) => b.addEventListener("click", () => toggleCat(b.dataset.cat)));
+  renderChips();
+  $("map-close")?.addEventListener("click", () => setFull(false));
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && isFull()) setFull(false); });
 })();

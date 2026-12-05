@@ -91,8 +91,39 @@
   footer { color: var(--muted); font-size: .8rem; padding: 8px 0 30px; }
   footer p { margin: 3px 0; }
   .hidden { display: none; }
-  #map { height: min(320px, 70dvh); border: 1px solid var(--line); border-radius: 10px; margin: 8px 0; }
-  #map-filters { margin: 8px 0; }
+  #map { height: clamp(360px, 62svh, 480px); border: 1px solid var(--line); border-radius: 10px; margin: 0; }
+  @media (min-width: 720px) { #map { height: 480px; } }
+  /* 地図の区画: 種類のチップ(スマホは 1 段で横に送る)→ 件数の 1 行 → 地図 → 押した印の詳細。スマホではカードの余白へ少しはみ出して地図を広く見せる */
+  .map-stage { margin: 8px -8px 10px; }
+  @media (min-width: 720px) { .map-stage { margin: 8px 0 10px; } }
+  .map-bar { display: flex; align-items: flex-start; gap: 8px; }
+  .map-chips { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+  @media (min-width: 720px) { .map-chips { flex-wrap: wrap; overflow: visible; } }
+  .map-chips button { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 14px 0 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .map-chips button[data-cat="all"] { padding: 0 16px; position: sticky; left: 0; z-index: 1; box-shadow: 6px 0 0 var(--panel); }
+  @media (max-width: 719px) {
+    .map-chips { padding-right: 32px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
+    .map-stage:not(.is-full) .cl-list { max-height: 252px; overflow-y: auto; }
+  }
+  #map.far .mk-pin:not(.is-active) .mk-ln { display: none; }
+  .gm-pop .gm-link { display: inline-block; padding: 12px 0; }
+  .map-chips button[aria-pressed="true"] { background: var(--text); color: var(--panel); border-color: var(--text); }
+  .map-chips button.is-dim { color: var(--muted); background: transparent; border-style: dashed; }
+  .map-chips button.is-dim .mk-i { opacity: .4; }
+  .map-chips button.hidden { display: none; }
+  .map-chips .chip-n { font-weight: 700; font-size: .8rem; font-variant-numeric: tabular-nums; opacity: .75; }
+  .map-chips .mk-inline { margin-right: 2px; }
+  .map-count { margin: 0 2px 6px; }
+  .map-box { position: relative; }
+  /* 大きい表示: ページの中で画面いっぱいに広げる(iPhone でも使える) */
+  .map-stage.is-full { position: fixed; inset: 0; z-index: 2000; margin: 0; background: var(--panel); display: flex; flex-direction: column; padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); }
+  .map-stage.is-full .map-box { flex: 1 1 auto; min-height: 0; }
+  .map-stage.is-full #map { height: 100%; }
+  .map-stage.is-full .map-detail { flex: 0 1 auto; max-height: 46svh; overflow: auto; margin: 8px 0 0; }
+  .map-stage.is-full .map-count { display: none; }
+  .map-stage.is-full .map-chips { flex-wrap: nowrap; overflow-x: auto; }
+  html.map-lock, html.map-lock body { overflow: hidden; }
+  .picks-h .note { display: block; font-weight: 400; }
   .picks { list-style: none; margin: 0; padding: 0; }
   .picks li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 8px 4px; border-top: 1px solid var(--line); border-radius: 8px; }
   .picks li.active { background: var(--accent-soft); }
@@ -100,12 +131,14 @@
   .picks .pk-name { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; cursor: pointer; }
   .picks select { width: auto; }
   .picks button.sub { min-height: 36px; padding: 4px 10px; }
-  /* 地図の印(route-map.js の自作 SVG): しずく形のピン = 経路に入っている地点、丸形 = 候補、白い丸「候補 N件」= 候補のまとまり */
+  /* 地図の印(route-map.js の自作 SVG): しずく形のピン = 経路に入っている地点、色付きの丸 = 候補(下に種類の札)、濃い丸に白い数字 = 候補のまとまり。候補とまとまりは 44px 四方で押せる */
   .mk { position: relative; width: max-content; font-family: system-ui, sans-serif; }
   .mk .ic, .mk-inline .ic, .pk-chk .ic { display: block; width: 100%; height: 100%; }
-  .mk-dot { transform: translateY(50%); }
-  .mk-i { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center;
-    color: #fff; font-weight: 700; font-size: 14px; line-height: 1; box-sizing: border-box; padding: 4px; }
+  .mk-dot { transform: translateY(50%); width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+  .mk-i { width: 36px; height: 36px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 700; font-size: 14px; line-height: 1; box-sizing: border-box; padding: 5px; }
+  .mk-c { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: -6px; white-space: nowrap; background: #fff; color: #2b2622; font: 700 12px/1.3 system-ui, sans-serif; padding: 0 6px; border-radius: 999px; box-shadow: 0 1px 2px rgba(0,0,0,.4); pointer-events: none; }
+  .mk-dot.is-active .mk-c, .mk-dot.mk-picked .mk-c, #map.show-names .mk-dot .mk-c { display: none; }
   .mk-chk { position: absolute; top: -7px; right: -8px; width: 18px; height: 18px; border-radius: 50%; background: #1b1b1b; border: 2px solid #fff; padding: 2px; box-sizing: border-box; box-shadow: 0 1px 2px rgba(0,0,0,.4); }
   .mk-picked .mk-i { outline: 3px solid #1b1b1b; outline-offset: 0; }
   .mk-pin { width: 32px; height: 42px; }
@@ -113,26 +146,28 @@
   .mk-shape { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 1px 2px rgba(0,0,0,.45)); }
   .mk-g { position: absolute; left: 50%; top: 38%; width: 58%; aspect-ratio: 1; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; }
   .mk-no { width: 100%; height: 100%; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font: 800 13px/1 system-ui, sans-serif; }
-  .mk-tag { position: absolute; top: -8px; left: 70%; background: #fff8e6; color: #6b4a00; border: 1.5px dashed #6b4a00; font: 700 10px/1.2 system-ui, sans-serif; padding: 1px 3px; border-radius: 4px; white-space: nowrap; }
+  .mk-tag { position: absolute; top: -8px; left: 70%; background: #fff8e6; color: #6b4a00; border: 1.5px dashed #6b4a00; font: 700 12px/1.2 system-ui, sans-serif; padding: 1px 3px; border-radius: 4px; white-space: nowrap; }
   .mk-l { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 2px; white-space: nowrap; max-width: 170px; overflow: hidden; text-overflow: ellipsis;
-    background: rgba(255,255,255,.95); color: #2b2622; font: 700 11px/1.3 system-ui, sans-serif; padding: 2px 6px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,.35); pointer-events: none; }
+    background: rgba(255,255,255,.95); color: #2b2622; font: 700 12px/1.3 system-ui, sans-serif; padding: 2px 6px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,.35); pointer-events: none; }
   .mk-pin .mk-l { margin-top: 1px; }
+  .mk-dot .mk-l { margin-top: -5px; max-width: 9.5em; }
   .mk-dot:not(.mk-picked) .mk-l { display: none; }
+  #map.show-names .mk-dot .mk-l { display: block; }
   /* 押した印: 少し大きく・縁取りで強調し、その印の名前だけ出す(点滅はしない) */
   .mk-pin, .mk-dot .mk-i { transition: transform 160ms cubic-bezier(.2,.8,.2,1); }
   .mk-pin.is-active { transform: scale(1.12); transform-origin: 50% 100%; }
   .mk-dot.is-active .mk-i { transform: scale(1.15); box-shadow: 0 0 0 3px #fff, 0 0 0 6px #c0612b; }
-  .mk.is-active .mk-l { display: block; max-width: 220px; }
-  .mk-cluster .mk-i { width: 40px; height: 40px; background: #fff; color: #c0612b; border: 3px solid #c0612b; flex-direction: column; padding: 0; }
-  .mk-cluster .mk-i small { font-size: 9px; font-weight: 700; color: #6f665d; line-height: 1.1; }
-  .mk-cluster .mk-i b { font-size: 12px; line-height: 1.1; letter-spacing: -.02em; }
-  .mk-inline { display: inline-flex; width: 22px; height: 22px; vertical-align: middle; margin-right: 4px; border-width: 1.5px; padding: 2.5px; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+  .mk.is-active .mk-l { display: block; width: max-content; max-width: 200px; white-space: normal; text-align: center; overflow-wrap: anywhere; }
+  .mk-cluster .mk-i { width: auto; min-width: 38px; height: 38px; background: #2b2622; color: #fff; border: 2px solid #fff; border-radius: 999px; padding: 0 6px; gap: 1px; }
+  .mk-cluster .mk-i small { font-size: 12px; font-weight: 700; line-height: 1; }
+  .mk-cluster .mk-i b { font-size: 15px; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .mk-inline { display: inline-flex; width: 24px; height: 24px; vertical-align: middle; margin-right: 4px; border-width: 1.5px; padding: 3px; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
   @media (max-width: 719px) {
     .mk .mk-l { display: none; }
-    .mk.is-active .mk-l { display: block; }
+    .mk-big .mk-l, .mk.is-active .mk-l, #map.show-names .mk-dot .mk-l { display: block; }
   }
   @media (prefers-reduced-motion: reduce) { .mk-pin, .mk-dot .mk-i { transition: none; } }
-  /* 地図の見方(地図のすぐ上、開閉できる) */
+  /* 地図の見方(地図と選んだ一覧の下、開閉できる) */
   .map-key { margin: 8px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
   .map-key > summary { cursor: pointer; padding: 8px 12px; font-weight: 700; font-size: .92rem; min-height: 44px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .map-key > summary .note { font-weight: 400; }
@@ -150,10 +185,10 @@
   .map-key-body li { display: flex; align-items: center; gap: 6px; min-height: 34px; line-height: 1.35; }
   .map-key-body li > :first-child { flex: 0 0 auto; margin: 0 6px; }
   .mk-key.mk-pin { width: 24px; height: 32px; margin: 0 16px 0 10px; }
-  .mk-key.mk-dot { transform: none; margin: 0 12px 0 8px; }
-  .mk-key .mk-i { width: 26px; height: 26px; }
+  .mk-key.mk-dot { transform: none; width: auto; height: auto; margin: 0 12px 0 8px; }
+  .mk-key .mk-i { width: 28px; height: 28px; padding: 4px; }
   .mk-key.mk-cluster { margin: 0 4px; }
-  .mk-key.mk-cluster .mk-i { width: 42px; height: 42px; }
+  .mk-key.mk-cluster .mk-i { width: auto; min-width: 38px; height: 38px; padding: 0 6px; }
   .mk-key .mk-no { font-size: 10px; }
   .mk-key .mk-tag { top: -6px; left: 60%; font-size: 9px; }
   /* 地図の下の詳細欄(スマホで押した印の中身を大きく出す) */
@@ -161,11 +196,22 @@
   .map-detail .gm-pop { color: var(--text); max-width: none; font-size: 15px; }
   .map-detail .gm-pop .gm-note { color: var(--muted); }
   .map-detail .gm-pop .badge { background: var(--chip); color: var(--text); }
-  .map-detail .gm-name { font-size: 1.05rem; padding-right: 64px; display: inline-block; }
+  .map-detail .gm-name { font-size: 1.05rem; padding-right: 64px; display: block; }
+  .map-detail .gm-name + .gm-state { margin-left: 0; }
+  .map-detail .gm-name + br { display: none; }
   .map-detail .gm-btn { min-height: 44px; padding: 8px 16px; font-size: 1rem; }
   .map-detail .gm-stay { min-height: 40px; }
   .map-detail .md-close { position: absolute; top: 6px; right: 6px; min-height: 36px; padding: 4px 10px; }
-  .map-fit { margin: 10px; background: #fff; color: #2b2622; border: 0; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.3); font: 700 13px/1 system-ui, sans-serif; padding: 0 10px; height: 36px; cursor: pointer; }
+  .map-fit { margin: 10px; background: #fff; color: #2b2622; border: 0; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.3); font: 700 13px/1 system-ui, sans-serif; padding: 0 12px; height: 44px; cursor: pointer; }
+  .gm-next { margin: 8px 0; padding: 8px 10px; border-radius: 8px; background: var(--accent-soft); }
+  .gm-next p { margin: 0 0 6px; }
+  .gm-next .gm-apply { display: block; width: 100%; min-height: 44px; margin: 0 0 4px; }
+  .cl-list { list-style: none; margin: 6px 0 4px; padding: 0; }
+  .cl-item { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 6px 4px; background: none; border: 0; border-top: 1px solid var(--line); text-align: left; font: inherit; color: inherit; cursor: pointer; }
+  .cl-item .mk-inline { flex: 0 0 auto; width: 28px; height: 28px; padding: 4px; margin: 0; }
+  .cl-t { min-width: 0; display: block; }
+  .cl-t b { display: block; overflow-wrap: anywhere; }
+  .cl-t small { color: var(--muted); font-size: .8rem; }
   .gm-detour { margin: 6px 0 2px; }
   .gm-state { display: inline-block; margin-left: 6px; font-size: .8rem; font-weight: 700; background: #1b1b1b; color: #fff; border: 1px solid rgba(255,255,255,.55); border-radius: 6px; padding: 1px 6px; }
   .gm-approx { display: inline-block; margin-top: 4px; color: #6b4a00; background: #fff8e6; border: 1.5px dashed #6b4a00; border-radius: 6px; padding: 2px 6px; font-size: .85rem; }
@@ -613,31 +659,36 @@
       <h2>地図で見る・中継地を選ぶ</h2>
       <p class="note" id="map-note">出発地・立ち寄り先・休憩・行き先と、選んだ出発時刻の経路を表示します。</p>
       <button type="button" class="sub" id="map-show">地図を表示する</button>
-      <div class="chips hidden" id="map-filters" aria-label="候補の種類">
-        <!-- 絵柄は route-map.js が地図と同じ SVG を入れる -->
-        <label><input type="checkbox" value="run" checked> <span class="mk-i mk-inline" style="background:#2e7d4f"></span>ドッグラン</label>
-        <label><input type="checkbox" value="cafe" checked> <span class="mk-i mk-inline" style="background:#a8571f"></span>カフェ・食事</label>
-        <label><input type="checkbox" value="park" checked> <span class="mk-i mk-inline" style="background:#3b7ea1"></span>公園・観光</label>
-        <label><input type="checkbox" value="animal" checked> <span class="mk-i mk-inline" style="background:#8a6d3b"></span>動物・牧場</label>
-        <label><input type="checkbox" value="shopping" checked> <span class="mk-i mk-inline" style="background:#7b4fa3"></span>買い物</label>
-        <label><input type="checkbox" value="rest" checked> <span class="mk-i mk-inline" style="background:#6f665d"></span>SA・PA・道の駅</label>
-        <label><input type="checkbox" value="other" checked> <span class="mk-i mk-inline" style="background:#857a70"></span>その他</label>
+      <div class="map-stage hidden" id="map-stage">
+        <div class="map-bar">
+          <!-- 絵柄は route-map.js が地図と同じ SVG を入れる。全部のときに 1 つ押すと、その種類だけになる -->
+          <div class="map-chips" id="map-filters" role="group" aria-label="候補の種類で絞る">
+          <button type="button" data-cat="all" aria-pressed="true">すべて</button>
+          <button type="button" data-cat="run" aria-pressed="false"><span class="mk-i mk-inline"></span><span>ドッグラン</span><span class="chip-n"></span></button>
+          <button type="button" data-cat="cafe" aria-pressed="false"><span class="mk-i mk-inline"></span><span>カフェ・食事</span><span class="chip-n"></span></button>
+          <button type="button" data-cat="park" aria-pressed="false"><span class="mk-i mk-inline"></span><span>公園・観光</span><span class="chip-n"></span></button>
+          <button type="button" data-cat="animal" aria-pressed="false"><span class="mk-i mk-inline"></span><span>動物・牧場</span><span class="chip-n"></span></button>
+          <button type="button" data-cat="shopping" aria-pressed="false"><span class="mk-i mk-inline"></span><span>買い物</span><span class="chip-n"></span></button>
+          <button type="button" data-cat="rest" aria-pressed="false"><span class="mk-i mk-inline"></span><span>SA・PA・道の駅</span><span class="chip-n"></span></button>
+          <button type="button" data-cat="other" aria-pressed="false"><span class="mk-i mk-inline"></span><span>その他</span><span class="chip-n"></span></button>
+          </div>
+        </div>
+        <p class="note map-count hidden" id="map-cand-note"></p>
+        <div class="map-box"><div id="map" class="hidden" aria-label="経路の地図"></div></div>
+        <div id="map-detail" class="map-detail hidden" role="region" aria-label="押した印の詳細" aria-live="polite"></div>
       </div>
-      <p class="note hidden" id="map-cand-note"></p>
-      <details class="map-key hidden" id="map-key">
-        <summary>地図の見方 <span class="note">ピン = 経路に入っている地点、丸 = 候補</span></summary>
-        <div class="map-key-body" id="map-key-body"></div>
-      </details>
-      <div id="map" class="hidden" aria-label="経路の地図"></div>
-      <div id="map-detail" class="map-detail hidden" role="region" aria-label="押した印の詳細" aria-live="polite"></div>
       <div id="map-picks-wrap" class="hidden">
-        <h3>地図で選んだ中継地候補 <span class="note" id="map-picks-count"></span></h3>
-        <p class="note">丸い候補の印を押して「この場所を選ぶ」で、ここに行が増えます(複数可。地図ではチェックの札が付きます)。行の名前を押すと地図でその場所を示します。「立ち寄りに入れて再計算」で、経路に沿った順に立ち寄り先(最大3か所)へ入れて予想時間を計算し直し、地図では番号のピン(①②③)に変わります。</p>
+        <h3 class="picks-h">選んだ立ち寄り候補 <span class="note" id="map-picks-count"></span></h3>
+        <p class="note">① 地図の色付きの丸を押して「立ち寄り候補に入れる」 ② 「立ち寄りに入れて再計算」で行程に入ります(最大3か所・経路に沿った順。地図では番号のピン①②③に変わります)。</p>
         <ol class="picks" id="map-picks"></ol>
         <div class="actions"><button type="button" class="sub" id="map-apply" disabled>立ち寄りに入れて再計算</button> <button type="button" class="sub" id="map-clear">選択を全部外す</button></div>
         <p class="note" id="map-pick-note"></p>
       </div>
-      <p class="note">印を押すと名前・条件・施設情報のリンクが出ます(スマホでは地図のすぐ下に出ます)。印の意味は地図の上の「地図の見方」にあります。地図を動かしたり候補を選んだりしても経路の再計算(通信)はしません。候補は経路から直線で近い順の目安で、営業日・時間・犬の条件は施設情報で確認してください。地図: Google マップ。</p>
+      <details class="map-key hidden" id="map-key">
+        <summary>地図の見方 <span class="note">色付きの丸 = 候補、数字の丸 = 候補のまとまり、ピン = 行程に入っている地点</span></summary>
+        <div class="map-key-body" id="map-key-body"></div>
+      </details>
+      <p class="note">候補はルートから直線で近い順の目安です。営業日・時間・犬の条件は施設情報で確認してください。地図を動かしたり候補を選んだりしても、経路の再計算(通信)はしません。地図: Google マップ。</p>
     </div>
 
     <div class="card" id="rest-card">
@@ -704,11 +755,11 @@
 </div>
 <!-- 更新したら ?v= の値を変える(ブラウザに古いファイルが残って新しい動作にならないのを防ぐ) -->
 <script src="config.js?v=2026100101"></script>
-<script src="route-map.js?v=2026101301"></script>
+<script src="route-map.js?v=20261205-map"></script>
 <script src="cls-reserve.js?v=20261030"></script>
 <script src="vacancy-rules.js?v=20261101-merge"></script>
 <script src="vacancy.js?v=20261101-merge"></script>
-<script src="planner.js?v=20261104-split"></script>
+<script src="planner.js?v=20261205-map"></script>
 <script src="trip-check.js?v=20261026-dogs"></script>
 <script src="ux.js?v=20261024"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "2847001768a143df87fa4e78edba9c7e"}'></script><!-- End Cloudflare Web Analytics -->
