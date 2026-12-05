@@ -189,7 +189,7 @@ function wankoStayCta(url) {
     const withoutRoute = DESTINATIONS.length - withRoute;
     destinationSummary = pageErrors.length
       ? `掲載ページの一部が読み込めませんでした。移動時間を計算できる場所 ${withRoute}件／施設紹介のみ確認できる場所 ${withoutRoute}件。`
-      : `行き先一覧 ${DESTINATIONS.length}件を表示中（移動時間を計算できる場所 ${withRoute}件・施設紹介のみ確認できる場所 ${withoutRoute}件）。`;
+      : `掲載している行き先は全部で ${DESTINATIONS.length}件（移動時間を計算できる場所 ${withRoute}件・施設紹介のみ確認できる場所 ${withoutRoute}件）。`;
     $("dest-hint").textContent = destinationSummary;
     applyCertFilter();
     $("vaccine")?.addEventListener("change", () => { applyCertFilter(); if (lastState) { renderNearby(lastState.place); if (returnState || returnBusy) invalidateReturn("証明書の条件を変えたので、帰りのプランを再計算してください。"); if (!$("itinerary-card").classList.contains("hidden")) renderItinerary(lastState); refreshChecklist(); } });
@@ -281,7 +281,7 @@ function wankoStayCta(url) {
       counts[type] = options.length;
       if (!options.length) continue;
       const group = document.createElement("optgroup");
-      group.label = `${label}（${options.length}件）`;
+      group.label = `${label}（${options.length}件・50音順）`;
       for (const place of options) {
         const option = document.createElement("option");
         option.value = place.id;
@@ -296,9 +296,11 @@ function wankoStayCta(url) {
     const total = counts.lodging + counts.spot;
     if (select.options[0]) select.options[0].textContent = !on ? "宿泊先・おでかけ先から選択" : total ? `条件に合う ${total}件から選択` : "条件に合う行き先がありません";
     const count = $("dest-count");
+    const cond = [destFilter.type === "lodging" ? "宿泊先だけ" : destFilter.type === "spot" ? "おでかけ先だけ" : "", destFilter.pref, destFilter.kw.trim() ? `「${destFilter.kw.trim()}」` : ""].filter(Boolean).join("・");
     if (count) count.textContent = !on ? "種類・都県・名前で絞れます。"
-      : total ? `条件に合う行き先 ${total}件(宿泊先 ${counts.lodging}件・おでかけ先 ${counts.spot}件)。下の欄から選んでください。`
-      : "条件に合う行き先がありません。ことばを短くするか、都県を「すべて」に戻してください。";
+      : total ? `${cond} に合う行き先は ${total}件です${destFilter.type ? "" : `(宿泊先 ${counts.lodging}件・おでかけ先 ${counts.spot}件)`}。すぐ下の欄から選んでください。`
+      : `${cond} に合う行き先がありません。ことばを短くするか、都県を「すべて」に戻してください。`;
+    if (count) count.parentElement.classList.toggle("on", on && total > 0);
     $("dest-filter-reset")?.classList.toggle("hidden", !on);
     document.querySelectorAll("#dest-filter [data-dest-type]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.destType === destFilter.type)));
     applyCertFilter();
@@ -609,35 +611,116 @@ function wankoStayCta(url) {
     return m >= 10 ? `+${m}分` : "ほぼなし";
   };
 
+  // 出発時刻の比較表(行程の区画の中の折りたたみ)。到着は、選んである休憩を入れた時刻(上のプラン・最終行程表と同じ withChosenRests で出す)
+  function arriveWithRests(state, o) {
+    const legs = withChosenRests(state, o);
+    return { arrive: legs[legs.length - 1].arrive, rests: legs.reduce((s, l) => s + l.rests.length, 0) };
+  }
   function renderCompare(state) {
     const multi = state.waypoints.length > 0;
-    $("compare-title").textContent = multi
-      ? `出発時刻ごとの予想時間(立ち寄り${state.waypoints.length}か所・滞在込み)`
-      : "出発時刻ごとの予想時間";
-    $("compare-head").innerHTML = `<th>出発</th><th>運転時間${multi ? "(合計)" : ""}</th><th>到着${multi ? "(滞在込み)" : ""}</th><th>渋滞の影響</th>`;
+    const okN = state.options.filter((o) => !o.error).length;
+    const curO = state.options[state.current];
+    const curA = curO && !curO.error ? arriveWithRests(state, curO) : null;
+    { const cs = $("compare-sum"); if (cs) cs.textContent = okN > 1 ? `出発時刻を変える(${okN}通りを比べた結果)` : "この出発時刻の予想時間を見る"; }
+    {  // 1 通りのとき = 比べるボタン。比べたあと = 表(折りたたみ)
+      const ask = $("compare-ask"), fold = $("compare-card");
+      if (ask && fold) { ask.classList.toggle("hidden", okN > 1); fold.classList.toggle("hidden", okN <= 1); }
+      const b = $("compare-go"); if (b && !compareBusy) { b.disabled = false; b.textContent = COMPARE_LABEL; }
+      const an = $("compare-ask-note"); if (an && curO && !curO.error) an.textContent = `${state.redo ? "行程を作り直したので、前に比べた結果は消しました。" : ""}今は ${fmtClock(curO.dep)} 発です。出発を前後に 1 時間ずらすと、渋滞で運転時間と到着がどう変わるかを比べられます。`;
+    }
+    $("compare-title").textContent = multi ? `出発時刻ごとの予想時間(立ち寄り${state.waypoints.length}か所・滞在込み)` : "出発時刻ごとの予想時間";
+    { const now = $("compare-now"); if (now) now.textContent = curA ? `今は ${fmtClock(curO.dep)}発 → ${fmtClock(curA.arrive)}ごろ着` : ""; }
+    $("compare-head").innerHTML = `<th>出発</th><th>運転${multi ? "(合計)" : ""}</th><th>到着</th><th>渋滞</th>`;
+    // 宿の受付終了を過ぎる到着の行には印(dot 指摘 2026-12-05)。受付終了の時刻が分からない宿は、日付をまたぐときだけ
+    let lateSeen = "";
+    const lateTag = (o, a) => {
+      const ht = state.place.type === "lodging" ? hotelTimes(state.place) : null; if (!ht) return "";
+      if (jstYmd(a.arrive) !== jstYmd(o.dep)) return '<br><span class="note warn-text">翌日の到着</span>';
+      const lc = minutesOf(ht.last_checkin);
+      if (lc != null && jstMinutes(a.arrive) > lc) { lateSeen = ht.last_checkin; return '<br><span class="note warn-text">受付後</span>'; }
+      return "";
+    };
     const rows = state.options.map((o, i) => {
       if (o.error) {
         return `<tr><td class="num">${fmtClock(o.dep)}</td><td colspan="3" class="note">計算できませんでした</td></tr>`;
       }
-      const t = o.totals;
-      return `<tr data-i="${i}" class="${i === state.bestIndex ? "best" : ""}" style="cursor:pointer">
-        <td class="num">${fmtClock(o.dep)}${i === state.bestIndex ? " おすすめ" : ""}</td>
+      const t = o.totals; const a = arriveWithRests(state, o); const cur = i === state.current;
+      return `<tr data-i="${i}" class="${[okN > 1 && i === state.bestIndex ? "best" : "", cur ? "cur" : ""].filter(Boolean).join(" ")}"${okN > 1 ? ' tabindex="0" style="cursor:pointer"' : ""}>
+        <td class="num">${fmtClock(o.dep)}${cur || (okN > 1 && i === state.bestIndex) ? "<br>" : ""}${cur ? '<span class="cmp-tag">表示中</span>' : ""}${okN > 1 && i === state.bestIndex ? '<span class="cmp-tag">運転が最短</span>' : ""}</td>
         <td class="num">${fmtDur(t.driveSec)}</td>
-        <td class="num">${fmtClock(o.finalArrive)}</td>
+        <td class="num">${fmtClock(a.arrive)}${lateTag(o, a)}</td>
         <td class="num">${delayText(t.driveSec - t.staticSec)}</td></tr>`;
     }).join("");
     $("compare").innerHTML = rows;
-    $("compare").querySelectorAll("tr[data-i]").forEach((tr) =>
-      tr.addEventListener("click", () => showOption(state, Number(tr.dataset.i))));
+    const pick = (i) => {
+      showOption(state, i);
+      { const st = $("start"); if (st) { st.value = isoJST(state.options[i].dep).slice(11, 16); document.dispatchEvent(new Event("planner:start-set")); } }  // 入力欄の出発時刻も合わせる(作り直しても選んだ時刻のまま)。value の代入では change が出ないので、注記(ux.js)と「選択中の検索条件」(search-context.js)に合図を送る
+      const o = state.options[i]; const a = arriveWithRests(state, o);
+      const fb = $("compare-fb"); if (fb) fb.textContent = `${fmtClock(o.dep)} 出発に切り替えました。到着は ${fmtClock(a.arrive)} ごろです${a.rests ? `(休憩${a.rests}回込み)` : ""}。上の行程も変わっています。`;
+      $("compare").querySelector(`tr[data-i="${i}"]`)?.focus({ preventScroll: true });
+    };
+    if (okN > 1) $("compare").querySelectorAll("tr[data-i]").forEach((tr) => {
+      tr.addEventListener("click", () => pick(Number(tr.dataset.i)));
+      tr.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(Number(tr.dataset.i)); } });
+    });
+    const n = curA ? curA.rests : 0;
     const notes = [
-      "渋滞の影響 = 過去の傾向を含む予測時間と、渋滞がない場合との差。",
-      "この表の到着は休憩なしの時刻です。下の「休憩場所を選ぶ」で選んだ休憩(1回" + CFG.restMinutes + "分)は、上のプランの時刻に足します。",
+      n ? `到着は、選んである休憩(${n}回・1回${CFG.restMinutes}分)${multi ? "と立ち寄り先の滞在" : ""}を入れた時刻です(上の行程と同じ)。` : `到着は休憩なしの時刻です${multi ? "(立ち寄り先の滞在は入っています)" : ""}。休憩は下の「運転の休憩を選ぶ」で入れられます。`,
+      okN > 1 ? "「運転が最短」は、比べた中で運転時間がいちばん短い出発時刻です(到着時刻も見て選んでください)。" : "",
+      "渋滞 = 過去の傾向を含む予測時間と、渋滞がない場合との差。",
       multi ? "立ち寄り先を出る時刻の混み具合で、次の区間を計算し直しています。" : "",
       state.reduced ? `立ち寄り先が多いため、比べる出発時刻を${state.options.length}つに減らしました。` : "",
-      "行をタップすると、その出発時刻のプランを上に表示します。",
+      lateSeen ? `「受付後」は、宿のチェックイン受付(〜${lateSeen})を過ぎる到着です。` : "",
+      okN > 1 ? "行を押すと、その出発時刻の行程に切り替わります。" : "",
     ];
     $("compare-note").textContent = notes.filter(Boolean).join("");
   }
+
+  // 前後 1 時間の出発と比べる。表示中の 1 通りは使い回し、足りない 2 通りだけを計算する(立ち寄りがあれば区間の数だけ掛かる)。
+  // 行程は勝手に変えない(表に「運転が最短」の札を出すだけ。変えるのは行を押したとき)。失敗しても表示中の行程は残す
+  const COMPARE_LABEL = "前後 1 時間の出発と渋滞を比べる";
+  let compareBusy = false;
+  async function compareDepartures() {
+    const state = lastState; const btn = $("compare-go"), fb = $("compare-ask-fb");
+    if (!state || state.stale || compareBusy || !state.compute || !btn) return;
+    const cur = state.options[state.current]; if (!cur || cur.error) return;
+    const have = new Set(state.options.map((o) => o.dep.getTime())); const day = jstYmd(cur.dep);
+    const usable = (d) => jstYmd(d) === day && d.getTime() > Date.now() + 2 * 60 * 1000 && !have.has(d.getTime());
+    // 前後 1 時間。過ぎた時刻や日付をまたぐ時刻は使えないので、そのときは 2 時間後(それも無理なら 2 時間前)で埋める
+    const cand = [];
+    for (const m of [-60, 60, 120, -120]) { if (cand.length >= 2) break; const d = addSec(cur.dep, m * 60); if (usable(d)) cand.push(d); }
+    cand.sort((a, b) => a - b);
+    if (!cand.length) { if (fb) fb.textContent = "この日のうちに比べられる出発時刻がありません。"; return; }
+    compareBusy = true; btn.disabled = true; btn.textContent = "比べています…";
+    if (fb) fb.textContent = `${cand.map((d) => fmtClock(d)).join("・")} 発の渋滞予測を調べています。表示中の行程はそのままです。`;
+    const seq = planSeq;
+    try {
+      const got = await state.compute(cand.map(isoJST), () => seq === planSeq && lastState === state && !state.stale);
+      if (!got) return;
+      const add = got.options.filter((o) => !o.error); const bad = got.options.filter((o) => o.error);
+      if (!add.length) throw new Error("no_route");
+      if (got.mock) $("mock").style.display = "block";
+      state.options = [...state.options, ...add].sort((a, b) => a.dep - b.dep);
+      state.current = state.options.indexOf(cur); state.bestIndex = bestOf(state.options, state.place); state.compared = true;
+      showOption(state, state.current);
+      const fold = $("compare-card"); if (fold) fold.open = true;
+      const best = state.options[state.bestIndex]; const diff = Math.round((cur.totals.driveSec - best.totals.driveSec) / 60);
+      const cf = $("compare-fb");
+      if (cf) cf.textContent = state.bestIndex === state.current || diff <= 0
+        ? `${add.map((o) => fmtClock(o.dep)).join("・")} 発と比べました。今の ${fmtClock(cur.dep)} 発が、運転時間のいちばん短い出発時刻です。`
+        : `${add.map((o) => fmtClock(o.dep)).join("・")} 発と比べました。運転がいちばん短いのは ${fmtClock(best.dep)} 発(今の ${fmtClock(cur.dep)} 発より約${diff}分短い)です。行程は変えていません。変えるときは、下の行を押してください。`;
+      if (fb) fb.textContent = "";
+      if (cf && bad.length) cf.textContent += ` ${bad.map((o) => fmtClock(o.dep)).join("・")} 発は計算できませんでした。`;
+      fold?.querySelector("summary")?.focus({ preventScroll: true });
+    } catch (e) {
+      if (fb) fb.textContent = e && e.message === ROUTE_ERRORS.daily ? "今日の経路の計算回数が上限に達したため、比べられませんでした。表示中の行程はそのまま使えます(日付が変わると、また比べられます)。"
+        : "ほかの出発時刻を計算できませんでした。表示中の行程はそのまま使えます。少し待ってから、もう一度押してください。";
+    } finally {
+      compareBusy = false;
+      if (lastState === state && state.options.filter((o) => !o.error).length <= 1) { btn.disabled = false; btn.textContent = COMPARE_LABEL; }
+    }
+  }
+  $("compare-go")?.addEventListener("click", compareDepartures);
 
   const restKey = (c) => baseName(c.stop.name);
 
@@ -680,7 +763,8 @@ function wankoStayCta(url) {
     state.current = i;
     renderPlan(state, i);
     renderRestPicker(state, i);
-    if (changed && (returnState || returnBusy)) invalidateReturn("往路の出発時刻を変えたので、帰りのプランを再計算してください。");
+    renderCompare(state); refreshNearbyFb();
+    if (changed && (returnState || returnBusy)) invalidateReturn("行きの出発時刻を変えたので、帰りのプランを再計算してください。");
     if (!$("itinerary-card").classList.contains("hidden")) renderItinerary(state);
     refreshChecklist();
   }
@@ -700,7 +784,7 @@ function wankoStayCta(url) {
     legs.forEach((l) => {
       if (!l.needsRest || l.rests.length) return;
       warns.push(l.cands.length
-        ? `${l.from.name} → ${l.to.name} は、休憩なしだと前の休憩から約${fmtDur(l.sinceRestAtEnd)}運転します(目安は${intervalText(interval.minutes)}ごと)。下の「休憩場所を選ぶ」から選べます。`
+        ? `${l.from.name} → ${l.to.name} は、休憩なしだと前の休憩から約${fmtDur(l.sinceRestAtEnd)}運転します(目安は${intervalText(interval.minutes)}ごと)。下の「運転の休憩を選ぶ」から選べます。`
         : `${l.from.name} → ${l.to.name} は運転が長めですが、ルート沿いに休憩できるSA・PA・道の駅が見つかりませんでした(一般道中心のルートの可能性)。途中の道の駅やコンビニ駐車場での休憩を計画してください。`);
     });
     for (const l of legs.filter(isApproxLeg)) {
@@ -718,8 +802,7 @@ function wankoStayCta(url) {
       else if (h >= 20 || h < 5) warns.push(`宿への到着が${fmtClock(last.arrive)}になります。チェックインの受付時間を宿に確認してください。`);
     } else if (state.place.type === "lodging" && (h >= 20 || h < 5)) warns.push(`宿への到着が${fmtClock(last.arrive)}になります。チェックインの受付時間を宿に確認してください。`);
     else if (state.place.type !== "lodging") { const hw = hoursWarn(state.place, last.arrive, last.arrive); if (hw) warns.push(hw); else { const lw = loWarn(state.place, last.arrive); if (lw) warns.push(lw.text); } }  // 行き先の営業時間(dot 実地テスト 2026-10-04: 22 時着の公園に注意が出ない)・ラストオーダー(2026-10-25)
-    if (restCount) warns.push("休憩を入れた分だけ後ろの時刻をずらしています。ずれた後の渋滞の変化は計算し直していません。");
-    $("plan-warn").innerHTML = warns.map((w) => `<div class="warnbox">${esc(w)}</div>`).join("");
+    $("plan-warn").innerHTML = warns.map((w) => `<div class="warnbox">${esc(w)}</div>`).join("") + (restCount ? '<p class="note">休憩の分だけ、後ろの時刻をずらしています(ずれた後の渋滞の変化は計算し直していません)。</p>' : "");
 
     const items = [`<li class="stop"><span class="time">${fmtClock(o.dep)}</span><span><span class="badge b-go">出発</span> <b>${esc(state.origin.name)}</b></span></li>`];
     legs.forEach((l, k) => {
@@ -789,7 +872,7 @@ function wankoStayCta(url) {
       data.returnRests = rl.flatMap((l) => l.rests.map(stopPt));
       data.legs.push(...rl.map((l) => ({ points: l.points, back: true })));
     }
-    data.summary = `${fmtClock(o.dep)}出発の経路${state.waypoints.length ? `(立ち寄り${state.waypoints.length}か所)` : ""}${rs ? "・帰りは点線" : ""}。色付きの丸は立ち寄りの候補です。`;
+    data.summary = `${fmtClock(o.dep)}出発の経路${state.waypoints.length ? `(立ち寄り${state.waypoints.length}か所)` : ""}${rs ? "・帰りは点線" : ""}。黒い丸(数字)を押すと、立ち寄りの候補が広がります。`;
     data.candidates = mapCandidates(state, legs);
     data.candidateKm = CAND_KM;
     data.maxWaypoints = MAX_WAYPOINTS;
@@ -851,7 +934,7 @@ function wankoStayCta(url) {
     const o = state.options[idx];
     const dd = Math.round((o.totals.driveSec - b.driveSec) / 60), da = Math.round((o.finalArrive.getTime() - b.arriveMs) / 60000);
     const sgn = (m) => (m > 0 ? `+${m}分` : m < 0 ? `${m}分` : "変わらず");
-    box.innerHTML = `<div class="diffbox"><b>地図で選んだ場所を入れた結果</b>(${esc(b.label)}出発で比較・立ち寄り ${b.waypoints}→${state.waypoints.length}か所)<br>運転時間 <b>${sgn(dd)}</b>(寄り道の分)・到着 <b>${sgn(da)}</b>(滞在時間を含む)。休憩の時間は含みません。</div>`;
+    box.innerHTML = `<div class="diffbox"><b>地図で選んだ場所を入れた結果</b>(${esc(b.label)}出発で比較・立ち寄り ${b.waypoints}→${state.waypoints.length}か所)<br>運転時間 <b>${sgn(dd)}</b>(寄り道の分)・到着 <b>${sgn(da)}</b>(滞在時間を含む)。休憩の時間は含みません。</div><a href="#rest-card" class="next-link">次へ: 運転の休憩を選ぶ ↓</a>${state.waypoints.length < 3 ? `<a href="#map-card" class="next-link sub">地図でもう1か所選ぶ ↑</a>` : ""}`;
   }
   // 地図で選んだ候補を立ち寄り行に入れて再計算する。既存の立ち寄りと合わせて経路に沿った順に並べ、MAX_WAYPOINTS を超える分は入れない
   function applyMapPicks(state, picks) {
@@ -877,9 +960,10 @@ function wankoStayCta(url) {
   function renderRestPicker(state, i) {
     const o = state.options[i];
     const box = $("rest-pick");
+    { const fb = $("rest-fb"); if (fb) fb.textContent = ""; }
     if (!o || o.error) { box.innerHTML = ""; return; }
     const { interval } = state;
-    $("rest-intro").textContent = `運転45分以上の区間ごとに、ルート沿いのSA・PA・道の駅を候補に出します(前の休憩から${intervalText(interval.minutes)}を超える区間には印)${interval.reasons.length ? `(${interval.reasons.join("・")}のため${intervalText(interval.minutes)}ごと)` : "(成犬は2時間ごとが目安)"}。選ぶと上のプランの時刻に休憩${CFG.restMinutes}分ずつを足します。「おすすめ」は目安の時間に近い場所から、ドッグラン・ペット施設・SA・PAを優先して選んだものです。`;
+    $("rest-intro").innerHTML = `運転が45分以上続く区間に、ルート沿いのSA・PA・道の駅を出しています。目安を超える区間には、おすすめの休憩を最初から入れてあります(外せます)。チェックした休憩は、1回${CFG.restMinutes}分ずつ到着時刻に入ります。<details class="rest-how"><summary>休憩の目安と「おすすめ」の決め方</summary><p>前の休憩から${esc(intervalText(interval.minutes))}を超える区間に「目安を超える区間」の印を付けています${interval.reasons.length ? `(${esc(interval.reasons.join("・"))}のため${esc(intervalText(interval.minutes))}ごと)` : "(成犬は2時間ごとが目安)"}。「おすすめ」は、目安の時間に近い場所から、ドッグラン・ペット施設・SA・PAを優先して選んだものです。</p></details>`;
     const long = o.legs.map((l, k) => [l, k]).filter(([l]) => l.needsRest || l.durationSec >= 45 * 60);
     if (!long.length) {
       box.innerHTML = `<p class="note">運転45分以上の区間がないので、休憩の候補は出しません。途中で休みたいときは、上の立ち寄り先にSA・PA・道の駅を入れてください。</p>`;
@@ -898,25 +982,81 @@ function wankoStayCta(url) {
         ${rows ? `${rec.size ? `<button type="button" class="sub rest-rec" data-leg="${k}">おすすめを選ぶ</button>` : ""}<div class="rest-list">${rows}</div>`
           : '<p class="note">ルート沿いに休憩できるSA・PA・道の駅が見つかりませんでした。途中の道の駅やコンビニ駐車場での休憩を計画してください。</p>'}</div>`;
     }).join("");
-    const update = () => { renderPlan(state, state.current); if (returnState || returnBusy) invalidateReturn("往路の休憩を変えたので、帰りのプランを再計算してください。"); if (!$("itinerary-card").classList.contains("hidden")) renderItinerary(state); refreshChecklist(); };
+    const update = () => {
+      const key = restPrefKey(state.origin, state.place); const seen = new Set(o.legs.flatMap((l) => l.cands.map(restKey)));
+      if (restPref && restPref.key === key && restPref.seen) for (const n of restPref.seen) seen.add(n);
+      restPref = { key, names: new Set(state.selected.flatMap((s) => (s ? [...s] : []))), seen }; renderPlan(state, state.current); renderCompare(state); refreshNearbyFb(); if (returnState || returnBusy) invalidateReturn("行きの休憩を変えたので、帰りのプランを再計算してください。"); if (!$("itinerary-card").classList.contains("hidden")) renderItinerary(state); refreshChecklist(); restFeedback(state);
+    };
     box.querySelectorAll('input[type="checkbox"]').forEach((cb) => cb.addEventListener("change", () => {
       const k = Number(cb.dataset.leg);
       const set = state.selected[k] || (state.selected[k] = new Set());
       if (cb.checked) set.add(cb.value); else set.delete(cb.value);
-      update();
+      update(); inlineFb(box, cb.closest("label"), "afterend", $("rest-fb")?.textContent);
     }));
     box.querySelectorAll(".rest-rec").forEach((btn) => btn.addEventListener("click", () => {
       const k = Number(btn.dataset.leg);
       const l = o.legs[k];
       state.selected[k] = new Set(l.recommended.map(restKey));
       box.querySelectorAll(`input[data-leg="${k}"]`).forEach((cb) => { cb.checked = state.selected[k].has(cb.value); });
-      update();
+      update(); inlineFb(box, btn, "afterend", $("rest-fb")?.textContent);
     }));
   }
 
+  // 行きの休憩の初期値: おすすめを入れておく(外せる)。利用者が休憩を選び直したあとの再計算(地図で立ち寄りを足すなど)では、選んだ休憩を名前で引き継ぐ(外した休憩を勝手に戻さない)
+  let restPref = null;  // { key, names, seen } 利用者が行きの休憩を変えたとき。seen = そのとき候補に出ていた休憩(見たうえで外したものと、まだ見ていないものを分ける)
+  const restPrefKey = (origin, place) => `${place.id}|${Number(origin.lat).toFixed(3)},${Number(origin.lon).toFixed(3)}`;
+  function initialRests(o, origin, place) {
+    if (restPref && restPref.key === restPrefKey(origin, place)) return o.legs.map((l) => {
+      const kept = l.cands.map(restKey).filter((n) => restPref.names.has(n));
+      // 経路が変わって選んだ休憩が 1 つも残らない区間: まだ見ていないおすすめは入れておく(休憩ゼロのままにしない)。見たうえで外した休憩は戻さない
+      const fresh = kept.length ? [] : l.recommended.map(restKey).filter((n) => !(restPref.seen && restPref.seen.has(n)));
+      return new Set([...kept, ...fresh]);
+    });
+    restPref = null;
+    return o.legs.map((l) => new Set(l.recommended.map(restKey)));
+  }
+
+  // 手応えの文を、操作した行のそばに 1 つだけ出す(区画の終わりの status と同じ文。読み上げは status 側に任せる)
+  function inlineFb(box, at, where, text) {
+    box.querySelectorAll(".fb-inline").forEach((e) => e.remove());
+    if (!at || !text) return;
+    const p = document.createElement("p"); p.className = "fb-inline"; p.setAttribute("aria-hidden", "true"); p.textContent = text;
+    at.insertAdjacentElement(where, p);
+  }
+  // 休憩を選んだ手応え: その場で、回数と行き先に着く時刻を出す(上のプランまで戻らなくてよいように)
+  function restFeedback(state) {
+    const fb = $("rest-fb"); if (!fb) return;
+    const o = state.options[state.current]; if (!o || o.error) { fb.textContent = ""; return; }
+    const legs = withChosenRests(state, o); const n = legs.reduce((sum, l) => sum + l.rests.length, 0);
+    const last = legs[legs.length - 1];
+    fb.textContent = n ? `休憩${n}回(計${n * CFG.restMinutes}分)を行きの行程に入れました。${last ? `行き先に着くのは ${fmtClock(last.arrive)} ごろです。` : ""}` : "休憩は入っていません。";
+  }
+
+  // 宿・行き先の区画(行程の途中にあるので短く保つ)。見せるのは: 写真・名前・チェックイン・うちの子の条件との食い違い・予約の前に確かめる犬の条件・この日の空室と予約先。
+  // 設備などの残りの項目・もしものときの施設・主要駅からの時間は折りたたみ。同じ行き先で作り直したときは、開けていた折りたたみを開けたままにする
+  const DEST_KEY_FACTS = /対象犬|頭数|料金|予約前|犬の条件|同伴条件|証明/;
+  // 公式リンクの名前: 押した先(公式サイト)と、そこで何をするかまで書く。元の名前に予約サイト名があるものはそのまま
+  const officialLabel = (l, lodging) => {
+    const s = String(l.label || "");
+    if (/Yahoo|じゃらん|一休|楽天|JTB|予約/.test(s)) return s;
+    const site = lodging ? "宿の公式サイト" : "公式サイト";
+    if (/アクセス/.test(s)) return `${site}でアクセスを見る ↗`;
+    if (/客室|設備/.test(s)) return `${site}で客室・設備を見る ↗`;
+    if (/条件/.test(s)) return `${site}で条件を確かめる ↗`;
+    return `${site}を開く ↗`;
+  };
+  // 公式リンク(2 つまで)の名前。同じ名前が並ぶときは、2 つ目を「別のページ」にする
+  const officialLabels = (list, lodging) => { const ls = list.map((l) => officialLabel(l, lodging)); if (ls.length === 2 && ls[0] === ls[1]) ls[1] = ls[1].replace("公式サイト", "公式サイトの別のページ"); return ls; };
   function renderDestination(place, profile) {
-    const facts = Object.entries(place.facts || {})
-      .map(([k, v]) => `<p style="margin:4px 0"><b>${esc(k)}:</b> ${esc(v)}</p>`).join("");
+    const card = $("dest-card"); const lodging = place.type === "lodging";
+    const same = card.dataset.place === place.id;
+    const wasOpen = (cls) => same && Boolean(card.querySelector(`details.${cls}`)?.open);
+    const keep = { facts: wasOpen("dest-facts"), help: wasOpen("dest-help-fold"), drive: wasOpen("dest-drive-fold") };
+    const all = Object.entries(place.facts || {});
+    let key = all.filter(([k]) => DEST_KEY_FACTS.test(k)).slice(0, 3);
+    if (!key.length) key = all.slice(0, 2);
+    const rest = all.filter((e) => !key.includes(e));
+    const fact = ([k, v]) => `<p class="dest-fact"><b>${esc(k)}:</b> ${esc(v)}</p>`;
     const warns = [];
     const h = place.dog_hints || {};
     if (profile.size !== "small" && (h.small_dog_only_mention || (h.weight_limit_kg_mentions || []).some((kg) => kg <= 10))) {
@@ -925,26 +1065,39 @@ function wankoStayCta(url) {
     if (profile.heatCycle) warns.push("ヒート中(発情期)は受け入れない宿・ドッグランが多いです。予約前に施設へ確認してください。");
     if (h.cert_required) warns.push(profile.vaccine ? "ワクチン・狂犬病の証明書の提示・持参が条件です(公式の条件文を確認)。忘れずに持っていきましょう。" : "ワクチン・狂犬病の証明書の提示・持参が条件の行き先です。証明書がないと利用できません。");
     else if (h.vaccine_required) warns.push("ワクチン接種済みが掲載条件です。証明書について：この条件は自動照合できません。上の掲載条件を確認してください");
-    const official = (place.links || []).filter((l) => !l.affiliate).slice(0, 2);
+    const seen = new Set();
+    const official = (place.links || []).filter((l) => !l.affiliate && l.url && !seen.has(l.url) && seen.add(l.url)).slice(0, 2);
+    const labels = officialLabels(official, lodging);
     const aff = (place.links || []).filter((l) => l.affiliate).slice(0, 1);
-    $("dest-card").innerHTML = `
+    const affHtml = aff.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener sponsored">${esc(wankoStayCta(l.url))}</a>`).join("");
+    const ht = hotelTimes(place);
+    card.dataset.place = place.id; card.dataset.driveOpen = keep.drive ? "1" : "";
+    card.innerHTML = `
       ${place.photo ? `<img class="dest-photo" src="${esc(place.photo)}" alt="${esc(place.name)}の写真(楽天トラベル提供)" loading="lazy">` : ""}
       <h2 id="dest-title" tabindex="-1">${esc(place.name)} <span class="badge">${esc(TYPE_LABEL[place.type])}</span></h2>
       <p class="note">${esc(place.area)}${place.theme ? " / " + esc(place.theme) : ""}${place.co_sleep ? " / " + esc(place.co_sleep) : ""}</p>
-      ${hotelTimes(place) ? `<p class="note"><b>チェックイン:</b> ${esc(hotelTimes(place).checkin || "—")}${hotelTimes(place).last_checkin ? `〜${esc(hotelTimes(place).last_checkin)}` : ""} ／ <b>チェックアウト:</b> ${esc(hotelTimes(place).checkout || "—")} <span class="note">(楽天トラベル掲載情報・${esc((hotelTimes(place).fetched_at || "").slice(0, 10))}時点。プランによって異なる場合があります)</span></p>` : ""}
-      ${place.type === "lodging" ? '<div id="dest-booking"></div>' : ""}
+      ${ht ? `<p class="note"><b>チェックイン:</b> ${esc(ht.checkin || "—")}${ht.last_checkin ? `〜${esc(ht.last_checkin)}` : ""} ／ <b>チェックアウト:</b> ${esc(ht.checkout || "—")} <span class="note">(楽天トラベル掲載情報・${esc((ht.fetched_at || "").slice(0, 10))}時点。プランによって異なる場合があります)</span></p>` : ""}
       ${warns.map((w) => `<div class="warnbox">${esc(w)}</div>`).join("")}
-      ${facts ? `<details class="dest-facts" open><summary>掲載している犬の条件・設備</summary>${facts}</details>` : ""}
+      ${key.length ? `<div class="dest-key"><h3>${lodging ? "予約の前に確かめる犬の条件" : "行く前に確かめる犬の条件"} <span class="note">(掲載情報${place.checked_at ? `・${esc(place.checked_at)} 確認` : ""})</span></h3>${key.map(fact).join("")}</div>` : ""}
+      ${lodging ? '<div id="dest-booking"></div>' : ""}
+      ${lodging && affHtml ? `<div class="actions dest-book-alt" id="dest-aff">${affHtml}</div>` : ""}
+      ${rest.length ? `<details class="fold dest-facts"${keep.facts ? " open" : ""}><summary>ほかの条件・設備を見る(${rest.length}項目)</summary>${rest.map(fact).join("")}</details>` : ""}
       <div class="actions">
         <a href="${esc(place.page_url)}" target="_blank" rel="noopener">わんことのじかんで条件を見る</a>
-        ${official.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label || "公式サイト")}</a>`).join("")}
-        ${aff.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener sponsored">${esc(wankoStayCta(l.url))}</a>`).join("")}
+        ${official.map((l, i) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(labels[i])}</a>`).join("")}
+        ${lodging ? "" : affHtml}
       </div>
-      ${place.type === "lodging" ? "" : '<div id="dest-booking"></div>'}<div id="dest-help"></div>
+      ${lodging ? "" : '<div id="dest-booking"></div>'}
+      <details class="fold dest-help-fold hidden"${keep.help ? " open" : ""}><summary>近くの動物病院・薬局を見る</summary><div id="dest-help"></div></details>
+      <div id="dest-drive"></div>
       ${place.checked_at ? `<p class="note photo-note">掲載情報の確認日: ${esc(place.checked_at)}${place.photo ? "・写真は楽天トラベル提供" : ""}</p>` : ""}`;
   }
 
+  const KIND_JA = { run: "ドッグラン", cafe: "カフェ", park: "公園", travel: "観光", animal: "動物", shopping: "買い物", "rest-stop": "休憩" };
+  const kindsJa = (p) => (p.kinds || []).map((k) => KIND_JA[k] || k).join("・");
+  let nearbyOpen = false, nearbyOpenFor = "";  // 「ほか N 件も見る」を押したか(行き先ごと)
   function renderNearby(place) {
+    if (nearbyOpenFor !== place.id) { nearbyOpenFor = place.id; nearbyOpen = false; const fb = $("nearby-fb"); if (fb) fb.textContent = ""; }
     const here = [place.geocode.lat, place.geocode.lon];
     // 宿は出さない(行き先の近くで犬と行けるおでかけ先だけ)
     const certOK = hasCert();
@@ -971,7 +1124,7 @@ function wankoStayCta(url) {
       }
       if (group.children.length) select.appendChild(group);
     }
-    $("nearby-select-hint").textContent = (certHidden ? `証明書が必要な${certHidden}件は非表示(「証明書を持っていく」にチェックすると出ます)。` : "") + `行き先から直線${CFG.nearbyKm}km以内のおでかけ先を50音順で表示（宿は除く。読み未登録の英字名は末尾）。地域の代表点を含む目安です。選ぶと施設情報を開きます。`;
+    $("nearby-select-hint").textContent = (certHidden ? `証明書が必要な${certHidden}件は非表示(「証明書を持っていく」にチェックすると出ます)。` : "") + `行き先から直線${CFG.nearbyKm}km以内のおでかけ先を50音順で表示（宿は除く。読み未登録の英字名は末尾）。地域の代表点を含む目安です。選ぶと、下に詳細と「この場所を行程に入れる」が出ます。`;
     // 選んだ掲載先の詳細をその場に出す(別タブはプルダウンからだとブラウザに止められるため、2026-10-04)
     const byHref = new Map(list.map((x) => [x.href, x]));
     select.onchange = () => {
@@ -980,20 +1133,18 @@ function wankoStayCta(url) {
       const { p, d, href } = x; const t = nearbyMinutes(place.id, p, d);
       const facts = Object.entries(p.facts || {}).filter(([k]) => /犬の条件|同伴|料金|営業|雨の日|持ち物|出発前/.test(k)).slice(0, 5);
       const inList = document.querySelector(`.nb-pick[value="${CSS.escape(p.id)}"]`);
-      box.innerHTML = `<div class="nearby-detail-card"><h4>${esc(p.name)} <span class="badge">${esc((p.kinds || []).map((k) => ({ run: "ドッグラン", cafe: "カフェ", park: "公園", travel: "観光" }[k] || k)).join("・") || TYPE_LABEL[p.type])}</span></h4>
+      box.innerHTML = `<div class="nearby-detail-card"><h4>${esc(p.name)} <span class="badge">${esc(kindsJa(p) || TYPE_LABEL[p.type])}</span></h4>
         <p class="note">${esc(p.area || "")} ・ 車で約${t.min}分(${t.km}km${t.exact ? "" : "・直線からの目安"})${p.checked_at ? ` ・ 公式確認 ${esc(p.checked_at)}` : ""}</p>
         ${p.theme ? `<p>${esc(p.theme)}</p>` : ""}
         ${facts.length ? `<dl class="nearby-facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
-        <div class="actions"><button type="button" class="primary nearby-add" data-id="${esc(p.id)}">${inList && inList.checked ? "行程に入っています" : "この場所を行程に入れる"}</button><a href="${esc(planHref(href))}" target="_blank" rel="noopener">施設ページで詳しく見る ↗</a></div></div>`;
+        <div class="actions"><button type="button" class="primary nearby-add" data-id="${esc(p.id)}">${inList && inList.checked ? "行程に入っています" : "この場所を行程に入れる"}</button><a href="${esc(planHref(href))}" target="_blank" rel="noopener">施設ページで犬の条件を見る ↗</a></div></div>`;
       const add = box.querySelector(".nearby-add");
-      if (add) add.onclick = () => { if (!document.querySelector(`.nb-pick[value="${CSS.escape(p.id)}"]`)) { forcedNearby.add(p.id); renderNearbyPicker(place, list); } const cb = document.querySelector(`.nb-pick[value="${CSS.escape(p.id)}"]`); if (cb && !cb.checked) { cb.checked = true; cb.dispatchEvent(new Event("change", { bubbles: true })); } add.textContent = "行程に入れました(到着日・1時間)"; add.disabled = true; };
+      if (add) add.onclick = () => { if (!document.querySelector(`.nb-pick[value="${CSS.escape(p.id)}"]`)) { forcedNearby.add(p.id); renderNearbyPicker(place, list); } const cb = document.querySelector(`.nb-pick[value="${CSS.escape(p.id)}"]`); if (cb && !cb.checked) { cb.checked = true; cb.dispatchEvent(new Event("change", { bubbles: true })); } add.textContent = `行程に入れました(${document.querySelector(`.nb-day[data-id="${CSS.escape(p.id)}"]`)?.value === "2" ? "帰る日" : "到着日"}・1時間)`; add.disabled = true; };
     };
     $("nearby-card").classList.toggle("hidden", !list.length);
     renderNearbyPicker(place, list);
-    $("nearby").innerHTML = list.slice().sort((a, b) => a.d - b.d).slice(0, 6).map(({ p, d, href }) => `
-      <a href="${esc(planHref(href))}" target="_blank">
-        <span class="badge">${esc(TYPE_LABEL[p.type])}</span> <b>${esc(p.name)}</b>
-        <small>${esc(p.area)} ・ 直線 約${Math.round(d)}km（地域の目安）${p.theme ? " ・ " + esc(p.theme) : ""} ・ 施設情報を開く</small></a>`).join("");
+    { const fn = $("nearby-find-n"); if (fn) fn.textContent = `(${list.length}件・50音順)`; }
+    { const rn = $("rest-next"); if (rn) { rn.setAttribute("href", list.length ? "#nearby-card" : "#return-card"); rn.textContent = list.length ? "次へ: 着いてから・帰る日に行く場所 ↓" : "次へ: 帰りの時間を計算 ↓"; } }
   }
 
 
@@ -1005,6 +1156,16 @@ function wankoStayCta(url) {
   const hotelTimes = (place) => (place && TIMES[place.id] && (TIMES[place.id].checkin || TIMES[place.id].checkout)) ? TIMES[place.id] : null;
   const minutesOf = (hhmm) => { const m = /^(\d{1,2}):(\d{2})/.exec(hhmm || ""); return m ? +m[1] * 60 + +m[2] : null; };
   const jstMinutes = (d) => { const j = jst(d); return j.h * 60 + j.mi; };
+  // 宿に着いてからのチェックインの時間(手続き・荷物・犬の足ふきなどのおおよそ。2026-12-06 オーナー判断、4 者とも 30 分)。
+  // 着いた時点でチェックインできる(開始以降の到着)ときだけ、到着日のおでかけの前に入れる。開始前の到着は、そのまま出かけて宿へ戻ったときに手続きをする
+  const CHECKIN_MIN = 30;
+  const checkinOnArrival = (state, arrive) => {
+    if (state.place.type !== "lodging") return false;
+    const o = state.options[state.current]; if (jstYmd(arrive) !== jstYmd(o.dep)) return false;  // 日付をまたいだ深夜は受付を過ぎた注意が出る場面。チェックインの時間は入れない
+    const ht = hotelTimes(state.place); const ci = ht ? minutesOf(ht.checkin) : null;
+    return jstMinutes(arrive) >= (ci != null ? ci : 15 * 60);
+  };
+  const afterCheckin = (state, arrive) => (checkinOnArrival(state, arrive) ? addSec(arrive, CHECKIN_MIN * 60) : arrive);
   // おでかけ先の営業時間(掲載情報に「営業時間 10:00〜17:00」などと書いてあるものだけ。季節や曜日の違いは見ないので目安)
   const HOURS_RE = /(?:営業時間|営業|開園|開館|利用時間)[^\d。]{0,8}(\d{1,2})[:：](\d{2})\s*[〜~～\-－ー]\s*(\d{1,2})[:：](\d{2})/;
   const placeHours = (p) => {
@@ -1056,12 +1217,12 @@ function wankoStayCta(url) {
   };
   function setDriveTimes(d) { DRIVE = d && d.places ? d : null; }
   function renderDriveFrom(place) {
-    const box = $("dest-card");
+    const box = $("dest-drive"); if (!box) return;
     if (!DRIVE || !DRIVE.places[place.id] || !DRIVE.places[place.id].from) return;
     const from = DRIVE.places[place.id].from;
     const rows = DRIVE.hubs.map((h) => [h, from[h.id]]).filter(([, v]) => v && v[0] > 0).sort((a, b) => a[1][0] - b[1][0]).slice(0, 8)
       .map(([h, v]) => `<span class="badge">${esc(h.name)} 約${fmtDur(v[0] * 60)}・${v[1]}km</span>`).join(" ");
-    if (rows) box.insertAdjacentHTML("beforeend", `<p class="note" style="margin-top:8px"><b>主要駅から車で(目安・渋滞なし):</b> ${rows}</p>`);
+    if (rows) box.innerHTML = `<details class="fold dest-drive-fold"${$("dest-card").dataset.driveOpen ? " open" : ""}><summary>主要駅から車での時間を見る</summary><p class="note">目安・渋滞なし: ${rows}</p></details>`;
   }
   // 行き先→近くの掲載先の所要時間(分)。前計算があればそれ、無ければ直線距離×1.3 を 35km/h で
   function nearbyMinutes(placeId, spot, straightKm) {
@@ -1080,25 +1241,76 @@ function wankoStayCta(url) {
     const out = $("nearby-actions");
     if (!cb) { if (out) out.insertAdjacentHTML("afterbegin", `<p class="warnbox">「${esc(msg.name || "")}」は今の行き先の近くの候補に入っていないため、行程に入れられませんでした。立ち寄り先として追加してください。</p>`); return; }
     if (!cb.checked) { cb.checked = true; cb.dispatchEvent(new Event("change", { bubbles: true })); }
-    if (out) out.insertAdjacentHTML("afterbegin", `<p class="note">「${esc(msg.name || "")}」を行程に入れました(到着日・1時間)。滞在時間と日は上の一覧で変えられます。</p>`);
+    if (out) out.insertAdjacentHTML("afterbegin", `<p class="note">「${esc(msg.name || "")}」を行程に入れました。滞在時間と行く日は上の一覧で変えられます。</p>`);
+  });
+  // 宿へ戻る時刻がチェックイン受付の終わりを過ぎるか。確認できている受付終了(楽天トラベル掲載情報)だけで「過ぎる」と言い、不明なら 19 時以降に確認を促す
+  function lateCheckinNote(state, end) {
+    const o = state.options[state.current]; const ht = hotelTimes(state.place); const lc = ht ? minutesOf(ht.last_checkin) : null;
+    const nextDay = jstYmd(end) !== jstYmd(o.dep);
+    if (lc != null) return (nextDay || jstMinutes(end) > lc) ? { over: true, text: `チェックイン受付(〜${ht.last_checkin})を過ぎる計算です。` } : null;
+    return (nextDay || jst(end).h >= 19) ? { over: false, text: "チェックインの受付と夕食の時刻を宿に確認してください。" } : null;
+  }
+  // 着いてから行く場所を選んだ手応え: 件数と、到着日の分を回ったあとの時刻(宿なら宿へ戻る時刻)。最終行程表と同じ式(estimateVisitEnd)で、選んだ場所の合計で出す
+  function nearbyFeedbackText(moved = "") {
+    const pk = pickedNearby(); if (!pk.length) return "行程に入れた場所はありません。";
+    const d1 = pk.filter((x) => x.day === 1), d2 = pk.length - d1.length;
+    let t = `${pk.length}か所を行程に入れました(到着日 ${d1.length}件・帰る日 ${d2}件)。${moved}`;
+    const state = lastState; const o = state && !state.stale ? state.options[state.current] : null;
+    if (d1.length && o && !o.error) {
+      const legs = withChosenRests(state, o); const end = estimateVisitEnd(state, legs[legs.length - 1].arrive, d1);
+      const lodging = state.place.type === "lodging";
+      t += lodging ? `到着日の${d1.length}か所を回ると、宿に戻るのは ${fmtClock(end)} ごろです${checkinOnArrival(state, legs[legs.length - 1].arrive) ? `(着いてからのチェックイン約${CHECKIN_MIN}分を含む)` : ""}。` : `到着日の${d1.length}か所を回り終わるのは ${fmtClock(end)} ごろです。`;
+      const late = lodging ? lateCheckinNote(state, end) : null;
+      if (late) t += late.over ? `${late.text}行く日を「帰る日」にするか、出発を早めてください。` : late.text;
+    }
+    return t + "回る時刻は最終行程表に出ます。";
+  }
+  // 出発時刻や休憩を変えたとき: 出ている手応えの文の時刻を今の行程に合わせる(行く日は変えない)
+  function refreshNearbyFb() {
+    const fb = $("nearby-fb"); if (!fb || !fb.textContent) return;
+    fb.textContent = nearbyFeedbackText();
+    const il = $("nearby-pick")?.querySelector(".fb-inline"); if (il) il.textContent = fb.textContent;
+  }
+  $("nearby-pick")?.addEventListener("change", (e) => {
+    const fb = $("nearby-fb"); if (!fb) return;
+    const el = e.target; let moved = "";
+    if (el.classList && el.classList.contains("nb-day")) el.dataset.touched = "1";  // 利用者が選んだ日は、このあと自動では変えない
+    if (el.classList && el.classList.contains("nb-pick") && el.checked && lastState && !lastState.stale && lastState.place.type === "lodging") {
+      // チェックした瞬間だけ: 到着日に回ると、確認できている受付終了を過ぎるなら、行く日の初期値を「帰る日」にする
+      const dy = document.querySelector(`.nb-day[data-id="${CSS.escape(el.value)}"]`);
+      const o = lastState.options[lastState.current];
+      if (dy && !dy.dataset.touched && dy.value === "1" && o && !o.error) {
+        const legs = withChosenRests(lastState, o);
+        const end = estimateVisitEnd(lastState, legs[legs.length - 1].arrive, pickedNearby().filter((x) => x.day === 1));
+        const late = lateCheckinNote(lastState, end);
+        if (late && late.over) { dy.value = "2"; moved = `到着日に回ると宿に戻るのが ${fmtClock(end)} ごろになり、${late.text}この場所は「帰る日」にしてあります(行く日は変えられます)。`; }
+      }
+    }
+    fb.textContent = nearbyFeedbackText(moved);
+    inlineFb($("nearby-pick"), el.closest ? el.closest(".nb-row") : null, "beforeend", fb.textContent);
   });
   function renderNearbyPicker(place, list) {
     const box = $("nearby-pick");
     if (!list.length) { box.innerHTML = ""; $("nearby-actions").innerHTML = ""; refreshChecklist(); return; }
     // 前の選択(チェック・滞在時間・日)を残して作り直す。プルダウンから足した場所(forcedNearby)は 20 か所の外でも出す
-    const prev = {}; document.querySelectorAll(".nb-pick").forEach((cb) => { prev[cb.value] = { on: cb.checked, stay: document.querySelector(`.nb-stay[data-id="${CSS.escape(cb.value)}"]`)?.value, day: document.querySelector(`.nb-day[data-id="${CSS.escape(cb.value)}"]`)?.value }; });
+    const prev = {}; document.querySelectorAll(".nb-pick").forEach((cb) => { prev[cb.value] = { on: cb.checked, stay: document.querySelector(`.nb-stay[data-id="${CSS.escape(cb.value)}"]`)?.value, day: document.querySelector(`.nb-day[data-id="${CSS.escape(cb.value)}"]`)?.value, touched: document.querySelector(`.nb-day[data-id="${CSS.escape(cb.value)}"]`)?.dataset.touched }; });
     const sorted = list.slice().sort((a, b) => a.d - b.d); const top = sorted.slice(0, 20);
     for (const x of sorted.slice(20)) if (forcedNearby.has(x.p.id)) top.push(x);
-    const rows = top.map(({ p, d }) => {
+    // 一覧は 1 つ。初めは近い 5 件、チェックした場所は畳んでいても出す。滞在時間と行く日は、チェックした行にだけ出す
+    const FIRST = 5;
+    const rows = top.map(({ p, d }, i) => {
       const t = nearbyMinutes(place.id, p, d);
-      return `<label class="rest-opt"><input type="checkbox" class="nb-pick" value="${esc(p.id)}"><span><b>${esc(p.name)}</b> <span class="badge">${esc((p.kinds || []).join("・") || TYPE_LABEL[p.type])}</span>${p.page_url ? ` <a class="nb-more" href="${esc(planHref(p.page_url))}" target="_blank">詳しく見る ↗</a>` : ""}<br>
-        <span class="note">${esc(p.area)} ・ 車で約${t.min}分(${t.km}km${t.exact ? "" : "・直線からの目安"})</span></span>
-        <select class="nb-stay" data-id="${esc(p.id)}" style="margin-left:auto">${NEARBY_STAY.map((m) => `<option value="${m}"${m === 60 ? " selected" : ""}>${fmtStay(m)}</option>`).join("")}</select>
-        <select class="nb-day" data-id="${esc(p.id)}"><option value="1">到着日(着いたあと)</option><option value="2">帰る日(帰り道に経由)</option></select></label>`;
+      return `<div class="nb-row${i >= FIRST ? " nb-extra" : ""}"><label class="rest-opt nb-opt"><input type="checkbox" class="nb-pick" value="${esc(p.id)}"><span><b>${esc(p.name)}</b> <span class="badge">${esc(kindsJa(p) || TYPE_LABEL[p.type])}</span><br>
+        <span class="note">${esc(p.area)} ・ 車で約${t.min}分(${t.km}km${t.exact ? "" : "・直線からの目安"})</span>${p.theme ? `<span class="note nb-theme">${esc(p.theme)}</span>` : ""}</span></label>
+        <div class="nb-set"><label>滞在 <select class="nb-stay" data-id="${esc(p.id)}">${NEARBY_STAY.map((m) => `<option value="${m}"${m === 60 ? " selected" : ""}>${fmtStay(m)}</option>`).join("")}</select></label>
+        <label>行く日 <select class="nb-day" data-id="${esc(p.id)}"><option value="1">到着日(着いたあと)</option><option value="2">帰る日(帰り道に経由)</option></select></label></div>
+        ${p.page_url ? `<a class="nb-more" href="${esc(planHref(p.page_url))}" target="_blank" rel="noopener">施設ページで犬の条件を見る ↗</a>` : ""}</div>`;
     }).join("");
-    box.innerHTML = `<p class="note">行程に入れる場所にチェックし、滞在時間と「到着日/帰る日」を選びます(近い順・最大20か所。下の「近くの掲載先」から選んで足すこともできます)。最終行程表は、ページ下部の「最終行程表を作る前に確認」から作ります。</p><div class="rest-list">${rows}</div>`;
-    $("nearby-actions").innerHTML = `<a href="#check-card" class="sub-link">↓ 確認して最終行程表を作る</a>`;
-    for (const [id, v] of Object.entries(prev)) { const cb = box.querySelector(`.nb-pick[value="${CSS.escape(id)}"]`); if (!cb) continue; cb.checked = v.on; const st = box.querySelector(`.nb-stay[data-id="${CSS.escape(id)}"]`); if (st && v.stay) st.value = v.stay; const dy = box.querySelector(`.nb-day[data-id="${CSS.escape(id)}"]`); if (dy && v.day) dy.value = v.day; }
+    const more = Math.max(0, top.length - FIRST);
+    box.innerHTML = `<div class="rest-list nb-list${nearbyOpen ? " open" : ""}">${rows}</div>${more ? `<button type="button" class="sub nb-all"${nearbyOpen ? " hidden" : ""}>ほか${more}件も見る(近い順)</button>` : ""}`;
+    box.querySelector(".nb-all")?.addEventListener("click", (e) => { nearbyOpen = true; box.querySelector(".nb-list")?.classList.add("open"); e.currentTarget.hidden = true; });
+    $("nearby-actions").innerHTML = `<a href="#return-card" class="next-link">次へ: 帰りの時間を計算 ↓</a>`;
+    for (const [id, v] of Object.entries(prev)) { const cb = box.querySelector(`.nb-pick[value="${CSS.escape(id)}"]`); if (!cb) continue; cb.checked = v.on; const st = box.querySelector(`.nb-stay[data-id="${CSS.escape(id)}"]`); if (st && v.stay) st.value = v.stay; const dy = box.querySelector(`.nb-day[data-id="${CSS.escape(id)}"]`); if (dy && v.day) dy.value = v.day; if (dy && v.touched) dy.dataset.touched = "1"; }
     refreshChecklist();
   }
   function pickedNearby() {
@@ -1138,11 +1350,12 @@ function wankoStayCta(url) {
     const earlyNote = state.place.type === "lodging" && overnightA ? ` <span class="note warn-text">(翌日 ${fmtClock(last.arrive)} の深夜着。チェックイン受付${htA && htA.last_checkin ? `(〜${esc(htA.last_checkin)})` : ""}を過ぎるので宿に確認を)</span>`
       : htA && minutesOf(htA.checkin) != null && jstMinutes(last.arrive) < minutesOf(htA.checkin) ? ` <span class="note">(チェックイン開始 ${esc(htA.checkin)} より前)</span>` : "";
     if (state.place.type === "lodging" && overnightA) warns.push(`宿への到着が翌日 ${fmtClock(last.arrive)} の深夜になる計算です。チェックイン受付${htA && htA.last_checkin ? `(〜${htA.last_checkin})` : ""}を過ぎるので、出発時刻か日程を見直すか、宿に深夜到着の可否を確認してください。`);
+    const ciNow = checkinOnArrival(state, last.arrive);  // 着いた時点でチェックインできる(開始以降の到着)
     const destHw = state.place.type !== "lodging" ? hoursWarn(state.place, last.arrive, last.arrive) : ""; if (destHw) warns.push(destHw);
     const destLw = state.place.type !== "lodging" && !destHw ? loWarn(state.place, last.arrive) : null; if (destLw) warns.push(destLw.text);
-    add(1, last.arrive, "stop", `<span class="badge b-go">到着</span> <b>${esc(state.place.name)}</b>${earlyNote}${destHw ? ` <span class="note warn-text">(${esc(hoursText(state.place))}の時間外)</span>` : ""}${destLw ? ` <span class="note warn-text">(${esc(destLw.short)})</span>` : ""}`);
+    add(1, last.arrive, "stop", `<span class="badge b-go">到着</span> <b>${esc(state.place.name)}</b>${earlyNote}${destHw ? ` <span class="note warn-text">(${esc(hoursText(state.place))}の時間外)</span>` : ""}${destLw ? ` <span class="note warn-text">(${esc(destLw.short)})</span>` : ""}${ciNow && !overnightA ? `<br><span class="note itin-checkin">チェックイン・荷物を置く(約${CHECKIN_MIN}分・目安)</span>` : ""}${state.place.type === "lodging" ? `<br><a class="itin-link nw" href="#itin-booking">空室と予約先を見る ↓</a>` : ""}`);
     // 到着日の近くの掲載先(到着後に順番に回り、宿へ戻る)
-    let t = last.arrive; let here = { lat: state.place.geocode.lat, lon: state.place.geocode.lon };
+    let t = afterCheckin(state, last.arrive); let here = { lat: state.place.geocode.lat, lon: state.place.geocode.lon };  // 到着日のおでかけは、チェックインの時間のあとから
     const visit = (day, startTime, items, backToLodging = true) => {
       let tt = startTime; let prev = { lat: Number(state.place.geocode.lat), lon: Number(state.place.geocode.lon) };
       for (const { p, stay } of items) {
@@ -1157,7 +1370,8 @@ function wankoStayCta(url) {
       if (items.length && day === 1 && backToLodging) {  // 到着日は最後に宿へ戻る(宿泊のとき)。翌日は最後の場所からそのまま帰路へ
         const back = km([prev.lat, prev.lon], [Number(state.place.geocode.lat), Number(state.place.geocode.lon)]);
         const bm = Math.max(5, Math.round(back * 1.3 / 35 * 60)); tt = addSec(tt, bm * 60);
-        add(day, tt, "stop", `<span class="badge b-go">宿へ戻る</span> <span class="note">(車で約${bm}分・目安)</span>`);
+        { const lt = lateCheckinNote(state, tt); const backCi = !ciNow && checkinOnArrival(state, tt);  // 開始前に着いて先に出かけたときは、戻った時点でチェックイン
+          add(day, tt, "stop", `<span class="badge b-go">${backCi ? "宿へ戻る・チェックイン" : "宿へ戻る"}</span> <span class="note">(車で約${bm}分・目安)</span>${backCi ? `<br><span class="note itin-checkin">チェックイン・荷物を置く(約${CHECKIN_MIN}分・目安)</span>` : ""}${lt && lt.over ? `<br><span class="note warn-text">${esc(lt.text)}</span>` : ""}`); }
         const ciM = htA && minutesOf(htA.checkin);
         if (ciM != null && jstYmd(tt) === jstYmd(o.dep) && jstMinutes(tt) < ciM) {  // 宿へ戻ってもまだチェックイン前(早朝着の空白。Codex 実地テスト 2026-10-04)
           const gap = ciM - jstMinutes(tt);
@@ -1168,6 +1382,12 @@ function wankoStayCta(url) {
     };
     const day1 = picks.filter((x) => x.day === 1), day2 = picks.filter((x) => x.day === 2);
     const isLodging = state.place.type === "lodging";
+    // 到着日に回って宿へ戻る時刻の注意。選んだ行のそばの文と同じ判定(lateCheckinNote)で、戻る時刻と受付終了を並べて出す
+    const lateWarn = (end1) => {
+      const late = lateCheckinNote(state, end1);
+      if (late && late.over) warns.push(`到着日の予定を回ると、宿に戻るのは${fmtClock(end1)}ごろです。${late.text}行く日を「帰る日」にするか、出発を早めてください。`);
+      else if (late || jst(end1).h >= 19) warns.push(`到着日の予定は${fmtClock(end1)}に宿へ戻る計算です。${late ? late.text : "宿の夕食・門限を確認してください。"}`);
+    };
     const rs = returnState && returnState.place && returnState.place.id === state.place.id ? returnState : null;
     let lastDay = isLodging ? 2 : 1;
     if (rs) {
@@ -1175,7 +1395,7 @@ function wankoStayCta(url) {
       const rl = returnLegsWithRests(rs); const d = rs.day;
       if (d >= 2 || !rs.via) {  // 到着日の近くの場所は到着後に回る(日帰りで経由 ON のときは全部を帰り道に回すので省く)
         const end1 = visit(1, t, day1, isLodging);
-        if (isLodging && day1.length && jst(end1).h >= 19) warns.push(`到着日の予定は${fmtClock(end1)}に宿へ戻る計算です。宿の夕食・門限を確認してください。`);
+        if (isLodging && day1.length) lateWarn(end1);
       }
       if (!rs.via && day2.length) {  // 帰路で経由しない設定のときは、帰る日の施設を帰路の出発前に回る(宿のチェックアウト時刻から)
         const ht0 = isLodging ? hotelTimes(state.place) : null; const startAt = d >= 2 ? clockOf(new Date(jstMidnight(o.dep).getTime() + (d - 1) * 86400000), (ht0 && ht0.checkout) || "10:00") : t;
@@ -1194,11 +1414,11 @@ function wankoStayCta(url) {
       lastDay = Math.max(d, hd);
     } else {
       let end1 = visit(1, t, day1, isLodging);
-      if (isLodging && day1.length && (jst(end1).h >= 19)) warns.push(`到着日の予定は${fmtClock(end1)}に宿へ戻る計算です。宿の夕食・門限を確認してください。`);
+      if (isLodging && day1.length) lateWarn(end1);
       if (!isLodging) {  // 日帰り(帰りが未計算): 「帰る日」に選んだ場所も同じ日の続きとして回ってから帰路(往路と同じ運転時間の目安)
         if (day2.length) { end1 = visit(1, end1, day2, false); warns.push("行き先が宿ではないため、「帰る日」に選んだ場所は到着日の続きとして回る計算です。"); }
         const home = addSec(end1, o.totals.driveSec);
-        add(1, home, "stop", `<span class="badge b-go">帰宅(目安)</span> <b>${esc(state.origin.name)}</b> <span class="note">(往路と同じ運転${fmtDur(o.totals.driveSec)}の目安。休憩は別途。「帰りのプラン」で実ルート計算できます)</span>`);
+        add(1, home, "stop", `<span class="badge b-go">帰宅(目安)</span> <b>${esc(state.origin.name)}</b> <span class="note">(行きと同じ運転${fmtDur(o.totals.driveSec)}の目安。休憩は別途。「帰りのプラン」で実ルート計算できます)</span>`);
         if (jst(home).h >= 21 || jstYmd(home) !== jstYmd(o.dep)) warns.push(`帰宅が${fmtClock(home)}になる計算です。滞在を短くするか、早めの出発を検討してください。`);
       }
       if (isLodging) {  // 翌日: 宿を出て近くの掲載先→帰路(往路と同じ運転時間の目安)
@@ -1209,7 +1429,7 @@ function wankoStayCta(url) {
         const end2 = visit(2, checkout, day2);
         const driveBack = o.totals.driveSec;
         const home = addSec(day2.length ? end2 : checkout, driveBack);
-        add(2, home, "stop", `<span class="badge b-go">帰宅(目安)</span> <b>${esc(state.origin.name)}</b> <span class="note">(${day2.length ? "最後の場所から" : "宿から"}往路と同じ運転${fmtDur(driveBack)}の目安。休憩は別途。「帰りのプラン」で実ルート計算できます)</span>`);
+        add(2, home, "stop", `<span class="badge b-go">帰宅(目安)</span> <b>${esc(state.origin.name)}</b> <span class="note">(${day2.length ? "最後の場所から" : "宿から"}行きと同じ運転${fmtDur(driveBack)}の目安。休憩は別途。「帰りのプラン」で実ルート計算できます)</span>`);
         if (jst(home).h >= 21) warns.push(`帰宅が${fmtClock(home)}になる計算です。翌日の予定を減らすか、早めの出発を検討してください。`);
       }
     }
@@ -1226,7 +1446,7 @@ function wankoStayCta(url) {
       const nightsM = Math.max(1, Number((state.booking || {}).nights) || 1);
       for (let day = 2; day <= nightsM; day++) {
         if ((dayItems[day] || []).some((x) => !/class="leg"/.test(x.html))) continue;
-        add(day, null, "stop", `<span class="badge">滞在日</span> <b>${esc(state.place.name)}</b> <span class="note">に連泊する日です(行程は自動では組みません)。周辺は「近くで犬と行ける場所」の施設情報から選べます。</span>`);
+        add(day, null, "stop", `<span class="badge">滞在日</span> <b>${esc(state.place.name)}</b> <span class="note">に連泊する日です(行程は自動では組みません)。周辺は「着いてから・帰る日に行く場所」から選べます。</span>`);
       }
     }
     const check = [];
@@ -1250,7 +1470,7 @@ function wankoStayCta(url) {
     renderNearbyHelp(state);
     $("itinerary-actions").innerHTML = `<button type="button" class="sub" id="itin-copy">行程表をコピー</button> <button type="button" class="sub" onclick="window.print()">印刷する</button>`;
     $("itin-copy").addEventListener("click", () => {
-      const text = $("itinerary").innerText;
+      $("itinerary").classList.add("copying"); const text = $("itinerary").innerText; $("itinerary").classList.remove("copying");
       const btn = $("itin-copy");
       (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject(new Error("clipboard"))).then(() => { if (btn.isConnected) { btn.textContent = "コピーしました"; setTimeout(() => { if (btn.isConnected) btn.textContent = "行程表をコピー"; }, 1500); } }).catch(() => { if (btn.isConnected) btn.textContent = "コピーできませんでした(選択してコピーしてください)"; });
     });
@@ -1283,7 +1503,7 @@ function wankoStayCta(url) {
   }
 
   function estimateVisitEnd(state, start, items) {  // 到着後に近くの場所を回って(宿なら)戻るまでの目安(renderItinerary の visit と同じ式)
-    let tt = start; let prev = { lat: Number(state.place.geocode.lat), lon: Number(state.place.geocode.lon) }; let first = true;
+    let tt = items.length ? afterCheckin(state, start) : start; let prev = { lat: Number(state.place.geocode.lat), lon: Number(state.place.geocode.lon) }; let first = true;  // 着いてすぐチェックインできるときは、その時間のあとから回る
     for (const { p, stay } of items) {
       const straight = km([prev.lat, prev.lon], [Number(p.geocode.lat), Number(p.geocode.lon)]);
       const mv = first ? nearbyMinutes(state.place.id, p, straight) : { min: Math.max(5, Math.round(straight * 1.3 / 35 * 60)) };
@@ -1417,22 +1637,22 @@ function wankoStayCta(url) {
     const picks = pickedNearby(); const d1 = picks.filter((x) => x.day === 1).length, d2 = picks.filter((x) => x.day === 2).length;
     const nearbyCount = document.querySelectorAll(".nb-pick").length;
     items.push(picks.length
-      ? { ok: true, text: `近くで犬と行ける場所: 到着日 ${d1}件・帰る日 ${d2}件をチェック済み`, fix: link("#nearby-card", "選び直す") }
-      : nearbyCount ? { ok: false, text: `近くで犬と行ける場所: 未選択(候補 ${nearbyCount}件)。入れずに作ることもできます`, fix: link("#nearby-card", "選びに行く") }
-      : { ok: true, text: "近くで犬と行ける場所: 行き先の近くに掲載先の候補はありません", fix: "" });
+      ? { ok: true, text: `着いてから・帰る日に行く場所: 到着日 ${d1}件・帰る日 ${d2}件をチェック済み`, fix: link("#nearby-card", "選び直す") }
+      : nearbyCount ? { ok: false, text: `着いてから・帰る日に行く場所: 未選択(候補 ${nearbyCount}件)。入れずに作ることもできます`, fix: link("#nearby-card", "選びに行く") }
+      : { ok: true, text: "着いてから・帰る日に行く場所: 行き先の近くに掲載先の候補はありません", fix: "" });
     // 2. 休憩
     const o = state.options[state.current]; const legs = o && !o.error ? withChosenRests(state, o) : [];
     const goRests = legs.reduce((s, l) => s + l.rests.length, 0);
     const over = legs.filter((l) => l.needsRest && !l.rests.length).length;
     const rs = returnState && returnState.place && returnState.place.id === state.place.id ? returnState : null;
     const backRests = rs ? returnLegsWithRests(rs).reduce((s, l) => s + l.rests.length, 0) : 0;
-    items.push({ ok: !over, text: `休憩: 往路 ${goRests}回${rs ? `・復路 ${backRests}回` : ""}${over ? `(目安を超える区間が ${over}つ、休憩未選択)` : ""}`, fix: link("#rest-card", "休憩を選ぶ") });
+    items.push({ ok: !over, text: `運転の休憩: 行き ${goRests}回${rs ? `・帰り ${backRests}回` : ""}${over ? `(目安を超える区間が ${over}つ、休憩未選択)` : ""}`, fix: link("#rest-card", "休憩を選ぶ") });
     // 3. 帰りのプラン
-    const retText = { none: "未計算 → 往路と同じ運転時間の目安で出します(復路の休憩は別途)", busy: "計算中…", done: rs ? `計算済み(帰宅 ${dayLabel(tripDayIndex(state, returnHome(rs)))} ${fmtClock(returnHome(rs))})` : "計算済み", failed: "計算に失敗 → 目安で出します", invalid: "条件を変えたので無効 → 再計算してください(目安で出します)" }[rs ? "done" : returnStatusKind];
+    const retText = { none: "未計算 → 行きと同じ運転時間の目安で出します(帰りの休憩は別途)", busy: "計算中…", done: rs ? `計算済み(帰宅 ${dayLabel(tripDayIndex(state, returnHome(rs)))} ${fmtClock(returnHome(rs))})` : "計算済み", failed: "計算に失敗 → 目安で出します", invalid: "条件を変えたので無効 → 再計算してください(目安で出します)" }[rs ? "done" : returnStatusKind];
     items.push({ ok: Boolean(rs), text: `帰りのプラン: ${retText}`, fix: rs ? "" : link("#return-card", "帰りを計算する") });
     // 4. 地図で選んだ中継地(未適用)
     const pend = window.RouteMap && window.RouteMap.pendingPicks ? window.RouteMap.pendingPicks() : [];
-    if (pend.length) items.push({ ok: false, text: `地図で選んだ中継地 ${pend.length}件(${pend.slice(0, 3).join("・")}${pend.length > 3 ? "…" : ""})は、まだ立ち寄りに入れて再計算していません。このままだと行程に含まれません`, fix: link("#map-card", "再計算へ") });
+    if (pend.length) items.push({ ok: false, text: `地図で選んだ立ち寄り候補 ${pend.length}件(${pend.slice(0, 3).join("・")}${pend.length > 3 ? "…" : ""})は、まだ立ち寄りに入れて再計算していません。このままだと行程に含まれません`, fix: link("#map-card", "再計算へ") });
     // 5. ごはん・薬
     const p = state.profile || {};
     items.push({ ok: true, text: `ごはん・薬の時刻: ${p.mealTime || p.medTime ? [p.mealTime ? `ごはん ${p.mealTime}` : "", p.medTime ? `薬 ${p.medTime}` : ""].filter(Boolean).join("・") : "入力なし(任意)"}`, fix: "" });
@@ -1442,25 +1662,40 @@ function wankoStayCta(url) {
     renderSummary(state, legs, rs);
   }
 
+  // 進み具合の列は結果の上端に貼り付く(CSS)。今見ている区画の項目に印を付け、列を横に送ってその項目を見せる
+  let stepHere = null;
+  function markStepHere(force) {
+    const nav = $("steps"); if (!nav || !nav.children.length) return;
+    let cur = "";
+    for (const a of nav.children) { const t = document.querySelector(a.getAttribute("href")); if (!t || t.classList.contains("hidden")) continue; if (t.getBoundingClientRect().top <= 140) cur = a.getAttribute("href"); }
+    if (cur === stepHere && !force) return;
+    stepHere = cur;
+    for (const a of nav.children) { const on = a.getAttribute("href") === cur; a.classList.toggle("here", on); if (on) a.setAttribute("aria-current", "step"); else a.removeAttribute("aria-current"); }
+    const on = nav.querySelector(".here");
+    if (on && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: Math.max(0, on.offsetLeft - 12), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+  { let tick = false; window.addEventListener("scroll", () => { if (tick) return; tick = true; requestAnimationFrame(() => { tick = false; markStepHere(false); }); }, { passive: true }); }
+
   // 計算中の仮の進み具合バー。本物と同じ 6 項目で高さをそろえ、結果が届いたときに下の表が動かないようにする(配置ずれの予防)
   function renderStepsPlaceholder() {
     const nav = $("steps"); if (!nav || nav.children.length) return;
-    const items = [["#map-card", "地図・寄り道", "任意"], ["#plan-card", "行程・出発時刻", "計算中"], ["#rest-card", "休憩", "任意"], ["#nearby-card", "近くの場所", "任意"], ["#return-card", "帰り", "未計算"], ["#check-card", "行程表・予約", "最後に作る"]];
-    nav.innerHTML = items.map(([href, label, note], i) => `<a class="opt" href="${href}"><span class="n">${i + 1}</span>${esc(label)}<small>${esc(note)}</small></a>`).join("");
+    const items = [["#map-card", "地図・立ち寄り", "任意", "立ち寄り"], ["#plan-card", "行程・出発時刻", "計算中", "行き"], ["#rest-card", "運転の休憩", "任意", "休憩"], ["#nearby-card", "着いてから行く場所", "任意", "おでかけ"], ["#return-card", "帰り", "未計算", "帰り"], ["#check-card", "行程表・予約", "最後に作る", "行程表"]];
+    nav.innerHTML = items.map(([href, label, note, short], i) => `<a class="opt" href="${href}"><span class="n">${i + 1}</span><span class="lb-l">${esc(label)}</span><span class="lb-s">${esc(short)}</span><small>${esc(note)}</small></a>`).join("");
   }
   // 進み具合バー(結果の先頭)。済 / 任意 / 未 を状態から決める。押すとその場所へ
   function renderSteps(state, x) {
     const nav = $("steps"); if (!nav) return;
     const itin = !$("itinerary-card").classList.contains("hidden");
     const steps = [
-      { href: "#map-card", label: "地図・寄り道", cls: state.waypoints.length ? "done" : x.pend.length ? "todo" : "opt", note: state.waypoints.length ? `${state.waypoints.length}か所` : x.pend.length ? "未適用あり" : "任意" },
-      { href: "#plan-card", label: "行程・出発時刻", cls: "done", note: fmtClock(state.options[state.current].dep) + "発" },
-      { href: "#rest-card", label: "休憩", cls: x.over ? "todo" : x.goRests ? "done" : "opt", note: x.over ? "長い区間あり" : x.goRests ? `${x.goRests}回` : "任意" },
-      { href: "#nearby-card", label: "近くの場所", cls: x.picks.length ? "done" : "opt", note: x.picks.length ? `${x.picks.length}件` : "任意" },
-      { href: "#return-card", label: "帰り", cls: x.rs ? "done" : "opt", note: x.rs ? `${fmtClock(returnHome(x.rs))}帰宅` : "未計算" },
-      { href: itin ? "#itinerary-card" : "#check-card", label: "行程表・予約", cls: itin ? "done" : "todo", note: itin ? "作成済み" : "最後に作る" },
+      { href: "#map-card", label: "地図・立ち寄り", short: "立ち寄り", cls: state.waypoints.length ? "done" : x.pend.length ? "todo" : "opt", note: state.waypoints.length ? `${state.waypoints.length}か所` : x.pend.length ? "未適用あり" : "任意" },
+      { href: "#plan-card", label: "行程・出発時刻", short: "行き", cls: "done", note: fmtClock(state.options[state.current].dep) + "発" },
+      { href: "#rest-card", label: "運転の休憩", short: "休憩", cls: x.over ? "todo" : x.goRests ? "done" : "opt", note: x.over ? "長い区間あり" : x.goRests ? `${x.goRests}回` : "任意" },
+      { href: "#nearby-card", label: "着いてから行く場所", short: "おでかけ", cls: x.picks.length ? "done" : "opt", note: x.picks.length ? `${x.picks.length}件` : "任意" },
+      { href: "#return-card", label: "帰り", short: "帰り", cls: x.rs ? "done" : "opt", note: x.rs ? `${fmtClock(returnHome(x.rs))}帰宅` : "未計算" },
+      { href: itin ? "#itinerary-card" : "#check-card", label: "行程表・予約", short: "行程表", cls: itin ? "done" : "todo", note: itin ? "作成済み" : "最後に作る" },
     ];
-    nav.innerHTML = steps.map((s, i) => `<a class="${s.cls}" href="${s.href}"><span class="n">${i + 1}</span>${esc(s.label)}<small>${esc(s.note)}</small></a>`).join("");
+    nav.innerHTML = steps.map((s, i) => `<a class="${s.cls}" href="${s.href}"><span class="n">${i + 1}</span><span class="lb-l">${esc(s.label)}</span><span class="lb-s">${esc(s.short)}</span><small>${esc(s.note)}</small></a>`).join("");
+    markStepHere(true);
   }
 
   // 「この旅のイメージ」: 数字の表を読む前に、一日の流れを一段落で
@@ -1479,7 +1714,7 @@ function wankoStayCta(url) {
     else if (ht && minutesOf(ht.checkin) != null) {
       const diff = minutesOf(ht.checkin) - jstMinutes(last.arrive);
       if (diff > 0 && diff < 15) parts.push(`チェックイン開始(${ht.checkin})ごろの到着です。`);
-      else if (diff > 0) parts.push(`チェックインは ${ht.checkin} からなので、${day1.length ? `${day1.map((p) => p.p.name).join("・")}で過ごしてから宿へ。` : `近くで${fmtDur(diff * 60)}ほど遊んでから宿へ(下の「近くで犬と行ける場所」から選べます)。`}`);
+      else if (diff > 0) parts.push(`チェックインは ${ht.checkin} からなので、${day1.length ? `${day1.map((p) => p.p.name).join("・")}で過ごしてから宿へ。` : `近くで${fmtDur(diff * 60)}ほど遊んでから宿へ(下の「着いてから・帰る日に行く場所」から選べます)。`}`);
       else if (minutesOf(ht.last_checkin) != null && jstMinutes(last.arrive) > minutesOf(ht.last_checkin)) parts.push(`最終チェックイン ${ht.last_checkin} を過ぎるので、出発を早めるか宿に連絡を。`);
       else parts.push(`チェックイン(${ht.checkin}〜)に間に合います。`);
     } else if (day1.length) parts.push(`着いたら${day1.map((p) => p.p.name).join("・")}へ。`);
@@ -1493,9 +1728,16 @@ function wankoStayCta(url) {
   // 結果の先頭: 何ができたかを 1 行で、次に押すボタンは 1 つだけ(宿なら空室と予約先、おでかけ先なら情報と条件)
   function renderNext(state, o, last) {
     const sum = $("next-summary"); if (!sum) return;
-    sum.textContent = `${jstMd(o.dep)} ${fmtClock(o.dep)} ${state.origin.name} 発 → ${fmtClock(last.arrive)}ごろ ${state.place.name} 着${state.current === state.bestIndex ? "(渋滞の少ない出発時刻)" : ""}`;
-    $("next-cta").textContent = state.place.type === "lodging" ? "宿の空室と予約先を見る" : "行き先の情報と犬の条件を見る";
-    if (state.place.type !== "lodging") $("next-note").textContent = "";
+    const lodging = state.place.type === "lodging";
+    sum.textContent = `${jstMd(o.dep)} ${fmtClock(o.dep)} ${state.origin.name} 発 → ${fmtClock(last.arrive)}ごろ ${state.place.name} 着${state.compared && state.current === state.bestIndex ? "(比べた中で運転が最短)" : ""}`;
+    $("next-cta").textContent = lodging ? "宿の空室・犬の条件を見る" : "行き先の情報と犬の条件を見る";
+    const legs = withChosenRests(state, o); const n = legs.reduce((s, l) => s + l.rests.length, 0);
+    const nr = $("next-rest");
+    if (nr) nr.textContent = n ? `${restPref ? "選んだ休憩" : "おすすめの休憩"}${n}回(計${n * CFG.restMinutes}分)込みの到着時刻です(休憩は外せます)。`
+      : legs.some((l) => l.needsRest) ? "休憩を入れていない到着時刻です。運転が長い区間があります(「運転の休憩」で選べます)。" : "";
+    const go = $("next-go");
+    if (go) { const hasMap = !$("map-card").classList.contains("hidden"); go.setAttribute("href", hasMap ? "#map-card" : "#rest-card"); go.textContent = hasMap ? "次へ: 地図で立ち寄り先を選ぶ ↓" : "次へ: 運転の休憩を選ぶ ↓"; }
+    if (!lodging) $("next-note").textContent = "";
   }
 
   // ---------------------------------------------------------------- 行程表の「予約する・準備する」
@@ -1557,6 +1799,7 @@ function wankoStayCta(url) {
       : r.hasPlans ? "この日の空室はありますが、犬同伴の可否が未確認の一般客室です。予約先で犬の条件を確かめてください。"
       : r.kind === "none" ? "取得時点の楽天トラベルでは、この日の空室が見つかりませんでした(満室とは限りません)。ほかの予約サイトも見られます。"
       : r.kind === "stale" || r.kind === "error" ? "空室情報を確認できないため、空室は予約先で確かめてください。" : "";
+    $("dest-aff")?.classList.toggle("is-main", !/class="book-main"/.test(r.html || ""));
     box.innerHTML = r.html ? `<div class="book-src"><h4>${r.petReady ? "取得時点の犬対応プランあり／現在は予約先で確認" : r.hasPlans ? "この日の空室(犬同伴の可否は未確認・楽天トラベル・取得時点)" : "この日の空室(楽天トラベル・取得時点)"}</h4>${r.html}</div>` : "";
   }
   // もしものときの近くの施設(動物病院・薬局)。OpenPOI API(無料・キー不要・CORS 可。2026-10-03 公開)を補助枠として使う。
@@ -1616,11 +1859,11 @@ function wankoStayCta(url) {
       sections.push(`<div class="book-src"><h4>他の予約サイト・公式で確認</h4><div class="actions">
         ${rakutenPage ? `<a href="${esc(rakutenPage.url)}" target="_blank" rel="noopener sponsored">広告｜楽天トラベルで空室・条件を確認</a><span class="note">(日付・人数は予約先で指定)</span>` : ""}
         ${others.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener sponsored">${esc(wankoStayCta(l.url))}</a>`).join("")}
-        ${official.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label || "公式サイト")}</a>`).join("")}
-        ${place.page_url ? `<a href="${esc(place.page_url)}" target="_blank" rel="noopener">掲載情報(犬の条件)</a>` : ""}
+        ${official.map((l, i) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(officialLabels(official, true)[i])}</a>`).join("")}
+        ${place.page_url ? `<a href="${esc(place.page_url)}" target="_blank" rel="noopener">わんことのじかんで条件を見る</a>` : ""}
       </div><p class="note">予約前に、頭数・体重・証明書・添い寝など犬の条件を宿に確認してください。他の予約サイトの空室はこのページでは調べていません。</p></div>`);
     } else {
-      sections.push(`<div class="book-src"><h4>行き先の情報</h4><div class="actions">${place.page_url ? `<a href="${esc(place.page_url)}" target="_blank" rel="noopener">掲載情報(犬の条件)を見る</a>` : ""}${((place.links || []).filter((l) => !l.affiliate).slice(0, 2)).map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label || "公式サイト")}</a>`).join("")}</div></div>`);
+      sections.push(`<div class="book-src"><h4>行き先の情報</h4><div class="actions">${place.page_url ? `<a href="${esc(place.page_url)}" target="_blank" rel="noopener">わんことのじかんで条件を見る</a>` : ""}${((place.links || []).filter((l) => !l.affiliate).slice(0, 2)).map((l, i, arr) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(officialLabels(arr, false)[i])}</a>`).join("")}</div></div>`);
     }
     sections.push(`<div class="book-src"><h4>準備する</h4><div class="actions"><a href="../travel-gear.html">旅行の犬用品を見る</a><a href="../wear-all.html?entry=travel#shop">旅の服(雨・冷え・宿のマナー)を見る</a></div></div>`);
     if (gen !== bookingGen) return;
@@ -1884,7 +2127,8 @@ function wankoStayCta(url) {
   const ROUTE_ERRORS = {
     network: "通信できませんでした。電波の届く場所で、もう一度「プランを作る」を押してください(入力した内容はそのまま残っています)。",
     400: "経路の計算が、この出発地・行き先・出発日時を受け付けませんでした。出発日を今日以降にして、もう一度お試しください。",
-    429: "経路の計算が一時的に混み合っています(1 日に計算できる回数に上限があります)。数分おいてから、もう一度「プランを作る」を押してください。",
+    429: "経路の計算が一時的に混み合っています。1分ほどおいてから、もう一度「プランを作る」を押してください。",
+    daily: "今日の経路の計算回数が上限に達しました。日付が変わってから(0時以降)、もう一度「プランを作る」を押してください。",
     server: "経路の計算サービスが応答しませんでした。少し時間をおいて、もう一度「プランを作る」を押してください。",
   };
   async function routeLeg(from, to, departures) {
@@ -1900,22 +2144,28 @@ function wankoStayCta(url) {
         }),
       });
     } catch (e) { throw new Error(ROUTE_ERRORS.network); }
-    if (!res.ok) throw new Error(ROUTE_ERRORS[res.status] || ROUTE_ERRORS.server);
+    if (!res.ok) {
+      let kind = res.status;
+      if (res.status === 429) { try { if ((await res.json()).error === "daily_limit") kind = "daily"; } catch (e) { /* 本文が読めなければ一時的な混雑として案内 */ } }
+      throw new Error(ROUTE_ERRORS[kind] || ROUTE_ERRORS.server);
+    }
     try { return await res.json(); } catch (e) { throw new Error(ROUTE_ERRORS.server); }
   }
 
+  // 最初に計算する出発時刻は 1 通り(入力欄の出発時刻)。前後の時刻との比較は、結果の「前後 1 時間の出発と渋滞を比べる」を押した人だけ(compareDepartures)。
+  // 2026-12-05: 毎回 6 通り計算するのをやめた(閉じた比較表を開かない人の分まで、1 日の計算回数の上限を使っていたため。4 者とも同じ結論)
   function buildDepartures() {
-    const date = $("date").value;
-    const [h, m] = $("start").value.split(":").map(Number);
-    const step = Number($("step").value), count = Number($("count").value);
-    const out = [];
-    for (let i = 0; i < count; i++) {
-      const total = h * 60 + m + i * step;
-      if (total >= 24 * 60) break;
-      const iso = `${date}T${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}:00+09:00`;
-      if (Date.parse(iso) > Date.now() + 2 * 60 * 1000) out.push(iso); // 過去の出発時刻は計算できない
-    }
-    return out;
+    const iso = `${$("date").value}T${$("start").value || "09:00"}:00+09:00`;
+    return Date.parse(iso) > Date.now() + 2 * 60 * 1000 ? [iso] : []; // 過去の出発時刻は計算できない
+  }
+  // 運転が最短 = 運転時間(合計)が一番短い出発時刻。立ち寄り先の滞在時間は同じなので比べない。
+  // 宿のときは、その日のうちに受付終了(不明なら 20 時)までに着く出発時刻の中から選ぶ(深夜着を最短と呼ばない)
+  function bestOf(options, place) {
+    const valid = options.map((o, i) => [o, i]).filter(([o]) => !o.error);
+    const htB = place.type === "lodging" ? hotelTimes(place) : null; const lastIn = (htB && minutesOf(htB.last_checkin)) || 20 * 60;
+    const inTime = place.type === "lodging" ? valid.filter(([o]) => jstYmd(o.recArrive) === jstYmd(o.dep) && jstMinutes(o.recArrive) <= lastIn) : valid;
+    const pool = inTime.length ? inTime : valid;
+    return pool.reduce((b, cur) => (cur[0].totals.driveSec < b[0].totals.driveSec ? cur : b))[1];
   }
 
   let planSeq = 0;  // 往路の計算の世代。条件を変えて再計算したら増やし、古い応答は結果に使わない
@@ -1925,6 +2175,11 @@ function wankoStayCta(url) {
     planSeq++; bookingGen++; destBookingGen++;
     if (lastState) { lastState.stale = true; returnSeq++; returnState = null; returnBusy = false; returnStatusKind = "invalid"; }
     const n = $("plan-stale"); if (n) { n.textContent = msg || ""; n.classList.toggle("hidden", !msg); }
+    if (msg && !msg.startsWith("再計算中")) {  // 日付・人数などを変えた: 古い空室を残さない(作り直すと新しい条件で出し直す)
+      const db = $("dest-booking");
+      if (db && db.innerHTML.trim()) { db.innerHTML = '<p class="note">条件を変えたので、前の空室の表示は消しました。「プランを作る」を押すと、新しい条件で確認します。</p>'; $("dest-aff")?.classList.add("is-main"); }
+      const nn = $("next-note"); if (nn) nn.textContent = "";
+    }
     $("check-card")?.classList.add("hidden"); $("itinerary-card")?.classList.add("hidden");
     if (window.RouteMap && window.RouteMap.setStale) window.RouteMap.setStale(Boolean(msg));
   }
@@ -1954,7 +2209,7 @@ function wankoStayCta(url) {
       return;
     }
     let departures = singleDeparture ? [singleDeparture] : buildDepartures(); singleDeparture = null;
-    if (!departures.length) return showError(`${jstMd(new Date(`${$("date").value}T12:00:00+09:00`))}の ${$("start").value.replace(/^0/, "")} から比べる出発時刻は、すべて過ぎています。出発日を明日以降にするか、「条件を細かく決める」で比べ始める出発時刻を遅くしてください。`, "date");
+    if (!departures.length) return showError(`${jstMd(new Date(`${$("date").value}T12:00:00+09:00`))}の ${$("start").value.replace(/^0/, "")} 出発は、もう過ぎています。出発日を明日以降にするか、出発時刻を遅くしてください。`, "start");
     const sizesNow = dogSizesNow();
     const profile = { size: biggestSize(sizesNow), sizes: sizesNow, age: $("age").value, carsick: $("carsick").checked, heat: $("heat").checked || $("brachy").checked,
       brachy: $("brachy").checked, heatCycle: $("heat-cycle").checked, vaccine: $("vaccine").checked, toilet: Number($("toilet").value) || 0,
@@ -1982,84 +2237,90 @@ function wankoStayCta(url) {
       const maxOptions = Math.max(1, Math.floor(MAX_ROUTE_CALLS / legCount));
       const reduced = departures.length > maxOptions;
       if (reduced) departures = departures.slice(0, maxOptions);
-      setGoStatus(`<span class="spin" aria-hidden="true"></span>経路を計算しています… 出発時刻 ${departures.length} 通り${legCount > 1 ? `・${legCount} 区間` : ""}の渋滞予測を Google で調べています。ふつう 5〜15 秒です。<span class="go-leg" aria-hidden="true"></span><span class="go-elapsed" aria-hidden="true"></span><span class="go-slow hidden"> 時間がかかっています。もう少しお待ちください(通信が切れたときはここでお知らせします)。</span>`, true);
+      setGoStatus(`<span class="spin" aria-hidden="true"></span>経路を計算しています… ${fmtClock(new Date(departures[0]))} 発${legCount > 1 ? `・${legCount} 区間` : ""}の渋滞予測を Google で調べています。<span class="go-leg" aria-hidden="true"></span><span class="go-elapsed" aria-hidden="true"></span><span class="go-slow hidden"> 時間がかかっています。もう少しお待ちください(通信が切れたときはここでお知らせします)。</span>`, true);
 
       // 出発時刻ごとに、区間を順番に計算する。次の区間は「前の区間の到着+休憩+滞在」の時刻の混み具合で計算する
-      const options = departures.map((iso) => ({ dep: new Date(iso), cursor: new Date(iso), sinceRest: 0, legs: [], error: null }));
+      // 出発時刻の並び(deps)を計算して返す。最初の 1 通りと、あとからの比較(compareDepartures)で同じ計算を使う。alive() が false なら結果を捨てる
+      const compute = async (deps, alive) => {
+      const options = deps.map((iso) => ({ dep: new Date(iso), cursor: new Date(iso), sinceRest: 0, legs: [], error: null }));
       let mock = false;
       for (let k = 0; k < legCount; k++) {
         const active = options.filter((o) => !o.error);
         if (!active.length) break;
         const legNote = $("go-status")?.querySelector(".go-leg"); if (legNote && legCount > 1) legNote.textContent = ` 区間 ${k + 1}/${legCount}`;
         const data = await routeLeg(points[k], points[k + 1], active.map((o) => isoJST(o.cursor)));
-        if (seq !== planSeq) return;  // 新しい計算が始まっている: この応答は捨てる
+        if (!alive()) return null;  // 新しい計算が始まっている: この応答は捨てる
         mock = mock || Boolean(data.mock);
         data.results.forEach((r, j) => {
           const o = active[j];
           if (r.error || !r.polyline) { o.error = r.error || "no_route"; return; }
           const pts = decodePolyline(r.polyline);
-          // 休憩は自動では入れない。運転が長い区間だけ、あとから選べるようにルート沿いのSA・PA・道の駅を候補として持っておく
+          // ルート沿いのSA・PA・道の駅を休憩の候補として持つ。目安を超える区間の「おすすめ」は初期値として入れておく(外せる。initialRests)
           const cands = stopsAlongRoute(pts, cumulative(pts), r.durationSec, o.cursor).filter((c) => !NOT_REST.test(c.stop.name));
           const sinceRestAtStart = o.sinceRest;
           const sinceRestAtEnd = sinceRestAtStart + r.durationSec;
+          const recommended = planRests(cands, r.durationSec, interval.minutes, sinceRestAtStart);
           o.legs.push({
             from: points[k], to: points[k + 1], dep: o.cursor, arrive: addSec(o.cursor, r.durationSec),
-            cands, recommended: planRests(cands, r.durationSec, interval.minutes, sinceRestAtStart),
+            cands, recommended,
             sinceRestAtStart, sinceRestAtEnd, needsRest: sinceRestAtEnd > (interval.minutes + REST_SLACK_MIN) * 60,
             durationSec: r.durationSec, staticDurationSec: r.staticDurationSec,
             points: pts,  // 地図に描く経路(段階2)。立ち寄り先を通る実際の経路を区間ごとに持つ
           });
           const arrive = o.legs[o.legs.length - 1].arrive;
-          o.sinceRest = sinceRestAtEnd;
+          // おすすめの休憩を取る前提で、次の区間の「前の休憩から」と出発時刻を数える(帰りの計算と同じ考え方)
+          o.sinceRest = recommended.length ? r.durationSec - recommended[recommended.length - 1].tSec : sinceRestAtEnd;
           if (k < waypoints.length) {
             const stay = waypoints[k].stayMin;
             if (stay >= REST_RESET_MIN) o.sinceRest = 0;
-            o.cursor = addSec(arrive, stay * 60);
+            o.cursor = addSec(arrive, (recommended.length * CFG.restMinutes + stay) * 60);
           }
         });
       }
-      $("mock").style.display = mock ? "block" : "none";
       for (const o of options) {
         if (o.error || o.legs.length !== legCount) { o.error = o.error || "no_route"; continue; }
-        o.finalArrive = o.legs[legCount - 1].arrive;
+        // finalArrive = 休憩なしの到着(運転+立ち寄り先の滞在)。recArrive = おすすめの休憩を入れた到着
+        o.finalArrive = addSec(o.dep, o.legs.reduce((s, l) => s + l.durationSec, 0) + waypoints.reduce((s, w) => s + w.stayMin * 60, 0));
+        o.recArrive = addSec(o.finalArrive, o.legs.reduce((s, l) => s + l.recommended.length, 0) * CFG.restMinutes * 60);
         o.totals = {
           driveSec: o.legs.reduce((s, l) => s + l.durationSec, 0),
           staticSec: o.legs.reduce((s, l) => s + l.staticDurationSec, 0),
         };
       }
+      return { options, mock };
+      };
+      const got = await compute(departures, () => seq === planSeq); if (!got) return;
+      const options = got.options; $("mock").style.display = got.mock ? "block" : "none";
       const valid = options.map((o, i) => [o, i]).filter(([o]) => !o.error);
       if (!valid.length) throw new Error("車で行けるルートが見つかりませんでした(フェリーの区間や通行止めの可能性があります)。出発地か行き先を変えて、もう一度お試しください。");
-      // おすすめ = 運転時間(合計)が一番短い出発時刻。立ち寄り先の滞在時間は同じなので比べない
-      // 宿のときは、その日のうちに受付終了(不明なら 20 時)までに着く出発時刻の中から選ぶ(深夜着をおすすめにしない)
-      const htB = place.type === "lodging" ? hotelTimes(place) : null; const lastIn = (htB && minutesOf(htB.last_checkin)) || 20 * 60;
-      const inTime = place.type === "lodging" ? valid.filter(([o]) => jstYmd(o.finalArrive) === jstYmd(o.dep) && jstMinutes(o.finalArrive) <= lastIn) : valid;
-      const pool = inTime.length ? inTime : valid;
-      const bestIndex = pool.reduce((b, cur) => (cur[0].totals.driveSec < b[0].totals.driveSec ? cur : b))[1];
+      const bestIndex = bestOf(options, place);  // 最初は 1 通りなので、その 1 通り(「最短」とは呼ばない。比べたあとだけ札を出す)
 
       // selected[区間番号] = 選んだ休憩場所(施設名の上下線を除いた名前)。出発時刻を切り替えても引き継ぐ
       // 予約条件は計算時点で固定(Codex 指摘 3)。空室データは 1 泊固定なので泊数も記録する
       const checkoutVal = $("checkout")?.value || ""; const nights = checkoutVal ? Math.round((Date.parse(checkoutVal) - Date.parse($("date").value)) / 86400000) : 1;
       const booking = { checkin: $("date").value, adultsRaw: $("adults") ? $("adults").value : "", nights, dog: bookingDog() };
-      lastState = { options, bestIndex, interval, place, origin, waypoints, reduced, selected: [], current: bestIndex, booking, stale: false };
+      lastState = { options, bestIndex, interval, place, origin, waypoints, reduced, selected: initialRests(options[bestIndex], origin, place), current: bestIndex, booking, stale: false, compute, compared: false, redo: Boolean(lastState && lastState.compared && lastState.place.id === place.id) };  // redo = 比べたあとに同じ行き先で作り直した(比べるボタンの上に一言出す)
+      { const cf = $("compare-fb"); if (cf) cf.textContent = ""; }
       const n0 = $("plan-stale"); if (n0) { n0.textContent = ""; n0.classList.add("hidden"); }
       if (window.RouteMap && window.RouteMap.setStale) window.RouteMap.setStale(false);
       renderCompare(lastState);
       showOption(lastState, bestIndex);
       renderDestination(place, profile);
-      renderDestBooking(lastState); renderNearbyHelp(lastState, "dest-help");
+      renderDestBooking(lastState); renderNearbyHelp(lastState, "dest-help").then(() => { const b = $("dest-help"); b?.closest("details")?.classList.toggle("hidden", !b.innerHTML.trim()); });
       renderNearby(place);
       lastState.profile = profile;
       renderDriveFrom(place);
       setupReturnCard(lastState);
       $("itinerary-card").classList.add("hidden");
+      const fromMap = Boolean(planBaseline);
       renderPlanDiff(lastState);
       refreshChecklist();
       // 段階0(日付・人数・犬の条件の確認。trip-check.js)へ結果を渡す。任意の欄が空なら何も表示しない
       document.dispatchEvent(new CustomEvent("planner:rendered", { detail: { place, origin, date: $("date").value, places: PLACES } }));
       $("results").classList.remove("hidden"); delete $("results").dataset.pending;
-      setGoStatus(place.type === "lodging" ? "計算が終わりました。下の「プランができました」から、宿の空室と予約先を見られます。" : "計算が終わりました。下に結果を出しています。");
-      $("next-card").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-      $("next-title").focus({ preventScroll: true });
+      setGoStatus(place.type === "lodging" ? "計算が終わりました。下の「行きのプランができました」から、立ち寄り・休憩・帰りを順に決められます。" : "計算が終わりました。下に結果を出しています。");
+      (fromMap ? $("plan-card") : $("next-card")).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+      (fromMap ? $("plan-title") : $("next-title")).focus({ preventScroll: true });
     } catch (e) {
       planBaseline = null;
       if (seq === planSeq && $("results").dataset.pending) { delete $("results").dataset.pending; $("results").classList.add("hidden"); $("steps").innerHTML = ""; $("error").dataset.reserve = "1"; const cn = $("compare-note"); if (cn && cn.textContent === "計算中…") cn.textContent = ""; }  // 隠した分の高さはエラーの札で保ち、footer が上がってこないようにする
@@ -2080,6 +2341,8 @@ function wankoStayCta(url) {
     card.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     ($("dest-title") || card).focus({ preventScroll: true });
   });
+  $("guide-decided")?.addEventListener("click", () => { const f = $("vacancy-fold"); if (f) f.open = false; });
+  $("guide-search")?.addEventListener("click", () => { const f = $("vacancy-fold"); if (f) f.open = true; });
   $("form").addEventListener("submit", onSubmit);
   // ルート沿いの候補がまだなら、行を足すときに探す(候補はルートから30km以内に固定)
   $("add-wp").addEventListener("click", () => {
@@ -2087,7 +2350,7 @@ function wankoStayCta(url) {
     if (waypointRoute?.key !== waypointRouteKey() && !$("find-wp-route").disabled) findWaypointRoute();
   });
   $("find-wp-route").addEventListener("click", findWaypointRoute);
-  $("make-itinerary")?.addEventListener("click", () => { if (!lastState || lastState.stale) return; renderItinerary(lastState); window.reserveSpace?.($("itinerary-card")); $("itinerary-card").scrollIntoView({ behavior: "smooth", block: "start" }); $("itinerary-title")?.focus?.(); });
+  $("make-itinerary")?.addEventListener("click", () => { if (!lastState || lastState.stale) return; renderItinerary(lastState); refreshChecklist(); window.reserveSpace?.($("itinerary-card")); $("itinerary-card").scrollIntoView({ behavior: "smooth", block: "start" }); $("itinerary-title")?.focus?.(); });
   document.addEventListener("routemap:picks", refreshChecklist);
   for (const id of ["origin", "dest-q", "date", "start"]) $(id).addEventListener("change", invalidateWaypointRoute);
   for (const id of ["origin", "dest-q", "date", "start", "step", "count"]) $(id)?.addEventListener("change", () => { if (lastState && !lastState.stale) invalidatePlan("条件を変えました。もう一度「プランを作る」を押してください(表示中は前回の結果)。"); });
@@ -2110,7 +2373,7 @@ function wankoStayCta(url) {
     state: () => ({ hasResult: !!lastState, stale: !!lastState?.stale }),
     reset() {
       invalidatePlan(""); // planSeq/bookingGen/destBookingGen/returnSeqを更新
-      lastState = null; planBaseline = null; singleDeparture = null;
+      lastState = null; planBaseline = null; singleDeparture = null; restPref = null;
       returnState = null; returnBusy = false; returnStatusKind = "none";
       for (const key of Object.keys(helpGens)) helpGens[key]++;
       $("form").reset();

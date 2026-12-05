@@ -125,6 +125,12 @@
     document.addEventListener("planner:data", () => { ready = true; schedule(); });
     document.addEventListener("planner:rendered", () => { rendered = submitted; schedule(); });
     document.addEventListener("planner:context-reset", () => { submitted = rendered = ""; schedule(); });
+    // 比べた表で出発時刻を切り替えたとき: 入力欄と表示中の行程はそろっているので「変更しました」と出さない(planner.js が合図を送る)。
+    document.addEventListener("planner:start-set", () => {
+      const s = window.WankoPlannerContext?.state();
+      if (s?.hasResult && !s.stale) submitted = rendered = signature();
+      schedule();
+    });
     // value代入だけの変更は監視できないため、既存側の描画イベントも併用。
     const watch = new MutationObserver(schedule);
     for (const selector of ["#dest-q", "#wps", "#compare", "#plan-stale"])

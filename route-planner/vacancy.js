@@ -164,10 +164,10 @@
       const snap = lastSnap || {}; const co = meta.checkout || "";
       const setVal = (id, v) => { const el = $(id); if (!el || v === undefined || v === null || v === "") return; el.value = String(v); el.dispatchEvent(new Event("change", { bubbles: true })); };
       setVal("adults", meta.adults || 2); setVal("dogs", snap.dogs); setVal("size", snap.size); setVal("dog-kg", snap.kg || ""); if (co) setVal("checkout", co);
-      // 出発時刻: チェックインの約 3 時間前に着く時刻から(近くで遊んでから宿へ)。早朝 5 時着で宿に入れない、を避ける(Codex 実地テスト 2026-10-04)
+      // 出発時刻: チェックインの約 1 時間前に着く時刻から(休憩は 2 時間に 1 回・20 分の概算。ux.js の suggestStart と同じ式。2026-12-05 に 3 時間前から変更)。早朝 5 時着で宿に入れない、を避ける(Codex 実地テスト 2026-10-04)
       const ht = window.PlannerData?.hotelTimes?.(window.PlannerData.byId(b.dataset.id)); const dmin = Number(b.dataset.drive);
       const ciMin = ht && /^\d{1,2}:\d{2}$/.test(ht.checkin || "") ? Number(ht.checkin.split(":")[0]) * 60 + Number(ht.checkin.split(":")[1]) : 15 * 60;
-      if (dmin > 0 && $("start")) { let st = ciMin - 180 - dmin; st = Math.max(5 * 60, Math.min(11 * 60, Math.floor(st / 30) * 30)); setVal("start", `${String(Math.floor(st / 60)).padStart(2, "0")}:${String(st % 60).padStart(2, "0")}`); }
+      if (dmin > 0 && $("start")) { const rest = dmin < 45 ? 0 : Math.ceil(dmin / 120) * 20; const leadN = Number(($("arrive-lead") || {}).value); const lead = [0, 60, 180].includes(leadN) ? leadN : 60;  /* 宿に着く目安(ux.js の 3 択。既定 60 分前) */ let st = ciMin - lead - dmin - rest; st = Math.max(5 * 60, Math.min(15 * 60, (lead === 0 ? Math.ceil : Math.floor)(st / 30) * 30)); setVal("start", `${String(Math.floor(st / 60)).padStart(2, "0")}:${String(st % 60).padStart(2, "0")}`); }
       // 結果の一覧はたたんで、選んだ宿だけを見せる(スマホでページが長くなりすぎる対策)。「ほかの宿も見る」で戻せる
       const box = $("vc-results"); box.classList.add("vc-collapsed"); box.querySelector(".vc-chosen")?.remove();
       const chosen = document.createElement("div"); chosen.className = "vc-chosen";

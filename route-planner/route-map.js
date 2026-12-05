@@ -115,6 +115,7 @@
   // 寄り道の目安(分): 経路からの直線距離を往復し、道のりは直線の 1.3 倍・平均 40km/h とした概算。実際の差は再計算で出す
   const detourMin = (d) => Math.max(2, Math.round(d * 2 * 1.3 / 40 * 60));
   const STALE_TEXT = "条件を変えたか再計算中のため、適用は新しい結果が出てから行えます。";
+  let applying = 0;  // 立ち寄りに入れて再計算している途中の件数(終わるまで「まだ選んでいません」と出さない)
 
   // Google 公式の動的ローダー(https://developers.google.com/maps/documentation/javascript/load-maps-js-api)
   function loadApi() {
@@ -293,6 +294,7 @@
       if (isFull()) setFull(false);
       if (info) info.close();
       ap.click();
+      { const me = wrap.querySelector(".gm-apply"); if (me) { me.textContent = "時刻を計算中…"; me.setAttribute("aria-busy", "true"); } }
       $("map-pick-note")?.scrollIntoView({ block: "center", behavior: reduced() ? "auto" : "smooth" });
     });
     wrap.querySelector(".gm-stay").addEventListener("change", (ev) => { const p = picks.get(c.id); if (p) { p.stayMin = Number(ev.target.value); renderPicks(); } });
@@ -402,9 +404,11 @@
     wrap.classList.toggle("hidden", !items.length && !pending?.candidates?.length);
     const inPlan = (pending?.waypoints || []).length;
     $("map-picks-count").textContent = items.length ? `${items.length}件選択中(まだ行程に入っていません)`
+      : applying ? `${applying}か所を行程に入れています(計算中…)`
       : inPlan ? `行程に立ち寄りが${inPlan}か所入っています(地図の番号のピン)`
       : "まだ選んでいません";
     $("map-apply").disabled = !items.length;
+    $("map-apply").parentElement.classList.toggle("hidden", !items.length);
     const max = pending?.maxWaypoints || 3;
     list.innerHTML = items.map(({ cand: c, stayMin }, i) => `<li data-id="${esc(c.id)}"${c.id === activeId ? ' class="active"' : ""}>
       <span class="pk-chk" title="選択中">${svgIcon("check")}</span>
@@ -426,7 +430,8 @@
     const r = pending.onApply(items) || { used: [], over: [] };
     for (const u of r.used) { const hit = items.find((x) => x.label === u.label); if (hit) picks.delete(hit.id); }
     const pn = $("map-pick-note");
-    if (pn) pn.textContent = `${r.used.length}か所を立ち寄り先に入れて再計算しています。` + (r.over.length ? `${r.over.map((x) => x.name).join("・")} は立ち寄り${pending.maxWaypoints || 3}か所の上限で入れていません。到着後に回る場所は下の「近くの掲載先」で選べます。` : "");
+    applying = r.used.length; setTimeout(() => { if (applying) { applying = 0; renderPicks(); } }, 60000);
+    if (pn) pn.textContent = `${r.used.length}か所を行程に入れて、時刻を計算し直しています…` + (r.over.length ? `${r.over.map((x) => x.name).join("・")} は立ち寄り${pending.maxWaypoints || 3}か所の上限で入れていません。着いてから回る場所は、下の「着いてから・帰る日に行く場所」で選べます。` : "");
     renderPicks();
     document.dispatchEvent(new CustomEvent("routemap:picks"));
   }
@@ -485,7 +490,7 @@
       + row(pin({ color: COLOR.back, num: 1 }), "<b>帰りの立ち寄り</b>(青)")
       + row(pin({ color: COLOR.back, icon: "rest" }), "<b>帰りの休憩</b>(青)")
       + `<li class="key-approx">${pin({ color: COLOR.via, num: 1, approx: true })}<span><b>位置は地域の目安</b>(点線の縁と「目安」の札)</span></li>`
-      + `</ul><p class="key-h">経路の線と中継地の候補(丸形)</p><ul>`
+      + `</ul><p class="key-h">経路の線と立ち寄りの候補(丸形)</p><ul>`
       + row('<i class="lg-line"></i>', "<b>行きの経路</b>(実線)")
       + row('<i class="lg-line lg-back"></i>', "<b>帰りの経路</b>(青の点線)")
       + row(dot({ cat: CAT.run, tag: false }), "<b>候補</b>(色付きの丸。下の札は種類)")
@@ -554,7 +559,9 @@
     setStale(on) {
       const b = $("map-apply"); if (b) b.disabled = on || !picks.size;
       const n = $("map-pick-note"); if (!n) return;
-      if (on) n.textContent = STALE_TEXT; else if (n.textContent === STALE_TEXT) n.textContent = "";
+      if (on) { if (!applying) n.textContent = STALE_TEXT; }
+      else if (applying) { n.textContent = `${applying}か所を行きの行程に入れました。下の行程表に反映しています。`; applying = 0; }
+      else if (n.textContent === STALE_TEXT) n.textContent = "";
     },
     // まだ立ち寄りに入れていない選択(確認カードの表示用)
     pendingPicks() { return [...picks.values()].map((p) => p.cand.name); },

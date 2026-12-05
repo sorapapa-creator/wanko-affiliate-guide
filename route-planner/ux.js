@@ -2,7 +2,8 @@
 // 1) 選択肢の少ないプルダウン(犬の大きさ・頭数・人数など)を、押しやすいボタン(ラジオ)にする。元の <select> は値の置き場として残す
 //    (planner.js・vacancy.js・assets/search-context.js はこれまでどおり select の値を読む・書く)
 // 2) 宿のカードから ?dest= 付きで来たら、行程のフォームを空室検索より上に出す(宿はもう決まっているため)
-// 3) 宿が行き先のときは、比べ始める出発時刻を「チェックインの約 3 時間前に着く時刻」にする(利用者が時刻を変えたら触らない)
+// 3) 宿が行き先のときは、最初の出発時刻を「チェックインの約 1 時間前に着く時刻」にする(2026-12-05 に 3 時間前から変更)(利用者が時刻を変えたら触らない)
+//    2026-12-06: 「宿に着く目安」を 3 択で選べる(開始ごろ / 約 1 時間前 / 約 3 時間前)。選ぶと出発時刻がその目安に変わる
 // 4) 駅名の検索欄: スマホでキーボードが出ても候補が隠れないよう、欄を画面の上に寄せて候補の高さを残りの画面に合わせる
 // 5) 閉じた「条件を細かく決める」の中に入力の誤りがあれば開いて、ブラウザの案内が見えるようにする
 (() => {
@@ -80,23 +81,51 @@
   // ---------------------------------------------------------------- 3) 宿のときの出発時刻
   const start = $("start");
   let startTouched = false, startAuto = false;
-  const markTouched = (e) => { if (e.isTrusted) startTouched = true; };
+  let sugg = null;  // 宿のときの目安 { st: 目安の出発(分), ci: チェックイン開始の表記, exact: 5:00〜15:00 の範囲に収まったか }
+  // 宿に着く目安(チェックイン開始の何分前に着くか)。既定は 60。押すと出発時刻をその目安にする(手で変えた時刻も置き換える)。値は #arrive-lead に置き、vacancy.js も読む
+  const leadBox = $("arrive-lead-box"), leadIn = $("arrive-lead");
+  const leadOf = () => { const n = Number(leadIn && leadIn.value); return [0, 60, 180].includes(n) ? n : 60; };
+  const LEAD_TEXT = { 0: "開始ごろに着く目安", 60: "約 1 時間前に着く目安", 180: "約 3 時間前に着く目安" };
+  if (leadBox) leadBox.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-lead]"); if (!b) return;
+    leadIn.value = b.dataset.lead; startTouched = false; suggestStart();
+  });
+  const markTouched = (e) => { if (e.isTrusted) startTouched = true; paintHint(); };
+  // 比べた表で出発時刻を切り替えたとき(planner.js の合図): 利用者が選んだ時刻なので、以後は自動で変えない。注記も今の時刻に合わせる
+  document.addEventListener("planner:start-set", () => { startTouched = true; paintHint(); });
   start.addEventListener("input", markTouched); start.addEventListener("change", markTouched);
-  form.addEventListener("reset", () => { startTouched = false; startAuto = false; setTimeout(suggestStart, 0); });
+  form.addEventListener("reset", () => { startTouched = false; startAuto = false; if (leadIn) leadIn.value = "60"; setTimeout(suggestStart, 0); });
   const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
   const kmBetween = (a1, o1, a2, o2) => {
     const R = 6371, d2r = Math.PI / 180, dLat = (a2 - a1) * d2r, dLon = (o2 - o1) * d2r;
     const h = Math.sin(dLat / 2) ** 2 + Math.cos(a1 * d2r) * Math.cos(a2 * d2r) * Math.sin(dLon / 2) ** 2;
     return 2 * R * Math.asin(Math.sqrt(h));
   };
+  // 注記は「目安」と「今の入力」を分けて書く(入力や、比べた表での切り替えで時刻が変わっても食い違わない。Codex 指摘 2026-12-05)
+  function paintHint() {
+    const hint = $("start-hint"); if (!hint) return;
+    if (leadBox) leadBox.classList.toggle("hidden", !sugg);
+    if (!sugg) { hint.textContent = ""; return; }
+    const clock = (v) => String(v).replace(/^0/, "");
+    const same = start.value === hhmm(sugg.st);
+    // 選んである目安と入力欄の時刻が合っているときだけ、その目安を選択中にする(手で変えた時刻・比べた表で選んだ時刻のときは、どれも選択中にしない)
+    if (leadBox) {
+      $("arrive-lead-ci").textContent = `チェックイン開始 ${sugg.ci} が基準`;
+      for (const b of leadBox.querySelectorAll("button[data-lead]")) b.setAttribute("aria-pressed", String(same && Number(b.dataset.lead) === sugg.lead));
+    }
+    const why = sugg.exact ? `宿のチェックイン(${sugg.ci})の${LEAD_TEXT[sugg.lead]}` : `宿のチェックイン(${sugg.ci})に合わせた目安`;
+    hint.textContent = same
+      ? `${why}で ${clock(hhmm(sugg.st))} 発にしてあります(休憩込みの概算。渋滞はプランを作ると入ります)。時刻は手でも変えられます。`
+      : `今は ${clock(start.value)} 発を選んでいます。${why}は ${clock(hhmm(sugg.st))} 発です(休憩込みの概算)。`;
+  }
   function suggestStart() {
-    const PD = window.PlannerData; const hint = $("start-hint"); const note = $("more-options-note");
-    if (!PD || startTouched) return;
+    const PD = window.PlannerData; const note = $("more-options-note");
+    if (!PD) return;
     const place = PD.byId($("dest-q").value);
-    const setNote = () => { if (note) note.textContent = `出発時刻(${start.value.replace(/^0/, "")} から ${$("count").value} 通り比較)・立ち寄り先・年齢や体質・泊数と人数`; };
+    const setNote = () => { if (note) note.textContent = "立ち寄り先・年齢や体質・泊数と人数"; };
     if (!place || place.type !== "lodging" || !place.geocode) {
-      if (startAuto) { start.value = "05:00"; startAuto = false; }
-      if (hint) hint.textContent = ""; setNote(); return;
+      if (startAuto && !startTouched) { start.value = "09:00"; startAuto = false; }
+      sugg = null; paintHint(); setNote(); return;
     }
     // 出発地から宿までの所要時間(分): 主要駅は前計算(渋滞なし)、それ以外は直線距離からの目安(vacancy.js と同じ係数)
     const d = PD.drive(); const originSel = $("origin"); const name = (originSel.selectedOptions[0]?.textContent || "").trim().replace(/\(.*\)$/, "");
@@ -106,13 +135,23 @@
       const [la, lo] = originSel.value.split(",").map(Number);
       mins = Math.round(kmBetween(la, lo, Number(place.geocode.lat), Number(place.geocode.lon)) * 1.16);
     }
-    if (!mins) { if (hint) hint.textContent = ""; setNote(); return; }
+    if (!mins) { sugg = null; paintHint(); setNote(); return; }
     const ht = PD.hotelTimes(place); const m = /^(\d{1,2}):(\d{2})/.exec((ht && ht.checkin) || "");
     const ci = m ? Number(m[1]) * 60 + Number(m[2]) : 15 * 60;
-    const st = Math.max(5 * 60, Math.min(11 * 60, Math.floor((ci - 180 - mins) / 30) * 30));
-    if (start.value !== hhmm(st)) { start.value = hhmm(st); start.dispatchEvent(new Event("change", { bubbles: true })); }
-    startAuto = true;
-    if (hint) hint.textContent = `宿のチェックイン(${m ? ht.checkin : "15:00 目安"})の約 3 時間前に着く ${hhmm(st).replace(/^0/, "")} から比べます(近くで遊んでから宿へ)。早めたいときはここで変えられます。`;
+    // チェックイン開始の約 1 時間前に着く時刻が既定(2026-12-05 の 4 者の評価で 3 時間前から変更。最初に 1 通りだけ出すので、宿の前で長く待つ行程にしない)。
+    // 2026-12-06: 「宿に着く目安」で 開始ごろ(0)・約 1 時間前(60)・約 3 時間前(180)を選べる。
+    // 休憩は 2 時間に 1 回・20 分の概算で足す(45 分未満の運転には足さない)。渋滞は入らないので 30 分単位で早い側に丸める。vacancy.js と同じ式
+    const rest = mins < 45 ? 0 : Math.ceil(mins / 120) * 20;
+    const lead = leadOf();
+    // 「開始ごろ」(0)だけは遅い側に丸める(早い側だと開始の少し前に着く目安になり、宿へ直行なのに待つことになる。Codex の見直し 2026-12-06)
+    const raw = (lead === 0 ? Math.ceil : Math.floor)((ci - lead - mins - rest) / 30) * 30;
+    const st = Math.max(5 * 60, Math.min(15 * 60, raw));
+    // 利用者が時刻を変えたあとは、時刻は触らない(目安の注記だけ新しい行き先に合わせる)
+    if (!startTouched) {
+      if (start.value !== hhmm(st)) { start.value = hhmm(st); start.dispatchEvent(new Event("change", { bubbles: true })); }
+      startAuto = true;
+    }
+    sugg = { st, ci: m ? ht.checkin : "15:00 目安", exact: st === raw, lead }; paintHint();
     setNote();
   }
   for (const id of ["dest-q", "origin", "count"]) $(id).addEventListener("change", () => setTimeout(suggestStart, 0));

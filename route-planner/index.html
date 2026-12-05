@@ -443,10 +443,37 @@
   .guide-more { margin-top: 6px; }
   .guide-more > summary, details.trip-extra summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
   .entry2 a { min-height: 48px; }
+  /* 2026-12-05 第 4 回: 場所を選ぶ区画の整理、進み具合の列の貼り付け、選んだ手応え */
+  #results .steps { position: sticky; top: 0; z-index: 40; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 0 12px; padding: 6px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+  #results .steps::-webkit-scrollbar { display: none; }
+  #results .steps a { flex: none; white-space: nowrap; }
+  #results .steps a.here { border-color: var(--site-green); background: var(--chip); box-shadow: inset 0 -3px 0 var(--site-green); }
+  #results .card { scroll-margin-top: 68px; }
+  .next-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--site-green); }
+  .next-link.sub { display: flex; font-weight: 400; }
+  .pick-fb { margin: 8px 0 0; font-size: .9rem; font-weight: 700; color: var(--site-green); }
+  .fb-inline { margin: 2px 0 6px; padding: 4px 0 4px 10px; border-left: 3px solid var(--site-green); font-size: .9rem; font-weight: 700; color: var(--site-green); }
+  .pick-fb:empty { display: none; }
+  .rest-how > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--site-green); font-weight: 700; }
+  .rest-how p { margin: 0 0 8px; }
+  .nb-row { border: 1px solid var(--line); border-radius: 10px; padding: 4px 10px 8px; }
+  .nb-row .nb-opt { border: 0; padding: 6px 0; min-height: 44px; }
+  .nb-row .nb-opt > span { flex: 1 1 200px; }
+  .nb-theme { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .nb-set { display: none; flex-wrap: wrap; gap: 8px 12px; margin: 2px 0 6px 28px; }
+  .nb-row:has(.nb-pick:checked) { border-color: var(--site-green); background: var(--chip); }
+  .nb-row:has(.nb-pick:checked) .nb-set { display: flex; }
+  .nb-set label { display: inline-flex; align-items: center; gap: 6px; font-size: .9rem; }
+  .nb-set select { width: auto; max-width: 100%; }
+  .nb-row .nb-more { display: inline-flex; align-items: center; min-height: 44px; margin-left: 28px; font-size: .88rem; }
+  .nb-list:not(.open) .nb-extra:not(:has(.nb-pick:checked)) { display: none; }
+  .nb-all { margin-top: 8px; }
+  .nearby-find { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 4px; }
+  .nearby-find > summary { cursor: pointer; min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 700; color: var(--site-green); }
+  #map-card:has(#map-detail .gm-apply) #map-apply { display: none; }
   .next-card { border: 2px solid var(--site-green); }
   .next-card h2 { font-size: 1.15rem; margin: 0 0 4px; }
   .next-summary { margin: 0 0 10px; }
-  .next-cta { min-height: 52px; font-size: 1.05rem; }
   .next-card .next-more { margin: 10px 0 0; }
   a.vc-book-alt { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; padding: 8px 14px; border: 1px solid var(--accent); border-radius: 10px; color: var(--accent); font-weight: 700; text-decoration: none; }
   /* 押せる所は 44px 以上(地図の中と文中のリンクは除く) */
@@ -485,6 +512,51 @@
   .vc-state-actions button.primary { width: auto; min-height: 48px; }
   #vc-state-title:focus-visible { outline: 3px solid #b27048; outline-offset: 2px; }
   #vc-state-title:focus:not(:focus-visible) { outline: none; }
+  /* 2026-12-05 第 5 回: プラン直後は「次へ」を主に、宿の区画と比較表は畳む、入口の空室検索は畳める、番号の列はスマホで短い名前 */
+  .next-main { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 11px 18px; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 700; font-size: 1.05rem; text-decoration: none; }
+  .next-main:hover { background: #8f4822; }
+  .next-rest { margin: 0 0 10px; }
+  .next-rest:empty { display: none; }
+  .next-card .next-cta { width: 100%; margin-top: 8px; }
+  .fold > summary { list-style: none; min-height: 44px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; align-content: center; column-gap: 6px; cursor: pointer; font-weight: 700; }
+  .fold > summary::-webkit-details-marker { display: none; }
+  .fold > summary::before { content: "▸"; color: var(--site-green); margin-right: 0; grid-column: 1; grid-row: 1; }
+  .fold > summary > * { grid-column: 2; }
+  .fold[open] > summary::before { content: "▾"; }
+  .fold > summary .note { font-weight: 400; }
+  .compare-fold, .dest-help-fold, .dest-drive-fold { margin: 8px 0 0; border-top: 1px solid var(--line); }
+  .compare-ask { margin: 8px 0 0; padding-top: 10px; border-top: 1px solid var(--line); }
+  .compare-ask .note { margin: 0 0 8px; }
+  .compare-ask .sub { width: 100%; }
+  .compare-fold th { white-space: nowrap; }
+  .compare-fold td { padding-top: 11px; padding-bottom: 11px; }
+  .compare-fold td:not(:first-child) { white-space: nowrap; }
+  .compare-fold tr.cur td:first-child { border-left: 3px solid var(--site-green); }
+  .cmp-tag { display: inline-block; margin: 0 4px 0 0; padding: 0 6px; border-radius: 999px; background: var(--chip); color: var(--text); font-size: .76rem; font-weight: 700; white-space: nowrap; }
+  .vacancy-fold > summary h2 { margin: 0; }
+  .vacancy-fold > summary .fold-closed-note { margin: 0 0 6px; }
+  .vacancy-fold[open] > summary .fold-closed-note { display: none; }
+  .vacancy-fold[open] > summary { margin-bottom: 6px; }
+  .dest-key { margin: 8px 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  .dest-key h3 { margin: 0 0 4px; font-size: .95rem; }
+  .dest-key h3 .note { font-weight: 400; }
+  .dest-fact { margin: 4px 0; }
+  .dest-book-alt { margin: 8px 0; }
+  .dest-book-alt.is-main a { justify-content: center; width: 100%; box-sizing: border-box; min-height: 52px; background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+  .itin-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--site-green); }
+  .nw { white-space: nowrap; }
+  .copying .itin-link { display: none; }
+  @media print { .itin-link { display: none; } }
+  #form .dest-count.on { color: var(--site-green); font-weight: 700; }
+  .steps .lb-s { display: none; }
+  @media (max-width: 560px) {
+    #results .steps { gap: 4px; }
+    #results .steps a { padding: 5px 8px; gap: 4px; }
+    .steps .lb-l { display: none; }
+    .steps .lb-s { display: inline; }
+    #results .steps a small { display: none; }
+    #results .steps a.here small { display: inline; }
+  }
 </style>
 <meta property="og:site_name" content="わんことのじかん">
 <meta property="og:title" content="犬と泊まれる宿を空室から探す・往復の行程を作る｜わんことのじかん">
@@ -497,18 +569,45 @@
 <meta property="og:image:alt" content="黄色いおもちゃで遊ぶダックスフンド">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://sorapapa-creator.github.io/wanko-affiliate-guide/route-planner/">
-<link rel="stylesheet" href="../assets/design-fixes.css?v=20261024"></head>
-<body><!-- wanko-pr-notice --><p class="pr-notice" role="note"><b>本ページはプロモーション(広告)を含みます。</b>紹介している宿・商品のリンクから予約・購入があると、運営者に紹介料が入ることがあります。</p>
+<link rel="stylesheet" href="../assets/design-fixes.css?v=20261024">
+<style id="planner-r7-20261206">
+  /* 2026-12-06 第 7 回: 主ボタンをサイトの基準(深緑の塗り・白文字・角 4px)にそろえる。副ボタンも角 4px。色つきの影はやめる */
+  button.primary, .entry2 a.main, .actions a.main, .vc-plan a.vc-book, a.book-main, .vc-plan.vc-pet a.book-main, .gm-btn:not(.gm-off), .next-main, .dest-book-alt.is-main a { background: var(--site-green); border-color: var(--site-green); color: #fff; }
+  button.primary:hover, .entry2 a.main:hover, .actions a.main:hover, .vc-plan a.vc-book:hover, a.book-main:hover, .gm-btn:not(.gm-off):hover, .next-main:hover, .dest-book-alt.is-main a:hover { background: var(--site-deep); filter: none; }
+  a.book-main, .vc-plan.vc-pet a.book-main, a.book-main:hover { box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+  button.primary, button.sub, .actions a, .entry2 a.main, .vc-plan a.vc-book, a.vc-book-alt, a.book-main, .gm-btn, .next-main, .dest-book-alt a, .wp-ctrl button { border-radius: 4px; }
+  a.vc-book-alt { border-color: var(--site-green); color: var(--site-green); }
+  .vc-chip.active { background: var(--site-green); border-color: var(--site-green); }
+  /* 選択中の押しボタン: 主ボタンと同じ深緑なので、色以外の印(チェック)も付ける */
+  .seg label.on::before { content: "✓"; position: absolute; top: 2px; left: 6px; font-size: .75rem; font-weight: 700; line-height: 1.2; }
+  /* 宿に着く目安(行き先が宿のときだけ出る 3 択) */
+  .arrive-lead { margin: 0 0 10px; }
+  .arrive-lead-title { margin: 0 0 6px; font-size: .88rem; font-weight: 700; color: var(--text); }
+  .arrive-lead-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .arrive-lead-opts button { font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 52px; padding: 6px 4px;
+    border: 1px solid var(--site-field); border-radius: 8px; background: #fff; color: var(--text); cursor: pointer; text-align: center; }
+  .arrive-lead-opts strong { font-size: .88rem; white-space: nowrap; }
+  .arrive-lead-opts span { font-size: .75rem; color: var(--muted); white-space: nowrap; }
+  .arrive-lead-opts button[aria-pressed="true"] { background: var(--site-green); border-color: var(--site-green); color: #fff; }
+  .arrive-lead-opts button[aria-pressed="true"] span { color: #fff; }
+  .arrive-lead-opts button { position: relative; }
+  .arrive-lead-opts button[aria-pressed="true"]::before { content: "✓"; position: absolute; top: 2px; left: 6px; font-size: .75rem; font-weight: 700; line-height: 1.2; }
+  .arrive-lead-ci { margin-left: 8px; font-size: .8rem; font-weight: 400; color: var(--muted); white-space: nowrap; }
+  .arrive-lead-opts button:focus-visible { outline: 3px solid #b27048; outline-offset: 2px; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .arrive-lead-opts button:not([aria-pressed="true"]) { background: var(--panel); border-color: var(--line); }
+  }
+</style></head>
+<body><!-- wanko-pr-notice --><p class="pr-notice" role="note"><b>本ページはプロモーション(広告)を含みます。</b>紹介している宿・商品のリンクから予約・購入があると、運営者に紹介料が入ることがあります。掲載順や比較内容は報酬の有無で変えていません。</p>
 <div class="wrap">
   <h1>わんこ旅行プラン</h1><p style="margin:4px 0 12px;font-size:14px"><a href="../dog-lodging-guide.html">犬と泊まれる宿</a>　<a href="../east-japan-dog-trips.html">犬とおでかけ</a>　<a href="../rest-stops.html">犬と休めるSA・PA・道の駅</a>　<a href="../travel-gear.html">旅行の持ち物（犬用品）</a>　<a href="../goods.html">毎日の犬用品</a>　<a href="../wear.html">犬服・ウェア</a>　<a href="../food.html">主食</a></p>
-<div class="ad" style="font-size:12px;color:#5b5d55;padding:8px 16px"><strong>広告</strong> 予約・購入のリンクを利用すると、運営者に紹介料が入る場合があります(バリューコマースの LinkSwitch により、提携先へのリンクが広告リンクとして扱われることがあります)。掲載順や比較内容は報酬の有無で変えていません。</div>
   <div class="guide" id="guide">
     <p class="guide-title" id="guide-title">宿はもう決まっていますか？</p>
-    <div class="actions entry2" aria-labelledby="guide-title"><a class="main" href="#vacancy-card">まだ → 空室から宿を探す</a><a href="#form">決まっている → 行程を作る</a></div>
+    <div class="actions entry2" aria-labelledby="guide-title"><a class="main" href="#vacancy-card" id="guide-search">まだ → 空室から宿を探す</a><a href="#form" id="guide-decided">決まっている → 行程を作る</a></div>
     <details class="guide-more"><summary>このページでできること(4 ステップ)</summary>
     <ol class="guide-steps">
       <li><b>いつ・どこへ</b><span>出発日と出発地を入れて行き先を選ぶ。宿が決まっていなければ、この下の「泊まれる日から宿を探す」で空室のある宿から選べます</span></li>
-      <li><b>出発時刻を決める</b><span>渋滞込みの到着時刻を見比べて、おすすめか好きな時刻をタップ</span></li>
+      <li><b>出発時刻を決める</b><span>まず 1 つの出発時刻で行程を作り、必要なら前後 1 時間の出発と渋滞込みの到着時刻を見比べて選ぶ</span></li>
       <li><b>寄り道と休憩</b><span>地図の印から遊べる場所やカフェを選び、運転が長い区間は SA・PA で犬の休憩</span></li>
       <li><b>行程表と予約</b><span>出発からチェックイン、帰宅までを一枚の表に。空室があればその日付のまま予約へ</span></li>
     </ol>
@@ -517,7 +616,8 @@
   <div class="mock" id="mock">テスト用の仮データで表示しています(渋滞は実データではありません)。</div>
 
   <div class="card" id="vacancy-card">
-    <h2>泊まれる日から宿を探す(空室から逆算)</h2>
+    <details class="fold vacancy-fold" id="vacancy-fold" open>
+    <summary><h2>泊まれる日から宿を探す(空室から逆算)</h2><span class="note fold-closed-note">宿を探し直すときは、ここを押すと開きます。</span></summary>
     <p class="note">空室検索は、掲載日程(次の 8 週末と祝前日)の 1 泊・大人 2 名または 4 名に対応しています。ほかの日程・人数・子ども連れは、宿を選んだあと予約先でご確認ください。</p>
     <p class="hint">次の週末にどこなら泊まれるか、から決めたいときに。掲載宿(犬の条件を確認済み)のうち楽天トラベルに空室がある宿を、犬の条件と出発地からの所要時間で並べます。見つかったら「この宿で旅行プランを作る」で、そのまま往復の行程を作れます。</p>
     <div class="row four">
@@ -537,6 +637,7 @@
     <p class="note" id="vc-status"></p>
     <div id="vc-results"></div>
     <p class="note hidden" id="vc-credit">空室・料金・予約リンクは楽天ウェブサービス(楽天トラベル空室検索)から取得した情報です。予約時に楽天トラベルで最新の空室・料金・犬の受け入れ条件をご確認ください。「一般プラン」はその客室が犬対応かどうか未確認です。宿の写真は楽天トラベル提供です。空室・料金は取得から 24 時間以内のものだけを表示し、各カードに取得時刻(日本時間)を示しています。<a href="https://developers.rakuten.com/" target="_blank">Supported by Rakuten Developers</a></p>
+    </details>
   </div>
 
   <form id="form" autocomplete="off" aria-labelledby="form-title">
@@ -556,7 +657,6 @@
         <p class="note dest-count"><span id="dest-count" aria-live="polite"></span> <button type="button" class="sub hidden" id="dest-filter-reset">絞り込みを解除</button></p>
       </div>
       <select id="dest-q" aria-required="true" aria-describedby="dest-hint"><option value="">宿泊先・おでかけ先から選択</option></select>
-      <p class="destination-instruction">各区分の中は50音順です。読み未登録の英字名は末尾に表記順で表示します。</p>
       <div class="hint" id="dest-hint"></div>
       <div class="actions"><a id="dest-details-link" class="hidden" href="#">選択した行き先の紹介を開く ↗</a></div>
     </fieldset>
@@ -580,22 +680,31 @@
         <div class="hint">各駅の周辺を出発地点の目安として計算します。細かな住所ではないため、到着先も含めルートを確認してください。</div>
     </fieldset>
     <fieldset class="step-field">
-      <label class="t planner-field-label" for="size" id="size-label"><span><span class="step-no" aria-hidden="true">4</span>犬の大きさ</span><span class="opt">既定: 小型犬</span></label>
+      <label class="t planner-field-label" for="start"><span><span class="step-no" aria-hidden="true">4</span>出発時刻</span><span class="opt">変えられます</span></label>
+      <div class="arrive-lead hidden" id="arrive-lead-box">
+        <p class="arrive-lead-title" id="arrive-lead-title">宿に着く目安<span class="arrive-lead-ci" id="arrive-lead-ci"></span></p>
+        <div class="arrive-lead-opts" role="group" aria-labelledby="arrive-lead-title">
+          <button type="button" data-lead="0" aria-pressed="false"><strong>開始ごろ</strong><span>宿へ直行</span></button>
+          <button type="button" data-lead="60" aria-pressed="false"><strong>約1時間前</strong><span>少し余裕</span></button>
+          <button type="button" data-lead="180" aria-pressed="false"><strong>約3時間前</strong><span>近くで遊ぶ</span></button>
+        </div>
+        <input type="hidden" id="arrive-lead" value="60">
+      </div>
+      <input type="time" id="start" value="09:00" step="1800" aria-describedby="start-hint start-note">
+      <p class="hint" id="start-hint"></p>
+      <p class="hint" id="start-note">まずこの時刻で行程を作ります。作ったあとに、前後 1 時間の出発と渋滞を比べられます。</p>
+    </fieldset>
+    <fieldset class="step-field">
+      <label class="t planner-field-label" for="size" id="size-label"><span><span class="step-no" aria-hidden="true">5</span>犬の大きさ</span><span class="opt">既定: 小型犬</span></label>
       <select id="size"><option value="small">小型犬</option><option value="medium">中型犬</option><option value="large">大型犬</option></select>
     </fieldset>
     <details class="more-options" id="more-options">
-      <summary><span class="opt">任意</span> 条件を細かく決める <span class="note" id="more-options-note">出発時刻(既定 5:00 から 6 通り比較)・立ち寄り先・年齢や体質・泊数と人数</span></summary>
-      <div class="row two">
-        <fieldset><label class="t planner-field-label" for="start"><span>比べ始める出発時刻</span></label><input type="time" id="start" value="05:00" step="1800" aria-describedby="start-hint"><p class="hint" id="start-hint"></p></fieldset>
-        <div class="row two">
-          <fieldset><label class="t planner-field-label" for="step"><span>比較間隔</span></label>
-            <select id="step"><option value="60">1時間ごと</option><option value="30">30分ごと</option></select></fieldset>
-          <fieldset><label class="t planner-field-label" for="count"><span>比較数</span></label>
-            <select id="count"><option>4</option><option selected>6</option><option>8</option></select></fieldset>
-        </div>
-      </div>
+      <summary><span class="opt">任意</span> 条件を細かく決める <span class="note" id="more-options-note">立ち寄り先・年齢や体質・泊数と人数</span></summary>
+      <!-- 2026-12-05: 出発時刻の比較は、結果の「前後 1 時間の出発と渋滞を比べる」で行う。共通の部品(ux.js・search-context.js)が #step・#count を読むので要素だけ残す -->
+      <div hidden><select id="step" tabindex="-1" aria-hidden="true"><option value="60" selected>前後1時間</option></select><select id="count" tabindex="-1" aria-hidden="true"><option selected>3</option></select></div>
     <fieldset>
       <label class="t planner-field-label" for="add-wp"><span>立ち寄り先(任意・3か所まで)</span></label>
+      <p class="hint">行く途中の立ち寄りは、プランを作ったあと、地図の印を見ながら選ぶこともできます。どちらで選んでも、同じ行きの行程に入ります。</p>
       <button type="button" class="sub" id="find-wp-route">ルート沿いの候補を探す</button>
       <p class="hint" id="wp-route-status" role="status" aria-live="polite">出発地・行き先・出発日時を選んでから「ルート沿いの候補を探す」を押してください（「＋ 立ち寄り先を追加」でも探します）。</p>
       <div id="wps"></div>
@@ -649,15 +758,17 @@
 
   <section id="results" class="hidden">
     <div class="card next-card" id="next-card">
-      <h2 id="next-title" tabindex="-1">プランができました</h2>
+      <h2 id="next-title" tabindex="-1">行きのプランができました</h2>
       <p class="next-summary" id="next-summary"></p>
-      <button type="button" class="primary next-cta" id="next-cta">宿の空室と予約先を見る</button>
+      <p class="note next-rest" id="next-rest"></p>
+      <a class="next-main" id="next-go" href="#map-card">次へ: 地図で立ち寄り先を選ぶ ↓</a>
+      <button type="button" class="sub next-cta" id="next-cta">宿の空室・犬の条件を見る</button>
       <p class="note" id="next-note"></p>
-      <p class="note next-more">休憩・寄り道・帰りの時刻まで決めるときは、この下を順に。<a href="#check-card" id="next-itin-link">最後に行程表を作る</a></p>
+      <p class="note next-more">このあと 立ち寄り → 休憩 → おでかけ → 帰り の順に決めて、<a href="#check-card" id="next-itin-link">最後に行程表を作ります</a>。</p>
     </div>
-    <nav class="steps" id="steps" aria-label="プラン作りの進み具合"></nav>
+    <nav class="steps" id="steps" data-sticky aria-label="プラン作りの進み具合"></nav>
     <div class="card hidden" id="map-card">
-      <h2>地図で見る・中継地を選ぶ</h2>
+      <h2>行く途中に寄る場所を地図で選ぶ</h2>
       <p class="note" id="map-note">出発地・立ち寄り先・休憩・行き先と、選んだ出発時刻の経路を表示します。</p>
       <button type="button" class="sub" id="map-show">地図を表示する</button>
       <div class="map-stage hidden" id="map-stage">
@@ -680,10 +791,11 @@
       </div>
       <div id="map-picks-wrap" class="hidden">
         <h3 class="picks-h">選んだ立ち寄り候補 <span class="note" id="map-picks-count"></span></h3>
-        <p class="note">① 地図の色付きの丸を押して「立ち寄り候補に入れる」 ② 「立ち寄りに入れて再計算」で行程に入ります(最大3か所・経路に沿った順。地図では番号のピン①②③に変わります)。</p>
+        <p class="note">① 黒い丸(数字)を押すと、その辺りの候補が広がります。色付きの丸か一覧から場所を選んで「立ち寄り候補に入れる」 ② 「立ち寄りに入れて再計算」で行きの行程に入ります(最大3か所・経路に沿った順。地図では番号のピン①②③に変わります)。</p>
         <ol class="picks" id="map-picks"></ol>
         <div class="actions"><button type="button" class="sub" id="map-apply" disabled>立ち寄りに入れて再計算</button> <button type="button" class="sub" id="map-clear">選択を全部外す</button></div>
-        <p class="note" id="map-pick-note"></p>
+        <p class="note" id="map-pick-note" role="status" aria-live="polite"></p>
+        <a href="#rest-card" class="next-link">次へ: 運転の休憩を選ぶ ↓</a>
       </div>
       <details class="map-key hidden" id="map-key">
         <summary>地図の見方 <span class="note">色付きの丸 = 候補、数字の丸 = 候補のまとまり、ピン = 行程に入っている地点</span></summary>
@@ -693,54 +805,68 @@
     </div>
 
     <div class="card" id="plan-card">
-      <h2 id="plan-title">わんこ旅行プラン</h2>
+      <h2 id="plan-title" tabindex="-1">わんこ旅行プラン</h2>
       <div class="warnbox hidden" id="plan-stale"></div>
       <div id="plan-summary"></div>
       <div id="plan-warn"></div>
       <div id="plan-diff"></div>
       <ol class="timeline" id="plan"></ol>
+      <div class="compare-ask" id="compare-ask">
+        <p class="note" id="compare-ask-note">出発を前後に 1 時間ずらすと、渋滞で運転時間と到着がどう変わるかを比べられます。</p>
+        <button type="button" class="sub" id="compare-go">前後 1 時間の出発と渋滞を比べる</button>
+        <p class="pick-fb" id="compare-ask-fb" role="status" aria-live="polite"></p>
+      </div>
+      <details class="fold compare-fold hidden" id="compare-card">
+        <summary><span id="compare-sum">出発時刻を変える</span><span class="note" id="compare-now"></span></summary>
+        <p class="pick-fb" id="compare-fb" role="status" aria-live="polite"></p>
+        <table><thead><tr id="compare-head"><th>出発</th><th>運転</th><th>到着</th><th>渋滞</th></tr></thead><tbody id="compare"></tbody></table>
+        <p class="note" id="compare-note"></p>
+        <span id="compare-title" hidden></span><!-- 共通の「選択中の検索条件」の札(assets/search-context.js)が、この目印の前に入る -->
+      </details>
       <div class="actions" id="plan-actions"></div>
     </div>
 
     <div class="card" id="dest-card"></div>
-    <div class="card" id="compare-card">
-      <h2 id="compare-title">出発時刻ごとの予想時間</h2>
-      <table><thead><tr id="compare-head"><th>出発</th><th>運転時間</th><th>到着</th><th>渋滞の影響</th></tr></thead><tbody id="compare"></tbody></table>
-      <p class="note" id="compare-note"></p>
-    </div>
 
     <div class="card" id="rest-card">
-      <h2>休憩場所を選ぶ(運転が長い区間だけ)</h2>
-      <p class="note" id="rest-intro"></p>
+      <h2>運転の休憩を選ぶ(SA・PA・道の駅)</h2>
+      <div class="note" id="rest-intro"></div>
       <div id="rest-pick"></div>
+      <p class="pick-fb" id="rest-fb" role="status" aria-live="polite"></p>
+      <a href="#nearby-card" class="next-link" id="rest-next">次へ: 着いてから・帰る日に行く場所 ↓</a>
     </div>
 
 
     <div class="card hidden" id="trip-check" aria-live="polite"></div>
 
     <div class="card hidden" id="nearby-card">
-      <h2>行き先の近くで犬と行ける場所</h2>
-      <label class="t planner-field-label" for="nearby-select"><span>近くの掲載先</span></label>
-      <select id="nearby-select"><option value="">掲載先を選ぶと、ここに詳細が出ます</option></select><div id="nearby-detail" aria-live="polite"></div>
-      <p class="hint" id="nearby-select-hint">候補の選択後、施設情報の該当位置を開きます。</p>
-      <p class="hint">下の一覧でチェックした場所は、<b>到着日</b>なら行き先に着いたあとに順番に回る予定として、<b>帰る日</b>なら「帰りのプラン」で帰り道に経由する予定として、最終行程表に時刻つきで入ります(日帰りで経由をONにすると、チェックした場所は全部帰り道に回ります)。</p>
-      <div class="nearby" id="nearby"></div>
-      <div id="nearby-pick" style="margin-top:12px"></div>
-      <div class="actions" id="nearby-actions"></div>
+      <h2>着いてから・帰る日に行く場所を選ぶ</h2>
+      <p class="note">行き先の近くで犬と行ける場所です(近い順)。チェックした場所が、最終行程表に時刻つきで入ります。滞在時間と行く日(着いた日/帰る日)は、チェックのあとで選べます。</p>
+      <div id="nearby-pick"></div>
+      <p class="pick-fb" id="nearby-fb" role="status" aria-live="polite"></p>
+      <details class="nearby-find" id="nearby-find">
+        <summary>一覧にない場所を名前から探す <span class="note" id="nearby-find-n"></span></summary>
+        <label class="t planner-field-label" for="nearby-select"><span>近くの掲載先</span></label>
+        <select id="nearby-select"><option value="">掲載先を選ぶと、ここに詳細が出ます</option></select><div id="nearby-detail" aria-live="polite"></div>
+        <p class="hint" id="nearby-select-hint"></p>
+      </details>
+      <p class="hint">日帰りで「近くの場所を経由」をオンにすると、チェックした場所は全部、帰り道に回ります。</p>
+      <div id="nearby-actions"></div>
     </div>
 
 
     <div class="card hidden" id="return-card">
       <h2>帰りのプラン（帰宅は何時？）</h2>
-      <p class="hint">行き先(宿・おでかけ先)から出発地へ戻る時間を、出発日と同じ方法で計算します。「帰る日」に選んだ近くの場所は帰り道に経由でき(日帰りはチェックした場所を全部)、長い区間には休憩の候補を出します。往路の出発時刻・休憩や近くの場所の選択を変えたら、もう一度計算してください。</p>
+      <p class="hint">行き先(宿・おでかけ先)から出発地へ戻る時間を、出発日と同じ方法で計算します。「帰る日」に選んだ近くの場所は帰り道に経由でき(日帰りはチェックした場所を全部)、長い区間には休憩の候補を出します。行きの出発時刻・休憩や、着いてから行く場所の選択を変えたら、もう一度計算してください。</p>
       <div class="row three">
         <div><label class="t planner-field-label" for="ret-day"><span>帰る日</span></label>
           <select id="ret-day"><option value="1">到着日(日帰り)</option><option value="2" selected>翌日</option><option value="3">翌々日</option></select></div>
         <div><label class="t planner-field-label" for="ret-start"><span>出発時刻</span></label><input type="time" id="ret-start" value="10:00" step="900"></div>
-        <div><label class="t planner-field-label" for="ret-via"><span>近くの場所を経由</span></label><label class="chips"><input type="checkbox" id="ret-via" checked> チェックした「近くの掲載先」を帰り道に回る</label></div>
+        <div><label class="t planner-field-label" for="ret-via"><span>近くの場所を経由</span></label><label class="chips"><input type="checkbox" id="ret-via" checked> 「帰る日」にした場所を帰り道に回る(日帰りはチェックした全部)</label></div>
       </div>
       <div class="actions"><button type="button" class="sub" id="ret-go">帰りの時間を計算</button></div>
       <p class="note" id="ret-status"></p>
+      <a href="#check-card" class="next-link">次へ: 確認して最終行程表を作る ↓</a>
       <div id="ret-warn"></div>
       <ol class="timeline" id="ret-plan"></ol>
       <h3 id="ret-rest-title" class="hidden">帰り道の休憩を選ぶ</h3>
@@ -751,7 +877,7 @@
       <h2>最終行程表を作る前に確認</h2>
       <p class="hint">今の選択内容です。足りないところはリンクから直して、最後に「最終行程表を作る」を押してください。近くの施設を入れずに作ることもできます。</p>
       <ul class="checklist" id="checklist"></ul>
-      <div class="actions"><button type="button" class="sub" id="make-itinerary">最終行程表を作る</button></div>
+      <div class="actions"><button type="button" class="primary" id="make-itinerary">最終行程表を作る</button></div>
     </div>
     <div class="card hidden" id="itinerary-card">
       <h2 id="itinerary-title" tabindex="-1">最終行程表</h2>
@@ -767,19 +893,19 @@
     <p>所要時間・休憩時刻はあくまで目安です。出発前に道路交通情報と施設の公式情報(営業日・犬の同伴条件・閉鎖期間)を必ず確認してください。行き先や立ち寄り先には、地区や市区町村の代表点を使う場所が含まれます。実際の施設への移動時間とは異なるため、詳しい位置は施設の公式情報や地図で確認してください。</p>
     <p>ルート: Google / SA・PAの位置: © OpenStreetMap contributors / ドッグラン・ペット施設: NEXCO東日本(ドラぷら)・NEXCO中日本 / 行き先: わんことのじかん / 行き先の位置: 国土地理院の住所検索(データ作成時に使用。この画面では住所検索をしません) / 駅名の検索: 国土数値情報(鉄道データ N02-24、国土交通省)を加工して作成した駅一覧(この画面の中だけで探し、外部へ送信しません)</p>
     <p>位置情報の扱い: 所要時間の計算のため、出発地・行き先・選んだ立ち寄り先の位置と、各区間の出発時刻をGoogleのルート計算サービスへ送ります。「現在地を使う」を選んだ場合は、約100m単位に丸めた位置だけを送ります。立ち寄り先は掲載済みの候補から選びます。候補にない入力は外部の住所検索へ送信しません。このサイトでは位置情報を保存しません。お名前やメールアドレスなどの入力は求めません。</p>
-    <p>宿の予約リンクには広告(アフィリエイトリンク)が含まれます。リンク経由で予約が成立すると運営者が報酬を受け取る場合があります。</p>
+    <p>宿の予約リンクには広告(アフィリエイトリンク)が含まれます。リンク経由で予約が成立すると運営者が報酬を受け取る場合があります。バリューコマースの LinkSwitch により、提携先へのリンクが広告リンクとして扱われることがあります。掲載順や比較内容は報酬の有無で変えていません。</p>
   <p>このサイトは、ページの閲覧数やどのページが見られたかを知るため Cloudflare Web Analytics を使っています。Cookie は使わず、個人を特定する情報は集めません。</p>
 <p class="policy-link"><!-- review-r2-20261011 --><a href="../contact.html#policy">運営と掲載の方針</a> ・ <a href="../contact.html">お問い合わせ・訂正のご連絡</a> ・ <a href="../for-facilities.html">施設・メーカーの皆さまへ(無料掲載)</a></p></footer>
 </div>
 <!-- 更新したら ?v= の値を変える(ブラウザに古いファイルが残って新しい動作にならないのを防ぐ) -->
 <script src="config.js?v=2026100101"></script>
-<script src="route-map.js?v=20261205-map"></script>
+<script src="route-map.js?v=20261205-r4"></script>
 <script src="cls-reserve.js?v=20261030"></script>
 <script src="vacancy-rules.js?v=20261101-merge"></script>
-<script src="vacancy.js?v=20261205-dest"></script>
-<script src="planner.js?v=20261205-dest"></script>
+<script src="vacancy.js?v=20261206-r7d"></script>
+<script src="planner.js?v=20261206-r7d"></script>
 <script src="trip-check.js?v=20261026-dogs"></script>
-<script src="ux.js?v=20261024"></script>
+<script src="ux.js?v=20261206-r7d"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "2847001768a143df87fa4e78edba9c7e"}'></script><!-- End Cloudflare Web Analytics -->
 
 <!-- valuecommerce-linkswitch --><script type="text/javascript" language="javascript">
@@ -787,6 +913,6 @@
 </script><script type="text/javascript" src="//aml.valuecommerce.com/vcdal.js" async></script>
 <link rel="stylesheet" href="../assets/search-context.css">
 <script src="../assets/anchor-fix.js?v=20261012" defer></script>
-<script src="../assets/search-context.js" defer></script>
+<script src="../assets/search-context.js?v=20261205" defer></script>
 </body>
 </html>
