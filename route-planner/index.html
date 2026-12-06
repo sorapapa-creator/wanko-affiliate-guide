@@ -633,6 +633,27 @@
   .hub-row:disabled .ha { display: none; }
   .next-card .next-main.hidden { display: none; }
   @media print { #results .hub-sec, .hub, .hub-h, .next-main, .next-cta { display: none !important; } }
+  /* 地図: 重なりをほどくためにずらした候補の丸は、元の位置への細い線と小さな点で示す(route-map.js の declutter。色は印の文字と同じ #2b2622) */
+  .mk-dot.mk-moved::before, .mk-pin.mk-rest.mk-moved::before { content: ""; position: absolute; left: 50%; top: 50%; width: var(--nl, 0px); height: 2px; margin-top: -1px; background: #2b2622; box-shadow: 0 0 0 1px #fff; transform-origin: 0 50%; transform: rotate(var(--na, 0rad)); z-index: -1; pointer-events: none; }
+  .mk-dot.mk-moved::after, .mk-pin.mk-rest.mk-moved::after { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #2b2622; box-shadow: 0 0 0 1.5px #fff; translate: var(--nx, 0px) var(--ny, 0px); z-index: -1; pointer-events: none; }
+  /* 第 10 回(2026-12-06): 重なりをほどくときにまとめた候補の丸は隠す(近くの「n件」に入っている) */
+  .mk-folded { visibility: hidden; pointer-events: none; }
+  /* 広い範囲(#map.far)では、自動で入る休憩のピンを小さな丸「休」にする(行き先・出発地のピンと重なって読み違えないように)。押すと元のピンに戻って名前が出る。押せる範囲は 44px */
+  .mk-mini { display: none; place-items: center; width: 26px; height: 26px; box-sizing: border-box; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.45); color: #fff; font: 700 13px/1 system-ui, sans-serif; }
+  .mk-mini.mk-key { display: inline-grid; flex: 0 0 auto; margin: 0 13px 0 9px; }
+  #map.far .mk-pin.mk-rest:not(.is-active) { width: 26px; height: 0; }
+  #map.far .mk-pin.mk-rest:not(.is-active) > :not(.mk-mini) { display: none; }
+  #map.far .mk-pin.mk-rest:not(.is-active) > .mk-mini { display: grid; position: absolute; left: 0; top: -13px; }
+  #map.far .mk-pin.mk-rest:not(.is-active) > .mk-mini::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; }
+  .mk-pin.is-active, #map:not(.far) .mk-pin { translate: none !important; }
+  .mk-pin.is-active::before, .mk-pin.is-active::after, #map:not(.far) .mk-pin::before, #map:not(.far) .mk-pin::after { display: none !important; }
+  /* 出発時刻の比較の表: 行の左の丸で「選べる行」と分かるようにする(表示中の行は塗り) */
+  .cmp-radio { display: inline-block; width: 18px; height: 18px; margin-right: 6px; vertical-align: -3px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--muted); background: var(--panel); }
+  tr.cur .cmp-radio { border-color: var(--site-green); background: radial-gradient(circle, var(--site-green) 0 4.5px, var(--panel) 5.5px); }
+  /* テラコッタ(--accent)は「押せる主役」だけに。番号の丸・小さな札は墨色に */
+  .wp-no, .guide-steps li::before { background: var(--text); color: var(--panel); }
+  .picks .pk-no { color: var(--text); }
+  .b-via { background: var(--chip); color: var(--text); }
 </style></head>
 <body><!-- wanko-pr-notice --><p class="pr-notice" role="note"><b>本ページはプロモーション(広告)を含みます。</b>紹介している宿・商品のリンクから予約・購入があると、運営者に紹介料が入ることがあります。掲載順や比較内容は報酬の有無で変えていません。</p>
 <div class="wrap">
@@ -728,7 +749,7 @@
       </div>
       <input type="time" id="start" value="09:00" step="1800" aria-describedby="start-hint start-note">
       <p class="hint" id="start-hint"></p>
-      <p class="hint" id="start-note">まずこの時刻で行程を作ります。作ったあとに、前後 1 時間の出発と渋滞を比べられます。</p>
+      <p class="hint" id="start-note">まずこの時刻で行程を作ります。作ったあとに、出発を前後 1 時間ずらして比べられます。</p>
     </fieldset>
     <fieldset class="step-field">
       <label class="t planner-field-label" for="size" id="size-label"><span><span class="step-no" aria-hidden="true">5</span>犬の大きさ</span><span class="opt">既定: 小型犬</span></label>
@@ -736,7 +757,7 @@
     </fieldset>
     <details class="more-options" id="more-options">
       <summary><span class="opt">任意</span> 条件を細かく決める <span class="note" id="more-options-note">立ち寄り先・年齢や体質・泊数と人数</span></summary>
-      <!-- 2026-12-05: 出発時刻の比較は、結果の「前後 1 時間の出発と渋滞を比べる」で行う。共通の部品(ux.js・search-context.js)が #step・#count を読むので要素だけ残す -->
+      <!-- 2026-12-05: 出発時刻の比較は、結果の「出発を前後 1 時間ずらして比べる」で行う。共通の部品(ux.js・search-context.js)が #step・#count を読むので要素だけ残す -->
       <div hidden><select id="step" tabindex="-1" aria-hidden="true"><option value="60" selected>前後1時間</option></select><select id="count" tabindex="-1" aria-hidden="true"><option selected>3</option></select></div>
     <fieldset>
       <label class="t planner-field-label" for="add-wp"><span>立ち寄り先(任意・3か所まで)</span></label>
@@ -846,12 +867,13 @@
       <ol class="timeline" id="plan"></ol>
       <div class="compare-ask" id="compare-ask">
         <p class="note" id="compare-ask-note">出発を前後に 1 時間ずらすと、渋滞で運転時間と到着がどう変わるかを比べられます。</p>
-        <button type="button" class="sub" id="compare-go">前後 1 時間の出発と渋滞を比べる</button>
+        <button type="button" class="sub" id="compare-go">出発を前後 1 時間ずらして比べる</button>
         <p class="pick-fb" id="compare-ask-fb" role="status" aria-live="polite"></p>
       </div>
       <details class="fold compare-fold hidden" id="compare-card">
         <summary><span id="compare-sum">出発時刻を変える</span><span class="note" id="compare-now"></span></summary>
         <p class="pick-fb" id="compare-fb" role="status" aria-live="polite"></p>
+        <p class="note" id="compare-how" hidden>行を押すと、その出発時刻の行程に切り替わります。</p>
         <table><thead><tr id="compare-head"><th>出発</th><th>運転</th><th>到着</th><th>渋滞</th></tr></thead><tbody id="compare"></tbody></table>
         <p class="note" id="compare-note"></p>
         <span id="compare-title" hidden></span><!-- 共通の「選択中の検索条件」の札(assets/search-context.js)が、この目印の前に入る -->
@@ -923,11 +945,11 @@
 </div>
 <!-- 更新したら ?v= の値を変える(ブラウザに古いファイルが残って新しい動作にならないのを防ぐ) -->
 <script src="config.js?v=2026100101"></script>
-<script src="route-map.js?v=20261206-r8"></script>
+<script src="route-map.js?v=20261206-r10"></script>
 <script src="cls-reserve.js?v=20261030"></script>
 <script src="vacancy-rules.js?v=20261101-merge"></script>
-<script src="vacancy.js?v=20261206-r7d"></script>
-<script src="planner.js?v=20261206-r8"></script>
+<script src="vacancy.js?v=20261206-r10"></script>
+<script src="planner.js?v=20261206-r10"></script>
 <script src="trip-check.js?v=20261206-r8"></script>
 <script src="ux.js?v=20261206-r7d"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "2847001768a143df87fa4e78edba9c7e"}'></script><!-- End Cloudflare Web Analytics -->

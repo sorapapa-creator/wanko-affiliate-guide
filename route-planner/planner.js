@@ -646,7 +646,7 @@ function wankoStayCta(url) {
       }
       const t = o.totals; const a = arriveWithRests(state, o); const cur = i === state.current;
       return `<tr data-i="${i}" class="${[okN > 1 && i === state.bestIndex ? "best" : "", cur ? "cur" : ""].filter(Boolean).join(" ")}"${okN > 1 ? ' tabindex="0" style="cursor:pointer"' : ""}>
-        <td class="num">${fmtClock(o.dep)}${cur || (okN > 1 && i === state.bestIndex) ? "<br>" : ""}${cur ? '<span class="cmp-tag">表示中</span>' : ""}${okN > 1 && i === state.bestIndex ? '<span class="cmp-tag">運転が最短</span>' : ""}</td>
+        <td class="num">${okN > 1 ? '<span class="cmp-radio" aria-hidden="true"></span>' : ""}${fmtClock(o.dep)}${cur || (okN > 1 && i === state.bestIndex) ? "<br>" : ""}${cur ? '<span class="cmp-tag">表示中</span>' : ""}${okN > 1 && i === state.bestIndex ? '<span class="cmp-tag">運転が最短</span>' : ""}</td>
         <td class="num">${fmtDur(t.driveSec)}</td>
         <td class="num">${fmtClock(a.arrive)}${lateTag(o, a)}</td>
         <td class="num">${delayText(t.driveSec - t.staticSec)}</td></tr>`;
@@ -671,14 +671,14 @@ function wankoStayCta(url) {
       multi ? "立ち寄り先を出る時刻の混み具合で、次の区間を計算し直しています。" : "",
       state.reduced ? `立ち寄り先が多いため、比べる出発時刻を${state.options.length}つに減らしました。` : "",
       lateSeen ? `「受付後」は、宿のチェックイン受付(〜${lateSeen})を過ぎる到着です。` : "",
-      okN > 1 ? "行を押すと、その出発時刻の行程に切り替わります。" : "",
     ];
     $("compare-note").textContent = notes.filter(Boolean).join("");
+    { const how = $("compare-how"); if (how) how.hidden = !(okN > 1); }  // 表のすぐ上の「行を押すと切り替わります」(選べる行があるときだけ)
   }
 
   // 前後 1 時間の出発と比べる。表示中の 1 通りは使い回し、足りない 2 通りだけを計算する(立ち寄りがあれば区間の数だけ掛かる)。
   // 行程は勝手に変えない(表に「運転が最短」の札を出すだけ。変えるのは行を押したとき)。失敗しても表示中の行程は残す
-  const COMPARE_LABEL = "前後 1 時間の出発と渋滞を比べる";
+  const COMPARE_LABEL = "出発を前後 1 時間ずらして比べる";
   let compareBusy = false;
   async function compareDepartures() {
     const state = lastState; const btn = $("compare-go"), fb = $("compare-ask-fb");
@@ -1037,6 +1037,21 @@ function wankoStayCta(url) {
     fb.textContent = n ? `休憩${n}回(計${n * CFG.restMinutes}分)を行きの行程に入れました。${last ? `行き先に着くのは ${fmtClock(last.arrive)} ごろです。` : ""}` : "休憩は入っていません。";
   }
 
+  // 行程表の到着の行に出す、宿の犬の大きさ・頭数(掲載情報の文をそのまま 1 文。書き換えない。前後を省いたら「…」を付け、全文は下の宿の欄)
+  const DOG_LINE_MAX = 70;
+  function dogLine(place) {
+    if (!place || place.type !== "lodging") return "";
+    const e = Object.entries(place.facts || {}).find(([k]) => /対象犬|頭数/.test(k)); if (!e) return "";
+    const ss = String(e[1] || "").trim().split(/(?<=。)/).filter((s) => s.trim()); if (!ss.length) return "";
+    const hit = (s) => /頭|匹|小型|中型|大型|kg|キロ|サイズ/i.test(s);
+    let i = ss.findIndex(hit); const found = i >= 0; if (!found) i = 0;
+    let j = i + 1, s = ss[i];
+    while (j < ss.length && hit(ss[j]) && (s + ss[j]).trim().length <= DOG_LINE_MAX) s += ss[j++];  // 大きさ・頭数の文が続くときは、70 字までつなげる
+    s = s.trim(); const cut = s.length > DOG_LINE_MAX; if (cut) s = s.slice(0, DOG_LINE_MAX);
+    const more = cut || i > 0 || j < ss.length;
+    return `<br><span class="note itin-dog"><b>${found ? "犬の大きさ・頭数" : "犬の条件"}(掲載情報${more ? "の一部" : ""}):</b> ${i > 0 ? "…" : ""}${esc(s)}${cut || j < ss.length ? "…" : ""} <span class="nw">(${more ? "全文と料金" : "料金など"}は下の宿の欄)</span></span>`;
+  }
+
   // 宿・行き先の区画(行程の途中にあるので短く保つ)。見せるのは: 写真・名前・チェックイン・うちの子の条件との食い違い・予約の前に確かめる犬の条件・この日の空室と予約先。
   // 設備などの残りの項目・もしものときの施設・主要駅からの時間は折りたたみ。同じ行き先で作り直したときは、開けていた折りたたみを開けたままにする
   const DEST_KEY_FACTS = /対象犬|頭数|料金|予約前|犬の条件|同伴条件|証明/;
@@ -1357,7 +1372,7 @@ function wankoStayCta(url) {
     const ciNow = checkinOnArrival(state, last.arrive);  // 着いた時点でチェックインできる(開始以降の到着)
     const destHw = state.place.type !== "lodging" ? hoursWarn(state.place, last.arrive, last.arrive) : ""; if (destHw) warns.push(destHw);
     const destLw = state.place.type !== "lodging" && !destHw ? loWarn(state.place, last.arrive) : null; if (destLw) warns.push(destLw.text);
-    add(1, last.arrive, "stop", `<span class="badge b-go">到着</span> <b>${esc(state.place.name)}</b>${earlyNote}${destHw ? ` <span class="note warn-text">(${esc(hoursText(state.place))}の時間外)</span>` : ""}${destLw ? ` <span class="note warn-text">(${esc(destLw.short)})</span>` : ""}${ciNow && !overnightA ? `<br><span class="note itin-checkin">チェックイン・荷物を置く(約${CHECKIN_MIN}分・目安)</span>` : ""}${state.place.type === "lodging" ? `<br><a class="itin-link nw" href="#itin-booking">空室と予約先を見る ↓</a>` : ""}`);
+    add(1, last.arrive, "stop", `<span class="badge b-go">到着</span> <b>${esc(state.place.name)}</b>${earlyNote}${destHw ? ` <span class="note warn-text">(${esc(hoursText(state.place))}の時間外)</span>` : ""}${destLw ? ` <span class="note warn-text">(${esc(destLw.short)})</span>` : ""}${ciNow && !overnightA ? `<br><span class="note itin-checkin">チェックイン・荷物を置く(約${CHECKIN_MIN}分・目安)</span>` : ""}${dogLine(state.place)}${state.place.type === "lodging" ? `<br><a class="itin-link nw" href="#itin-booking">空室と予約先を見る ↓</a>` : ""}`);
     // 到着日の近くの掲載先(到着後に順番に回り、宿へ戻る)
     let t = afterCheckin(state, last.arrive); let here = { lat: state.place.geocode.lat, lon: state.place.geocode.lon };  // 到着日のおでかけは、チェックインの時間のあとから
     const visit = (day, startTime, items, backToLodging = true) => {
@@ -2158,7 +2173,7 @@ function wankoStayCta(url) {
     try { return await res.json(); } catch (e) { throw new Error(ROUTE_ERRORS.server); }
   }
 
-  // 最初に計算する出発時刻は 1 通り(入力欄の出発時刻)。前後の時刻との比較は、結果の「前後 1 時間の出発と渋滞を比べる」を押した人だけ(compareDepartures)。
+  // 最初に計算する出発時刻は 1 通り(入力欄の出発時刻)。前後の時刻との比較は、結果の「出発を前後 1 時間ずらして比べる」を押した人だけ(compareDepartures)。
   // 2026-12-05: 毎回 6 通り計算するのをやめた(閉じた比較表を開かない人の分まで、1 日の計算回数の上限を使っていたため。4 者とも同じ結論)
   function buildDepartures() {
     const iso = `${$("date").value}T${$("start").value || "09:00"}:00+09:00`;

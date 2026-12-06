@@ -28,15 +28,25 @@
   const RULES = window.VacancyRules;
   if (!RULES) { console.error("vacancy-rules.js が読み込まれていません"); return; }
   const { petClass, validate, planCounts, statusLines, fmtWhen } = RULES;
+  // ファイルが無い日(404)は 10 分は取りに行かない。同じファイルを同時に 2 回取りに行かない(行程表と空室の枠が同時に読むため。2026-12-06)
+  const missingAt = new Map(), flying = new Map();
   async function loadDate(ci, adults) {
     const key = `${ci}${adults === 2 ? "" : `-a${adults}`}`;
     if (cache.has(key)) { const c = cache.get(key); if (!validate(c, null)) return c; cache.delete(key); }
-    let r;
-    try { r = await fetch(`${BASE}${key}.json`, { cache: "no-cache" }); } catch (e) { throw codeErr("fetch_error", "この日の空室データを読み込めませんでした。"); }
-    if (!r.ok) throw codeErr(r.status === 404 ? "missing_date" : "fetch_error", adults === 2 ? "この日の空室データを読み込めませんでした。" : `${adults}名のデータはこの日はまだありません(2名で検索してください)。`);
-    let d;
-    try { d = await r.json(); } catch (e) { throw codeErr("fetch_error", "この日の空室データを読み込めませんでした。"); }
-    cache.set(key, d); return d;
+    const noFile = () => codeErr("missing_date", adults === 2 ? "この日の空室データを読み込めませんでした。" : `${adults}名のデータはこの日はまだありません(2名で検索してください)。`);
+    if (Date.now() - (missingAt.get(key) || 0) < 600000) throw noFile();
+    if (flying.has(key)) return flying.get(key);
+    const job = (async () => {
+      let r;
+      try { r = await fetch(`${BASE}${key}.json`, { cache: "no-cache" }); } catch (e) { throw codeErr("fetch_error", "この日の空室データを読み込めませんでした。"); }
+      if (r.status === 404) { missingAt.set(key, Date.now()); throw noFile(); }
+      if (!r.ok) throw codeErr("fetch_error", adults === 2 ? "この日の空室データを読み込めませんでした。" : `${adults}名のデータはこの日はまだありません(2名で検索してください)。`);
+      let d;
+      try { d = await r.json(); } catch (e) { throw codeErr("fetch_error", "この日の空室データを読み込めませんでした。"); }
+      cache.set(key, d); return d;
+    })();
+    flying.set(key, job);
+    try { return await job; } finally { flying.delete(key); }
   }
   function fillDates() {
     if (!index) return;

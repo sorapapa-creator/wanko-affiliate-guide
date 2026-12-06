@@ -151,10 +151,30 @@
       big.addEventListener("click", () => setFull(!isFull()));
       map.controls[google.maps.ControlPosition.RIGHT_TOP].push(big);
       map.addListener("idle", () => setTimeout(updateNameMode, 80));
+      // 作った直後の合わせは、地図の準備が終わる前で 1 段広くなることがある。地図の絵が出そろった時点で 1 回だけ合わせ直す
+      google.maps.event.addListenerOnce(map, "tilesloaded", () => { mapReady = true; fitRoute(); });
     }
     return map;
   }
-  function fitRoute() { if (map && routeBounds && !routeBounds.isEmpty()) map.fitBounds(routeBounds, fitPad()); }
+  // ルート全体を出すとき、上の余白を FIT_TOP_CLEAR まで広げると、出発地・行き先のピン(高さ 50px)が上のボタン(下端 54px)の下に入らない。
+  // ただし広げると縮尺が 1 段落ちて経路が小さくなることがあるので、落ちないときだけ広げる(ベクター地図でも、準備が終わる前の合わせは整数の縮尺になる。12/06 に実測)
+  const FIT_TOP_CLEAR = 108;
+  let mapReady = false;    // 地図の絵が出そろった(このあとのベクター地図は、小数の縮尺で合わせられる)
+  function roomyFit(pad) {
+    try {
+      if (mapReady && google.maps.RenderingType && map.getRenderingType?.() === google.maps.RenderingType.VECTOR) return true;   // 小数の縮尺で合う(少し小さくなるだけ)
+      const pr = map.getProjection(), el = $("map"); if (!pr || !el) return false;
+      const a = pr.fromLatLngToPoint(routeBounds.getNorthEast()), b = pr.fromLatLngToPoint(routeBounds.getSouthWest());
+      const dx = Math.abs(a.x - b.x) || 1e-9, dy = Math.abs(a.y - b.y) || 1e-9, w = el.clientWidth - pad.left - pad.right;
+      const z = (top) => Math.floor(Math.log2(Math.min(w / dx, (el.clientHeight - top - pad.bottom) / dy)));
+      return z(FIT_TOP_CLEAR) >= z(pad.top);
+    } catch (e) { return false; }
+  }
+  function fitRoute() {
+    if (!(map && routeBounds && !routeBounds.isEmpty())) return;
+    const pad = fitPad(); if (roomyFit(pad)) pad.top = FIT_TOP_CLEAR;
+    map.fitBounds(routeBounds, pad);
+  }
   // 地図を画面いっぱいに広げる・戻す。広げている間は指 1 本で動かせる(ページは動かさない)
   function setFull(on) {
     const st = stage(); if (!st || !map) return;
@@ -175,6 +195,137 @@
     el.classList.toggle("far", far);
     // 広い範囲を見ているときは出さない(ピンの名前と重なるため)。町の大きさまで寄ってから
     el.classList.toggle("show-names", (map.getZoom() || 0) >= 11 && n > 0 && n <= (narrow() && !isFull() ? 5 : 10));
+    declutter();
+  }
+  // 印の重なりをほどく: 候補の丸・まとまりの丸(下の名前の札・種類の札まで含めた四角)が、主要地点のピン(と名前の札)・地図のボタン・Google のロゴ・ほかの丸に
+  // 重なるときは、画面の上で少しずらす。押せることを優先する(押し合いは最大 NUDGE_MAX px、詰まったときの置き直しは最大 NUDGE_FAR px、最後の手だけ +32px。地図が止まるたびに、元の位置から計算し直す)。ピンは正確な位置のまま動かさない。
+  // 大きくずらした丸には、元の位置への細い線を出す(.mk-moved。候補の丸は 14px 以上、まとまりの丸は 32px 以上)。
+  // NUDGE_FAR を超えてずれる候補の丸は、ずらさずに近くのまとまり(無ければ近くの丸)へ「n件」としてまとめる(.mk-folded / .mk-host。押すと拡大して一覧が出る)。
+  // 広い範囲(#map.far)では、自動で入る休憩のピンは小さな丸「休」(.mk-mini)になり、丸と同じようにずらす(押すと元のピンに戻る)
+  const NUDGE_MAX = 60, NUDGE_FAR = 88, NUDGE_STEP = 8, NUDGE_GAP = 3, NUDGE_HALF = 21, NUDGE_LINE = 14, NUDGE_LINE_CLUSTER = 32, FOLD_NEAR = 170;
+  function declutter() {
+    const host = $("map"); if (!host || !map || !host.getClientRects().length) return;
+    const mb = host.getBoundingClientRect();
+    const shown = (el) => Boolean(el && el.getClientRects().length);
+    const near = (r) => r.right > mb.left - 80 && r.left < mb.right + 80 && r.bottom > mb.top - 80 && r.top < mb.bottom + 80;
+    const far = host.classList.contains("far");
+    const isMini = (el) => far && el.classList.contains("mk-rest") && !el.classList.contains("is-active");
+    const clear = (el) => { if (el._nudge) { el.style.translate = ""; el._nudge = null; } el.classList.remove("mk-moved"); };
+    // 前回まとめた印を戻す(毎回、元の位置から計算し直す)
+    for (const el of host.querySelectorAll(".mk-folded")) el.classList.remove("mk-folded");
+    for (const el of host.querySelectorAll(".mk-host")) {
+      el.classList.remove("mk-host"); el._fold = null;
+      if (el._html != null) { el.innerHTML = el._html; el._html = null; el.classList.remove("mk-cluster"); }
+      else if (el._count != null) { const n = el.querySelector(".mk-i b"); if (n) n.textContent = el._count; el._count = null; }
+    }
+    const obst = [];
+    const add = (el, pad) => { if (!shown(el)) return; const r = el.getBoundingClientRect(); if (r.width > 0 && near(r) && r.width < 240) obst.push({ L: r.left - pad, T: r.top - pad, R: r.right + pad, B: r.bottom + pad }); };
+    for (const el of host.querySelectorAll(".mk-pin")) {
+      if (isMini(el)) continue;
+      clear(el);
+      const sh = el.querySelector(".mk-shape"); add(shown(sh) ? sh : el, 0); add(el.querySelector(".mk-l"), 0);
+    }
+    for (const el of host.querySelectorAll(".map-fit, button.gm-control-active, img[alt='Google'], .gm-style-cc")) add(el, 2);
+    let mov = [];
+    for (const el of host.querySelectorAll(".mk-dot, .mk-pin.mk-rest")) {
+      const mini = el.classList.contains("mk-pin");
+      if (mini && !isMini(el)) continue;
+      const body = el.querySelector(mini ? ".mk-mini" : ".mk-i") || el;
+      if (!shown(body)) continue;
+      const r = body.getBoundingClientRect(), p = el._nudge || [0, 0], half = mini ? 16 : NUDGE_HALF;
+      if (!near(r)) { clear(el); continue; }
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      let l = Math.min(r.left - cx, -half), t = Math.min(r.top - cy, -half), rr = Math.max(r.right - cx, half), b = Math.max(r.bottom - cy, half);
+      const core = { l, t, r: rr, b };   // 丸だけの四角(札を含めない)
+      if (!mini) for (const s of [".mk-l", ".mk-c"]) { const x = el.querySelector(s); if (shown(x)) { const q = x.getBoundingClientRect(); l = Math.min(l, q.left - cx); rr = Math.max(rr, q.right - cx); b = Math.max(b, q.bottom - cy); } }
+      const x0 = cx - p[0], y0 = cy - p[1];
+      mov.push({ el, x0, y0, x: x0, y: y0, l, t, r: rr, b, core, mini, cluster: el.classList.contains("mk-cluster"), cand: el._cand || null });
+    }
+    const all = mov;
+    const at = (q, x, y) => ({ L: x + q.l, T: y + q.t, R: x + q.r, B: y + q.b });
+    const hit = (A, o, g) => A.L < o.R + g && A.R > o.L - g && A.T < o.B + g && A.B > o.T - g;
+    // 地図の枠の外へは、元の位置より先には出さない
+    const inside = (q, x, y) => x >= Math.min(q.x0, mb.left + NUDGE_HALF + 2) && x <= Math.max(q.x0, mb.right - NUDGE_HALF - 2) && y >= Math.min(q.y0, mb.top + NUDGE_HALF + 2) && y <= Math.max(q.y0, mb.bottom - NUDGE_HALF - 2);
+    // A の四角が o の四角に(すき間込みで)重なるとき、いちばん短い向きへ抜けるための移動量を返す
+    const exit = (A, o) => {
+      const c = [[o.R - A.L + NUDGE_GAP, 1, 0], [A.R - o.L + NUDGE_GAP, -1, 0], [o.B - A.T + NUDGE_GAP, 0, 1], [A.B - o.T + NUDGE_GAP, 0, -1]];
+      if (c.some((v) => v[0] <= 0)) return null;
+      const s = c.sort((p, q) => p[0] - q[0])[0];
+      return [s[1] * s[0], s[2] * s[0]];
+    };
+    const solve = () => {
+      // (1) 押し合い: ピン・ボタンからは丸ごと離れ、丸どうしは半分ずつ離れる。これを繰り返して全体を少しずつほどく
+      for (let it = 0; it < 14; it++) {
+        let any = false;
+        for (const q of mov) for (const o of obst) { const v = exit(at(q, q.x, q.y), o); if (v) { q.x += v[0]; q.y += v[1]; any = true; } }
+        for (let i = 0; i < mov.length; i++) for (let j = i + 1; j < mov.length; j++) {
+          const p = mov[i], q = mov[j], v = exit(at(p, p.x, p.y), at(q, q.x, q.y)); if (!v) continue;
+          p.x += v[0] / 2; p.y += v[1] / 2; q.x -= v[0] / 2; q.y -= v[1] / 2; any = true;
+        }
+        for (const q of mov) {
+          const dx = q.x - q.x0, dy = q.y - q.y0, d = Math.hypot(dx, dy);
+          if (d > NUDGE_MAX) { q.x = q.x0 + (dx / d) * NUDGE_MAX; q.y = q.y0 + (dy / d) * NUDGE_MAX; }
+          q.x = Math.min(Math.max(q.x, Math.min(q.x0, mb.left + NUDGE_HALF + 2)), Math.max(q.x0, mb.right - NUDGE_HALF - 2));
+          q.y = Math.min(Math.max(q.y, Math.min(q.y0, mb.top + NUDGE_HALF + 2)), Math.max(q.y0, mb.bottom - NUDGE_HALF - 2));
+        }
+        if (!any) break;
+      }
+      // (2) まだ何かに当たっている印(角で詰まった・押し合いが収まらなかった)だけ、元の位置を中心に輪を広げて、いちばん近い空き場所へ移す。
+      // 札まで含めた四角で探す → 無ければ自分は丸だけの四角で → それでも無ければ相手も丸だけの四角で(札は重なってもよい。丸が押せることを優先)
+      for (let pass = 0; pass < 2; pass++) for (const q of mov) {
+        const others = mov.filter((p) => p !== q), full = others.map((p) => at(p, p.x, p.y));
+        const ok = (x, y, self, rest) => { const A = at(self, x, y); return inside(q, x, y) && !obst.some((o) => hit(A, o, NUDGE_GAP - 1)) && !rest.some((o) => hit(A, o, NUDGE_GAP - 1)); };
+        if (ok(q.x, q.y, q, full)) continue;
+        const cores = others.map((p) => at(p.core, p.x, p.y));
+        for (const [self, rest, lim] of [[q, full, NUDGE_FAR], [q.core, full, NUDGE_FAR], [q.core, cores, NUDGE_FAR + 32]]) {
+          if (self !== q && ok(q.x, q.y, self, rest)) break;
+          let done = false;
+          for (let rad = 0; !done && rad <= lim; rad += NUDGE_STEP) {
+            for (let k = 0; k < (rad ? 16 : 1) && !done; k++) {
+              const ang = (k / 16) * 2 * Math.PI + (rad / NUDGE_STEP) * 0.2, x = q.x0 + rad * Math.cos(ang), y = q.y0 + rad * Math.sin(ang);
+              if (ok(x, y, self, rest)) { q.x = x; q.y = y; done = true; }
+            }
+          }
+          if (done) break;
+        }
+      }
+    };
+    solve();
+    // (3) NUDGE_FAR を超えてずれた候補の丸は、ずらさずに近くのまとまり(無ければ近くの丸)へまとめて、残りを置き直す。選んだ候補・押して開いている候補はまとめない
+    const plain = (q) => q.cand && !q.fold && !q.el.classList.contains("mk-picked") && !q.el.classList.contains("is-active");
+    for (let round = 0; round < 2; round++) {
+      const out = mov.filter((q) => plain(q) && Math.hypot(q.x - q.x0, q.y - q.y0) > NUDGE_FAR + 0.5);
+      let n = 0;
+      for (const q of out) {
+        let best = null;
+        for (const p of mov) {
+          if (p === q || p.folded || p.mini || !(p.cluster || plain(p) || (p.cand && p.fold))) continue;
+          const d = Math.hypot(p.x0 - q.x0, p.y0 - q.y0) - (p.cluster ? 24 : 0);   // まとまりを少し優先
+          if (d <= FOLD_NEAR && (!best || d < best.d)) best = { p, d };
+        }
+        if (!best) continue;
+        q.folded = true; (best.p.fold = best.p.fold || []).push(q); n++;
+      }
+      if (!n) break;
+      mov = mov.filter((q) => !q.folded);
+      for (const q of mov) { q.x = q.x0; q.y = q.y0; }
+      solve();
+    }
+    for (const a of all) {
+      if (a.folded) { a.el.classList.add("mk-folded"); clear(a.el); continue; }
+      if (a.fold) {
+        const cs = a.fold.map((f) => f.cand);
+        a.el._fold = cs; a.el.classList.add("mk-host");
+        if (a.cluster) { const n = a.el.querySelector(".mk-i b"); if (n) { a.el._count = n.textContent; n.textContent = String((Number(n.textContent) || 0) + cs.length); } }
+        else { a.el._html = a.el.innerHTML; a.el.innerHTML = clusterHtml(1 + cs.length); a.el.classList.add("mk-cluster"); }
+      }
+      const dx = Math.round(a.x - a.x0), dy = Math.round(a.y - a.y0), p = a.el._nudge || [0, 0];
+      const on = Boolean(dx || dy), len = Math.round(Math.hypot(dx, dy));
+      if (dx !== p[0] || dy !== p[1]) { a.el.style.translate = on ? `${dx}px ${dy}px` : ""; a.el._nudge = on ? [dx, dy] : null; }
+      const line = len >= (a.el.classList.contains("mk-cluster") ? NUDGE_LINE_CLUSTER : NUDGE_LINE);
+      a.el.classList.toggle("mk-moved", line);
+      if (line) { a.el.style.setProperty("--nl", `${len}px`); a.el.style.setProperty("--na", `${Math.atan2(-dy, -dx).toFixed(3)}rad`); a.el.style.setProperty("--nx", `${-dx}px`); a.el.style.setProperty("--ny", `${-dy}px`); }
+    }
   }
 
   function clearLayers() {
@@ -301,14 +452,23 @@
     return wrap;
   }
 
+  // 行程に入っている地点(休憩・立ち寄りのピン)と同じ場所の候補は、丸を出さない(同じ場所が 2 つに見えるため。休憩のピンの詳細に候補の情報を出す)
+  const sameName = (s) => String(s || "").replace(/[\s\u3000()\uFF08\uFF09]/g, "");
+  function samePlace(c, p) {
+    const dy = (Number(c.lat) - Number(p.lat)) * 111320, dx = (Number(c.lon) - Number(p.lon)) * 111320 * Math.cos(Number(p.lat) * Math.PI / 180), d = Math.hypot(dx, dy);
+    if (d <= 80) return true;
+    const a = sameName(c.name), b = sameName(p.name);   // 上り・下りは名前が違うので別の場所のまま
+    return d <= 400 && a.length >= 3 && b.length >= 3 && (a.includes(b) || b.includes(a));
+  }
+  const pinnedPlaces = (d) => (d ? [...(d.rests || []), ...(d.returnRests || []), ...(d.waypoints || []), ...(d.returnWaypoints || [])] : []);
   const candTitle = (c, picked) => `候補・${(CAT[c.cat] || CAT.other).label}${restKind(c)}: ${c.name}${picked ? "(選択中・まだ経路に入っていません)" : ""}`;
   function candMarker(c) {
     const cat = CAT[c.cat] || CAT.other;
     const picked = picks.has(c.id);
     const m = marker(c, { title: candTitle(c, picked), zIndex: picked ? 3 : 1, noMap: Boolean(clusterer) && !picked,
       el: markEl("mk-dot" + (picked ? " mk-picked" : ""), dotHtml({ cat, picked }), picked ? `✓ ${c.name}` : c.name),
-      onPick: (mk) => { setActive(c.id, false); openCand(mk, c); } });
-    m._cand = c;
+      onPick: (mk) => { const f = mk.content?._fold; if (f && f.length) { openFold(c, f); return; } setActive(c.id, false); openCand(mk, c); } });
+    m._cand = c; m.content._cand = c;
     candMarkers.set(c.id, m);
     return m;
   }
@@ -318,12 +478,9 @@
     if (below()) { showDetail(candPopup(c), c.id); requestAnimationFrame(() => { if (map && m.position) map.panTo(m.position); }); }
     else openInfo(m, null, candPopup(c), c.name);
   }
-  // まとまりを押したとき: その範囲へ拡大する。地図の下に出すときは、その辺りの候補を名前の一覧でも出す(名前から選べる)
-  function onCluster(ev, cluster, m) {
-    if (cluster.bounds) m.fitBounds(cluster.bounds, fitPad());
-    if (!below()) return;
-    const cs = (cluster.markers || []).map((mk) => mk._cand).filter(Boolean).sort((a, b) => a.along - b.along);
-    if (!cs.length) return;
+  // まとまりを押したとき: その範囲へ拡大する。地図の下に出すときは、その辺りの候補を名前の一覧でも出す(名前から選べる)。
+  // 重なりをほどくときにまとめた候補(_fold)も、範囲と一覧に入れる
+  function candList(cs) {
     setActiveMarker(null);
     const MAX = 8;
     const wrap = document.createElement("div"); wrap.className = "gm-pop";
@@ -333,6 +490,24 @@
     }).join("") + "</ul>" + (cs.length > MAX ? `<span class="gm-note">ほか ${cs.length - MAX}件は、地図を拡大すると印で出ます。</span>` : "");
     wrap.querySelectorAll(".cl-item").forEach((b) => b.addEventListener("click", () => { const c = cs.find((x) => x.id === b.dataset.id); if (c) focusCand(c); }));
     showDetail(wrap);
+  }
+  const byAlong = (a, b) => a.along - b.along;
+  function onCluster(ev, cluster, m) {
+    const extra = cluster.marker?.content?._fold || [];
+    let b = cluster.bounds;
+    if (extra.length) { b = new google.maps.LatLngBounds(); if (cluster.bounds) b.union(cluster.bounds); for (const c of extra) b.extend({ lat: Number(c.lat), lng: Number(c.lon) }); }
+    if (b) m.fitBounds(b, fitPad());
+    if (!below()) return;
+    const cs = [...(cluster.markers || []).map((mk) => mk._cand).filter(Boolean), ...extra].sort(byAlong);
+    if (cs.length) candList(cs);
+  }
+  // 「n件」をまとめた候補の丸を押したとき: まとまりと同じ(拡大して、地図の下なら一覧も)。寄りすぎないよう縮尺は 16 まで
+  function openFold(c, extra) {
+    const b = new google.maps.LatLngBounds();
+    for (const x of [c, ...extra]) b.extend({ lat: Number(x.lat), lng: Number(x.lon) });
+    map.fitBounds(b, fitPad());
+    google.maps.event.addListenerOnce(map, "idle", () => { if ((map.getZoom() || 0) > 16) map.setZoom(16); });
+    if (below()) candList([c, ...extra].sort(byAlong));
   }
   function focusCand(c) {
     const m = candMarkers.get(c.id); if (!m || !map) return;
@@ -345,7 +520,8 @@
     for (const m of candMarkers.values()) { m.map = null; layers = layers.filter((l) => l !== m); }
     if (clusterer) clusterer.clearMarkers(true);
     candMarkers = new Map();
-    const cands = pending?.candidates || [];
+    const pins = pinnedPlaces(pending);
+    const cands = (pending?.candidates || []).filter((c) => picks.has(c.id) || !pins.some((p) => samePlace(c, p)));
     const f = filters();
     let shownCount = 0;
     const counts = {};
@@ -453,22 +629,25 @@
     const approxHtml = (p) => (p.approx ? `<br><span class="gm-approx">${esc(APPROX_NOTE)}</span>` : "");
     const approxTitle = (p) => (p.approx ? "(位置は地域の目安)" : "");
     // 主要地点: 種類の名前・名前・詳細を 1 か所で組み立てる
-    const place = (p, { kind, color, icon, num, z, big, label, body }) => {
+    const place = (p, { kind, color, icon, num, z, big, label, body, rest }) => {
       const title = `${kind}: ${p.name}${approxTitle(p)}`;
-      const html = `<b class="gm-name">${esc(p.name)}</b><br><span class="gm-kind">${body}</span>${approxHtml(p)}`;
-      marker(p, { title, zIndex: z, el: markEl("mk-pin" + (big ? " mk-big" : ""), pinHtml({ color, icon, num, approx: p.approx }), label), onPick: (m) => openInfo(m, html, null, title) });
+      const twin = rest ? (data.candidates || []).find((c) => samePlace(c, p)) : null;   // 同じ場所の候補(丸は出さない)の情報を、ここに出す
+      const more = twin ? `<br>${candBadges(twin)}${link(twin.url, "施設情報を開く")}${twin.checkedAt ? `<br><span class="gm-note">掲載情報の確認日 ${esc(twin.checkedAt)}</span>` : ""}` : "";
+      const html = `<b class="gm-name">${esc(p.name)}</b><br><span class="gm-kind">${body}</span>${more}${approxHtml(p)}`;
+      const mini = rest ? `<span class="mk-mini" style="background:${color}" aria-hidden="true">休</span>` : "";
+      marker(p, { title, zIndex: z, el: markEl("mk-pin" + (big ? " mk-big" : "") + (rest ? " mk-rest" : ""), pinHtml({ color, icon, num, approx: p.approx }) + mini, label), onPick: (m) => openInfo(m, html, null, title) });
       extend(p);
     };
-    (data.rests || []).forEach((r) => place(r, { kind: "行きの休憩", color: COLOR.rest, icon: "rest", z: 6, label: `休憩 ${shortName(r.name)}`, body: `行きの休憩・${esc(r.kind || "")}${esc(r.note || "")}` }));
-    (data.returnRests || []).forEach((r) => place(r, { kind: "帰りの休憩", color: COLOR.back, icon: "rest", z: 6, label: `帰り休憩 ${shortName(r.name)}`, body: `帰りの休憩・${esc(r.kind || "")}${esc(r.note || "")}` }));
+    (data.rests || []).forEach((r) => place(r, { kind: "行きの休憩", color: COLOR.rest, icon: "rest", z: 5, rest: true, label: `休憩 ${shortName(r.name)}`, body: `行きの休憩・${esc(r.kind || "")}${esc(r.note || "")}` }));
+    (data.returnRests || []).forEach((r) => place(r, { kind: "帰りの休憩", color: COLOR.back, icon: "rest", z: 5, rest: true, label: `帰り休憩 ${shortName(r.name)}`, body: `帰りの休憩・${esc(r.kind || "")}${esc(r.note || "")}` }));
     (data.waypoints || []).forEach((w, i) => place(w, { kind: `行きの立ち寄り${circled(i + 1)}`, color: COLOR.via, num: i + 1, z: 7, label: `立ち寄り${circled(i + 1)} ${shortName(w.name)}`,
       body: `行きの立ち寄り${circled(i + 1)}${w.kind ? "・" + esc(w.kind) : ""}${w.stayMin ? `・滞在${esc(w.stayMin)}分` : ""}${link(w.url, "施設情報を開く")}` }));
     (data.returnWaypoints || []).forEach((w, i) => place(w, { kind: `帰りの立ち寄り${circled(i + 1)}`, color: COLOR.back, num: i + 1, z: 7, label: `帰り${circled(i + 1)} ${shortName(w.name)}`,
       body: `帰りの立ち寄り${circled(i + 1)}${w.kind ? "・" + esc(w.kind) : ""}${w.stayMin ? `・滞在${esc(w.stayMin)}分` : ""}${link(w.url, "施設情報を開く")}` }));
-    if (data.origin) place(data.origin, { kind: "出発地", color: COLOR.origin, icon: "car", z: 5, big: true, label: `出発 ${shortName(data.origin.name)}`, body: "出発地" });
+    if (data.origin) place(data.origin, { kind: "出発地", color: COLOR.origin, icon: "car", z: 6, big: true, label: `出発 ${shortName(data.origin.name)}`, body: "出発地" });
     if (data.destination) {
       const d = data.destination, inn = d.kind === "宿";
-      place(d, { kind: `行き先${inn ? "(宿泊先)" : ""}`, color: COLOR.dest, icon: "flag", z: 5, big: true, label: `行き先 ${shortName(d.name)}`,
+      place(d, { kind: `行き先${inn ? "(宿泊先)" : ""}`, color: COLOR.dest, icon: "flag", z: 6, big: true, label: `行き先 ${shortName(d.name)}`,
         body: `行き先${inn ? `<span class="gm-inn"><span class="mk-i mk-inline" style="background:${COLOR.dest}">${svgIcon("bed", COLOR.dest)}</span>宿泊先</span>` : d.kind ? "・" + esc(d.kind) : ""}${link(d.url, "条件を見る")}` });
     }
     routeBounds = bounds;
@@ -489,13 +668,14 @@
       + row(pin({ color: COLOR.rest, icon: "rest" }), "<b>行きの休憩</b>(SA・PA・道の駅)")
       + row(pin({ color: COLOR.back, num: 1 }), "<b>帰りの立ち寄り</b>(青)")
       + row(pin({ color: COLOR.back, icon: "rest" }), "<b>帰りの休憩</b>(青)")
+      + row(`<span class="mk-mini mk-key" style="background:${COLOR.rest}">休</span>`, "<b>広い範囲のときの休憩</b>(小さな丸。押すと名前。拡大するとピンに戻る)")
       + `<li class="key-approx">${pin({ color: COLOR.via, num: 1, approx: true })}<span><b>位置は地域の目安</b>(点線の縁と「目安」の札)</span></li>`
       + `</ul><p class="key-h">経路の線と立ち寄りの候補(丸形)</p><ul>`
       + row('<i class="lg-line"></i>', "<b>行きの経路</b>(実線)")
       + row('<i class="lg-line lg-back"></i>', "<b>帰りの経路</b>(青の点線)")
       + row(dot({ cat: CAT.run, tag: false }), "<b>候補</b>(色付きの丸。下の札は種類)")
       + row(dot({ cat: CAT.run, picked: true, tag: false }), "<b>選んだ候補</b>(チェック付き・まだ行程の外)")
-      + row(`<span class="mk mk-dot mk-cluster mk-key">${clusterHtml(19)}</span>`, "<b>候補のまとまり</b>(数字は件数。押すと拡大)")
+      + row(`<span class="mk mk-dot mk-cluster mk-key">${clusterHtml(19)}</span>`, "<b>候補のまとまり</b>(数字は件数。押すと拡大)。線が付いた丸は、重ならないよう少しずらした印(線の先が本当の位置)")
       + `</ul><p class="key-h">候補の種類(地図の上のチップと同じ色・絵)</p><ul>`
       + Object.values(CAT).map((cat) => row(dot({ cat, tag: false }), `<b>${esc(cat.label)}</b>(札は「${esc(cat.tag)}」)`)).join("")
       + `</ul><p class="key-foot">選んだ候補は「立ち寄りに入れて再計算」で番号のピン(①②③)に変わります。帰りの線と印は、帰りの時間を計算した後に出ます。</p>`;
@@ -524,8 +704,8 @@
       if (await loadClusterer()) {
         try {
           // スマホは画面が狭いので、まとめる範囲を広げて印の重なりを減らす
-          // まとめる範囲は狭めにして、1 回の拡大で個別の印にばらけやすくする(印は 44px 四方で押せる)
-          const algorithm = window.markerClusterer.SuperClusterAlgorithm ? new markerClusterer.SuperClusterAlgorithm({ radius: narrow() ? 70 : 64, maxZoom: 13 }) : undefined;
+          // まとめる範囲は、丸(幅 44px)どうしが重ならない広さにする(この数字は画面上でおよそ半分の px。小数の縮尺ではさらに 2〜3 割詰まる)。残った重なりは declutter がほどく
+          const algorithm = window.markerClusterer.SuperClusterAlgorithm ? new markerClusterer.SuperClusterAlgorithm({ radius: narrow() ? 96 : 90, maxZoom: 13 }) : undefined;
           clusterer = new markerClusterer.MarkerClusterer({ map, markers: [], renderer: clusterRenderer, onClusterClick: onCluster, ...(algorithm ? { algorithm } : {}) });
           google.maps.event.addListener(clusterer, "clusteringend", () => setTimeout(updateNameMode, 0));
         } catch (e) { clusterer = null; }
