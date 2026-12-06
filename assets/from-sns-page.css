@@ -47,3 +47,22 @@
 
 /* フォーカスを見えるように(キーボード操作) */
 .sns-landing a:focus-visible, .sns-landing summary:focus-visible { outline: 3px solid #1f5fa8; outline-offset: 2px; }
+
+/* 投稿と同じ題の区画(条件の表)。1 軒 1 枚。主ボタンは空室の確認だけ、行程づくりは副ボタン */
+.sns-landing .sns-trip { margin: 0 0 24px; }
+.sns-landing .sns-trip-lead { margin: 0 0 12px; color: var(--muted-ink); font-size: 14px; line-height: 1.7; }
+.sns-landing .sns-trip-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.sns-landing .sns-trip-list li { padding: 16px; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+.sns-landing .sns-trip-list h3 { margin: 0 0 8px; font-size: 17px; line-height: 1.5; word-break: auto-phrase; }
+.sns-landing .sns-trip-list h3 small { display: inline-block; margin-left: 8px; color: var(--muted-ink); font-size: 13px; font-weight: 400; }
+.sns-landing .sns-trip-list dl { display: grid; grid-template-columns: 5em 1fr; gap: 4px 12px; margin: 0 0 12px; font-size: 14px; line-height: 1.7; }
+.sns-landing .sns-trip-list dt { color: var(--muted-ink); font-size: 13px; font-weight: 700; }
+.sns-landing .sns-trip-list dd { margin: 0; }
+.sns-landing .sns-trip-check { margin: 0 0 12px; padding: 8px 12px; background: #fff7d9; border-left: 4px solid var(--accent); border-radius: 4px; font-size: 13px; line-height: 1.7; }
+.sns-landing .sns-trip-check b { display: block; font-size: 12px; }
+.sns-landing .sns-trip-book, .sns-landing .sns-trip-plan { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border-radius: 4px; font-size: 14px; font-weight: 700; text-align: center; text-decoration: none; }
+.sns-landing .sns-trip-book { background: #8f4517; color: #fff; }
+.sns-landing .sns-trip-plan { margin-top: 8px; background: #fff; border: 1px solid #8f4517; color: var(--accent-ink); }
+.sns-landing .sns-trip-sub { margin: 0; }
+.sns-landing .sns-trip-sub a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-ink); font-size: 14px; font-weight: 700; }
+.sns-landing .sns-trip-note { margin: 8px 0 0; color: var(--muted-ink); font-size: 13px; line-height: 1.7; }
