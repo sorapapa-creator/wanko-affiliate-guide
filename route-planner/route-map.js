@@ -431,7 +431,7 @@
     for (const u of r.used) { const hit = items.find((x) => x.label === u.label); if (hit) picks.delete(hit.id); }
     const pn = $("map-pick-note");
     applying = r.used.length; setTimeout(() => { if (applying) { applying = 0; renderPicks(); } }, 60000);
-    if (pn) pn.textContent = `${r.used.length}か所を行程に入れて、時刻を計算し直しています…` + (r.over.length ? `${r.over.map((x) => x.name).join("・")} は立ち寄り${pending.maxWaypoints || 3}か所の上限で入れていません。着いてから回る場所は、下の「着いてから・帰る日に行く場所」で選べます。` : "");
+    if (pn) pn.textContent = `${r.used.length}か所を行程に入れて、時刻を計算し直しています…` + (r.over.length ? `${r.over.map((x) => x.name).join("・")} は立ち寄り${pending.maxWaypoints || 3}か所の上限で入れていません。着いてから回る場所は、一覧の「着いてから行く場所」で選べます。` : "");
     renderPicks();
     document.dispatchEvent(new CustomEvent("routemap:picks"));
   }
@@ -508,6 +508,8 @@
     });
   }
 
+  let dirty = false;  // 閉じている間に中身が変わった(開いたときに描き直す)
+  const visible = () => { const el = $("map"); return Boolean(el && el.getClientRects().length); };
   async function show() {
     if (shown || failed) return;
     shown = true;
@@ -528,7 +530,7 @@
           google.maps.event.addListener(clusterer, "clusteringend", () => setTimeout(updateNameMode, 0));
         } catch (e) { clusterer = null; }
       }
-      draw(pending);
+      if (visible()) draw(pending); else dirty = true;
       note(pending?.summary || "");
     } catch (e) {
       failed = true;
@@ -546,12 +548,9 @@
       const ids = new Set((data?.candidates || []).map((c) => c.id));
       for (const id of [...picks.keys()]) if (!ids.has(id)) picks.delete(id);
       $("map-card").classList.remove("hidden");
-      if (shown && map && !failed) { draw(data); note(data?.summary || ""); }
-      else if (!shown) {
-        note(data?.summary || "");
-        // 広い画面では最初から表示する。小さい画面は行程表が主なのでボタンで開く
-        if (window.matchMedia("(min-width: 720px)").matches) show();
-      }
+      // 地図の区画が閉じている間は描かない(大きさ 0 だと表示範囲が合わない)。開いたときに opened() が描く
+      if (shown && map && !failed) { if (visible()) draw(data); else dirty = true; note(data?.summary || ""); }
+      else if (!shown) note(data?.summary || "");
       renderPicks();
     },
     hide() { pending = null; if (isFull()) setFull(false); $("map-card")?.classList.add("hidden"); if (map && !failed) { clearLayers(); hideDetail(); if (clusterer) clusterer.clearMarkers(); if (info) info.close(); } },
@@ -563,7 +562,9 @@
       else if (applying) { n.textContent = `${applying}か所を行きの行程に入れました。下の行程表に反映しています。`; applying = 0; }
       else if (n.textContent === STALE_TEXT) n.textContent = "";
     },
-    // まだ立ち寄りに入れていない選択(確認カードの表示用)
+    // 立ち寄りの区画を開いたとき(planner.js から)。初回は地図を読み込み、閉じている間に変わっていれば描き直す
+    opened() { if (failed) return; if (!shown) { show(); return; } if (dirty && map) { dirty = false; draw(pending); } },
+    // まだ立ち寄りに入れていない選択(一覧の表示用)
     pendingPicks() { return [...picks.values()].map((p) => p.cand.name); },
   };
   renderChipIcons();
