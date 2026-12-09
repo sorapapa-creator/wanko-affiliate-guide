@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-09T07:21",
+ "generated_at": "2026-12-10T07:21",
  "adults": [
   2,
   4
@@ -8,131 +8,131 @@
  "dates": {
   "2026-12-12": {
    "checkout": "2026-12-13",
-   "scanned_at": "2026-12-09T02:30",
-   "available": 424,
-   "pet": 141,
-   "new": 6,
+   "scanned_at": "2026-12-10T02:30",
+   "available": 398,
+   "pet": 139,
+   "new": 4,
    "a4": {
-    "scanned_at": "2026-12-09T02:39",
-    "available": 351,
-    "pet": 115,
-    "new": 3
+    "scanned_at": "2026-12-10T02:39",
+    "available": 325,
+    "pet": 111,
+    "new": 4
    }
   },
   "2026-12-19": {
    "checkout": "2026-12-20",
-   "scanned_at": "2026-12-09T02:31",
-   "available": 460,
-   "pet": 167,
-   "new": 5,
+   "scanned_at": "2026-12-10T02:31",
+   "available": 456,
+   "pet": 170,
+   "new": 4,
    "a4": {
-    "scanned_at": "2026-12-09T02:40",
-    "available": 380,
-    "pet": 136,
-    "new": 6
+    "scanned_at": "2026-12-10T02:40",
+    "available": 377,
+    "pet": 137,
+    "new": 4
    }
   },
   "2026-12-26": {
    "checkout": "2026-12-27",
-   "scanned_at": "2026-12-09T02:32",
-   "available": 417,
-   "pet": 164,
+   "scanned_at": "2026-12-10T02:32",
+   "available": 411,
+   "pet": 167,
    "new": 4,
    "a4": {
-    "scanned_at": "2026-12-09T02:41",
-    "available": 349,
-    "pet": 129,
-    "new": 2
+    "scanned_at": "2026-12-10T02:41",
+    "available": 342,
+    "pet": 128,
+    "new": 1
    }
   },
   "2026-12-31": {
    "checkout": "2027-01-01",
-   "scanned_at": "2026-12-09T02:33",
-   "available": 152,
-   "pet": 34,
-   "new": 5,
+   "scanned_at": "2026-12-10T02:33",
+   "available": 155,
+   "pet": 36,
+   "new": 11,
    "a4": {
-    "scanned_at": "2026-12-09T02:42",
-    "available": 113,
-    "pet": 26,
-    "new": 8
+    "scanned_at": "2026-12-10T02:42",
+    "available": 114,
+    "pet": 28,
+    "new": 11
    }
   },
   "2027-01-02": {
    "checkout": "2027-01-03",
-   "scanned_at": "2026-12-09T02:34",
-   "available": 357,
-   "pet": 101,
+   "scanned_at": "2026-12-10T02:34",
+   "available": 354,
+   "pet": 104,
    "new": 5,
    "a4": {
-    "scanned_at": "2026-12-09T02:43",
-    "available": 281,
-    "pet": 73,
-    "new": 7
+    "scanned_at": "2026-12-10T02:43",
+    "available": 282,
+    "pet": 76,
+    "new": 6
    }
   },
   "2027-01-09": {
    "checkout": "2027-01-10",
-   "scanned_at": "2026-12-09T02:35",
-   "available": 452,
-   "pet": 167,
-   "new": 3,
+   "scanned_at": "2026-12-10T02:35",
+   "available": 446,
+   "pet": 169,
+   "new": 1,
    "a4": {
-    "scanned_at": "2026-12-09T02:44",
-    "available": 392,
-    "pet": 151,
-    "new": 4
+    "scanned_at": "2026-12-10T02:43",
+    "available": 390,
+    "pet": 155,
+    "new": 1
    }
   },
   "2027-01-10": {
    "checkout": "2027-01-11",
-   "scanned_at": "2026-12-09T02:36",
-   "available": 473,
-   "pet": 163,
-   "new": 3,
+   "scanned_at": "2026-12-10T02:35",
+   "available": 465,
+   "pet": 165,
+   "new": 0,
    "a4": {
-    "scanned_at": "2026-12-09T02:45",
-    "available": 406,
-    "pet": 145,
-    "new": 1
+    "scanned_at": "2026-12-10T02:44",
+    "available": 397,
+    "pet": 144,
+    "new": 0
    }
   },
   "2027-01-16": {
    "checkout": "2027-01-17",
-   "scanned_at": "2026-12-09T02:36",
-   "available": 484,
-   "pet": 170,
-   "new": 0,
+   "scanned_at": "2026-12-10T02:36",
+   "available": 478,
+   "pet": 168,
+   "new": 1,
    "a4": {
-    "scanned_at": "2026-12-09T02:46",
-    "available": 421,
-    "pet": 152,
-    "new": 1
+    "scanned_at": "2026-12-10T02:45",
+    "available": 413,
+    "pet": 150,
+    "new": 0
    }
   },
   "2027-01-23": {
    "checkout": "2027-01-24",
-   "scanned_at": "2026-12-09T02:37",
-   "available": 471,
-   "pet": 174,
+   "scanned_at": "2026-12-10T02:37",
+   "available": 466,
+   "pet": 178,
    "new": 0,
    "a4": {
-    "scanned_at": "2026-12-09T02:47",
-    "available": 423,
-    "pet": 165,
+    "scanned_at": "2026-12-10T02:46",
+    "available": 418,
+    "pet": 169,
     "new": 0
    }
   },
   "2027-01-30": {
    "checkout": "2027-01-31",
-   "scanned_at": "2026-12-09T02:38",
-   "available": 474,
-   "pet": 172,
+   "scanned_at": "2026-12-10T02:38",
+   "available": 466,
+   "pet": 174,
    "new": 1,
    "a4": {
-    "scanned_at": "2026-12-09T02:47",
-    "available": 420,
-    "pet": 163,
+    "scanned_at": "2026-12-10T02:47",
+    "available": 415,
+    "pet": 164,
     "new": 1
    }
   }
