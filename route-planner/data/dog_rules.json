@@ -331,19 +331,19 @@
   "caro-giardino": {
    "mode": "manual",
    "reviewed": {
-    "by": "claude-review-20261107",
-    "evidence": "犬同伴型ホテル。犬料金は1泊 小型犬2,750円・中型犬3,300円・大型犬3,850円、2頭目以降1,100円（税込、公式宿泊料金表 2025年3月1日改定）。体重区分・頭数上限は予約時確認。",
-    "note": "公式宿泊料金表 PDF(2026-11-07 目視確認)で料金の現行値を確認。頭数・体重の一律上限は無い(ドッグラン利用規約にも無し)ため manual のまま。",
-    "source": "dog-rules-review-20261107.csv",
-    "body_sha256": "c58780d647e420c9db26c2cbc0407e145dbfb0333ac673761720dd65777821f3",
+    "by": "claude-review-20261212",
+    "evidence": "犬料金は小型犬2,750円・中型犬3,300円・大型犬3,850円、2頭目以降1,100円（税込、公式宿泊料金表 2025年3月1日改定。料金表のペット料金欄に泊単位の明示はなく、1泊あたりかは予約時確認）。",
+    "note": "公式宿泊料金表(2025-03-01 改定)の金額は 2026-12-12 の公式再照合でも同じ。頭数・体重の一律上限は無いまま manual。重要確認欄に、グループ公式の施設一覧に表示が見当たらない旨を足したため本文ハッシュが変わり、同じ判断を再記録。",
+    "source": "dog-rules-review-20261212.csv",
+    "body_sha256": "db1edec2149fc1b8dd3139de0a2956fe0ce5309c9f059c80c7cb3c231343f77b",
     "proposed": {
      "mode": "manual"
     }
    },
-   "text": "犬同伴型ホテル。犬料金は1泊 小型犬2,750円・中型犬3,300円・大型犬3,850円、2頭目以降1,100円（税込、公式宿泊料金表 2025年3月1日改定）。体重区分・頭数上限は予約時確認。公式確認：2026-11-07",
+   "text": "犬同伴型ホテル。犬料金は小型犬2,750円・中型犬3,300円・大型犬3,850円、2頭目以降1,100円（税込、公式宿泊料金表 2025年3月1日改定。料金表のペット料金欄に泊単位の明示はなく、1泊あたりかは予約時確認）。体重区分・頭数上限は予約時確認。公式確認：2026-11-07",
    "source_url": "https://caro-foresta.com/giardino/",
    "checked_at": null,
-   "body_sha256": "c58780d647e420c9db26c2cbc0407e145dbfb0333ac673761720dd65777821f3"
+   "body_sha256": "db1edec2149fc1b8dd3139de0a2956fe0ce5309c9f059c80c7cb3c231343f77b"
   },
   "caro-kitasaku-rio": {
    "mode": "manual",
@@ -354,10 +354,10 @@
   },
   "caro-nasu-volpe": {
    "mode": "manual",
-   "text": "犬同伴型ホテル。犬料金は1泊 小型犬2,750円・中型犬3,300円・大型犬3,850円、2頭目以降1,100円（税込、公式料金表）。体重区分・頭数上限は予約時確認。",
+   "text": "犬同伴型ホテル。犬料金は小型犬2,750円・中型犬3,300円・大型犬3,850円、2頭目以降1,100円（税込、公式宿泊料金表 2025年3月1日改定。料金表のペット料金欄に泊単位の明示はなく、1泊あたりかは予約時確認）。体重区分・頭数上限は予約時確認。公式確認：2026-12-12",
    "source_url": "https://caro-foresta.com/volpe/",
    "checked_at": null,
-   "body_sha256": "70fba84f78d2b8755a86178cc435769d8986f5a993793f080a1d87e2addf7729"
+   "body_sha256": "5fb5db3037a50b020b971a0b9739471692d639a70b3ca73971af5142983b1f5e"
   },
   "caro-tateyama-diana": {
    "mode": "unknown",
@@ -377,18 +377,18 @@
    "mode": "manual",
    "reviewed": {
     "by": "claude-review-20261107",
-    "evidence": "犬料金は1泊 小型犬2,750円・中型犬3,300円・大型犬3,850円、小動物2,200円、2頭目以降1,100円（税込、公式宿泊料金表 2025年10月1日改定）。大型犬の料金区分あり。頭数の上限は料金表に記載がなく予約時確認。",
+    "evidence": "犬料金は小型犬2,750円・中型犬3,300円・大型犬3,850円、小動物2,200円、2頭目以降1,100円（税込、公式宿泊料金表 2025年10月1日改定。料金表のペット料金欄に泊単位の明示はなく、1泊あたりかは予約時確認）。",
     "note": "公式宿泊料金表 PDF(2026-11-07 目視確認)は料金区分だけで、頭数・体重の一律上限は無い。大型犬の料金区分は受け入れの目安だが上限ではないので manual(要確認)のまま。カードの data-verified(2026-09-21)と本文の公式情報確認日(2026-10-03)が異なるため自動照合も保留になる。",
     "source": "dog-rules-review-20261107.csv",
-    "body_sha256": "8d553fbd64df61430192734a25b3d08a75592a308030760c3f11ff70e752dac7",
+    "body_sha256": "cc7e824e3b66a9608ddc4636e28c59d7b14134ac17242e3883f8d8ca6ebd514d",
     "proposed": {
      "mode": "manual"
     }
    },
-   "text": "犬同伴型ホテル。犬料金は1泊 小型犬2,750円・中型犬3,300円・大型犬3,850円、小動物2,200円、2頭目以降1,100円（税込、公式宿泊料金表 2025年10月1日改定）。大型犬の料金区分あり。頭数の上限は料金表に記載がなく予約時確認。公式確認：2026-11-07",
+   "text": "犬同伴型ホテル。犬料金は小型犬2,750円・中型犬3,300円・大型犬3,850円、小動物2,200円、2頭目以降1,100円（税込、公式宿泊料金表 2025年10月1日改定。料金表のペット料金欄に泊単位の明示はなく、1泊あたりかは予約時確認）。大型犬の料金区分あり。頭数の上限は料金表に記載がなく予約時確認。公式確認：2026-11-07",
    "source_url": "https://caro-foresta.com/cuore/",
    "checked_at": null,
-   "body_sha256": "8d553fbd64df61430192734a25b3d08a75592a308030760c3f11ff70e752dac7"
+   "body_sha256": "cc7e824e3b66a9608ddc4636e28c59d7b14134ac17242e3883f8d8ca6ebd514d"
   },
   "yutorelo-tateshina": {
    "mode": "manual",
@@ -813,7 +813,7 @@
    "text": "予約前確認",
    "source_url": "https://dogdepthotel.co.jp/qa.html",
    "checked_at": null,
-   "body_sha256": "6c5311253e02fdf252409b57b88251658b8f8daac051a48413d218aba456727d"
+   "body_sha256": "afc58c6d0c056371a54a8244e2b8c9c91e5ec3a5914f171f8788df230deb2362"
   },
   "n0924-oarai-parkhotel-villa": {
    "mode": "manual",
@@ -2006,21 +2006,21 @@
    "max_kg": 10.0,
    "kg_inclusive": true,
    "reviewed": {
-    "by": "codex-review-20261011",
-    "evidence": "体重10kg以下の犬。1頭につき+500円。無駄吠えせず、しつけができている犬。各種予防接種の証明書を持参。ペットの布団への乗り入れは不可。",
-    "note": "500円は1頭当たりの料金。頭数上限は未確認。。頭数上限は未確定（空欄を制限なしにしない）。source_url=http://nasu-resta.com/sp/room6.html; checked_at=2026-09-27",
-    "source": "dog-rules-review.csv",
-    "body_sha256": "55951d444439b161a4da2de92668beee68a00d2e93b5a3431a1c360193c0b14a",
+    "by": "claude-review-20261212",
+    "evidence": "体重10kg以下の犬。",
+    "note": "2026-10-11 の Codex レビューと同じ判断を新しい本文ハッシュで再記録。体重 10kg 以下は 2026-12-12 の公式再照合(別館和室ペット専用のページ)で一致。料金は公式内で 500 円と 550 円に分かれるため料金欄を書き換えた。頭数上限は未確定(空欄を制限なしにしない)。",
+    "source": "dog-rules-review-20261212.csv",
+    "body_sha256": "a4321213fe0c21174ce2b48a5155bf3c6e1177113f7dc49ef9cb2341df474890",
     "proposed": {
      "mode": "uniform",
      "max_kg": 10.0,
      "kg_inclusive": true
     }
    },
-   "text": "体重10kg以下の犬。1頭につき+500円。無駄吠えせず、しつけができている犬。各種予防接種の証明書を持参。ペットの布団への乗り入れは不可。",
+   "text": "体重10kg以下の犬。1頭ごとに追加料金(金額は「犬の宿泊料金」の欄)。無駄吠えせず、しつけができている犬。各種予防接種の証明書を持参。ペットの布団への乗り入れは不可。",
    "source_url": "http://nasu-resta.com/sp/room6.html",
    "checked_at": "2026-09-27",
-   "body_sha256": "55951d444439b161a4da2de92668beee68a00d2e93b5a3431a1c360193c0b14a"
+   "body_sha256": "a4321213fe0c21174ce2b48a5155bf3c6e1177113f7dc49ef9cb2341df474890"
   },
   "c5-flatlet-kusatsu": {
    "mode": "manual",
@@ -2783,22 +2783,19 @@
   "c5-art-hotel-dogleg-karuizawa": {
    "mode": "manual",
    "reviewed": {
-    "by": "claude-review-20261107",
-    "evidence": "体重制限なし(大きな犬もOK)。",
-    "note": "2026-10-11 の Codex レビューと同じ判断を新しい本文ハッシュで再記録(本文の変更は対象犬欄以外)。体重制限なしのみ採用 unlimited=[\"max_kg\"]。無料 2 頭・3 頭目の料金は頭数上限にしない(頭数上限は未確定)。公式 https://www.arthotel.jp/DOGLEG/dog.html を Codex が 2026-11-06 に照合済み。",
-    "source": "dog-rules-review-20261107.csv",
-    "body_sha256": "60808c05705e195ca64d34216c53cf9bfb4ac629917d8a545ecbd9d6c3e35cce",
+    "by": "claude-review-20261212",
+    "evidence": "体重制限なし(大きな犬もOK。旧公式ページの記載で、新しい公式ページにはこの文がない)。",
+    "note": "公式サイトが dogleg-karuizawa.com に移り(2026-12-12 確認)、新しいページには体重制限なしの文が無い。旧ページの記載だけでは体重の制限なしを採用しないことにし、manual(要確認)。無料 2 頭・3 頭目の料金は頭数上限にしない(頭数上限は未確定)。",
+    "source": "dog-rules-review-20261212.csv",
+    "body_sha256": "8179e377c57e15c03b5bfcab020350459bbfafdad62818c533f1d42f47ee3f34",
     "proposed": {
-     "mode": "uniform",
-     "unlimited": [
-      "max_kg"
-     ]
+     "mode": "manual"
     }
    },
-   "text": "全館で犬と一緒に過ごせる。1室につき2頭目まで無料、3頭目から1頭1泊2,000円。体重制限なし(大きな犬もOK)。宿泊の1年以内に混合ワクチンを接種(または抗体検査で陽性。獣医師の判断で打てない場合は申し出)。無駄吠え・トイレなど基本的なしつけ。客室に犬だけを残しての外出は不可。客室内のベッドの上・風呂場・洗面所は立ち入り不可(ベッドに乗る犬はベッドカバーのレンタル200円)。",
-   "source_url": "https://www.arthotel.jp/DOGLEG/dog.html",
+   "text": "全館で犬と一緒に過ごせる。1室につき2頭目まで無料、3頭目から1頭1泊2,000円。体重制限なし(大きな犬もOK。旧公式ページの記載で、新しい公式ページにはこの文がない)。宿泊の1年以内に混合ワクチンを接種(または抗体検査で陽性。獣医師の判断で打てない場合は申し出)。無駄吠え・トイレなど基本的なしつけ。客室に犬だけを残しての外出は不可。客室内のベッドの上・風呂場・洗面所は立ち入り不可(ベッドに乗る犬はベッドカバーのレンタル200円)。公式確認：2026-12-12",
+   "source_url": "https://dogleg-karuizawa.com/with-dog/",
    "checked_at": null,
-   "body_sha256": "60808c05705e195ca64d34216c53cf9bfb4ac629917d8a545ecbd9d6c3e35cce"
+   "body_sha256": "8179e377c57e15c03b5bfcab020350459bbfafdad62818c533f1d42f47ee3f34"
   },
   "c5-achi-yamaboshi": {
    "mode": "unknown",
@@ -2930,7 +2927,7 @@
     "evidence": "愛犬同伴可はデラックスツイン(211号室)の1室のみ。1室につき小型犬1頭まで、超小型〜小型犬のみ受け入れ(愛犬同伴利用規約)。",
     "note": "公式の愛犬同伴利用規約 PDF(https://relohotels.com/consentform/pdf/yutorelo-karuizawa.pdf、2026-11-07 目視確認)に「1室につき小型犬1頭まで」「超小型〜小型犬まで受入可」と明記。超小型は sizes の small に含める。体重上限の記載なし。source_url=https://www.yutorelo-karuizawa.com/faq; checked_at=2026-09-27",
     "source": "dog-rules-review-20261107.csv",
-    "body_sha256": "e8223c5e20791d2569a4c3c555a1bc58d98e1b5276a7aa5071ac8851ba3d38da",
+    "body_sha256": "a8e5d5db2ee2b054561bb32a69f83ef1bbde578f16baf98618601c38fceee302",
     "proposed": {
      "mode": "uniform",
      "max_dogs": 1,
@@ -2939,10 +2936,10 @@
      ]
     }
    },
-   "text": "愛犬同伴可はデラックスツイン(211号室)の1室のみ。1室につき小型犬1頭まで、超小型〜小型犬のみ受け入れ(愛犬同伴利用規約)。1年以内に狂犬病・伝染病の予防接種を受けた室内犬に限り、狂犬病と5種以上の混合ワクチンの接種証明(接種後2週間以上1年以内。混合は1年以内の抗体検査証明でも可)を用意。",
+   "text": "愛犬同伴可はデラックスツイン(211号室)の1室のみ。1室につき小型犬1頭まで、超小型〜小型犬のみ受け入れ(愛犬同伴利用規約)。1年以内に狂犬病・伝染病の予防接種を受けた室内犬に限り、狂犬病と5種以上の混合ワクチンの接種証明(接種後2週間以上1年以内。混合は1年以内の抗体検査証明でも可)を用意。公式確認：2026-11-07",
    "source_url": "https://www.yutorelo-karuizawa.com/faq",
    "checked_at": "2026-09-27",
-   "body_sha256": "e8223c5e20791d2569a4c3c555a1bc58d98e1b5276a7aa5071ac8851ba3d38da"
+   "body_sha256": "a8e5d5db2ee2b054561bb32a69f83ef1bbde578f16baf98618601c38fceee302"
   },
   "c5-forest-garden-karuizawa-la-topiary": {
    "mode": "manual",
@@ -3394,19 +3391,19 @@
   "c6-00918226": {
    "mode": "manual",
    "reviewed": {
-    "by": "claude-review-20261107",
-    "evidence": "1年以内に狂犬病およびワクチンの予防接種を受けた室内犬に限ります。基本的なしつけ（トイレ・無駄吠えなど）が入っている必要があります。ヒート期間前後2週間の宿泊は不可です。接種証明書を必ず持参(公式規約01)。",
-    "note": "公式料金ページ(2026-11-07 確認)は犬種問わず1匹2,200円で、頭数・体重の上限は書かれていない。対象犬欄は変更なし、他の欄(料金・ドッグラン・予約前の重要確認)の更新で本文ハッシュが変わったため再レビュー。manual のまま。",
-    "source": "dog-rules-review-20261107.csv",
-    "body_sha256": "583236c14ef46f799c9620fed2203fbf3e181d984bc7a675ef80295f477430af",
+    "by": "claude-review-20261212",
+    "evidence": "犬種の制限なし・頭数は制限なし(公式のよくある質問)。大型犬は宿に問い合わせを(「大型犬可」の明記や体重の記載はなし)。",
+    "note": "公式のよくある質問(2026-12-12 確認)に、種別制限・頭数制限は設けていないと明記。ただし規約 01 は室内犬に限るとあり、大型犬可の語や体重の記載が無いので、頭数・体重の制限なしは採用せず manual(要確認)のまま。",
+    "source": "dog-rules-review-20261212.csv",
+    "body_sha256": "cfd99784864de7e5dc88a0f14be3f8aeabefe1f464b0681e24e946fa25d4c6c4",
     "proposed": {
      "mode": "manual"
     }
    },
-   "text": "1年以内に狂犬病およびワクチンの予防接種を受けた室内犬に限ります。基本的なしつけ（トイレ・無駄吠えなど）が入っている必要があります。ヒート期間前後2週間の宿泊は不可です。接種証明書を必ず持参(公式規約01)。",
+   "text": "犬種の制限なし・頭数は制限なし(公式のよくある質問)。大型犬は宿に問い合わせを(「大型犬可」の明記や体重の記載はなし)。1年以内に狂犬病およびワクチンの予防接種を受けた室内犬に限ります。基本的なしつけ（トイレ・無駄吠えなど）が入っている必要があります。ヒート期間前後2週間の宿泊は不可です。接種証明書を必ず持参(公式規約01)。公式確認：2026-12-12",
    "source_url": "https://shanonchi.com/pets.php",
    "checked_at": "2026-09-27",
-   "body_sha256": "583236c14ef46f799c9620fed2203fbf3e181d984bc7a675ef80295f477430af"
+   "body_sha256": "cfd99784864de7e5dc88a0f14be3f8aeabefe1f464b0681e24e946fa25d4c6c4"
   },
   "c6-00919170": {
    "mode": "manual",
@@ -6959,11 +6956,27 @@
   "c11-00921457": {
    "mode": "uniform",
    "max_dogs": 2,
-   "max_kg": 10,
+   "max_kg": 10.0,
    "kg_inclusive": true,
    "sizes": [
     "small"
    ],
+   "reviewed": {
+    "by": "claude-review-20261107",
+    "evidence": "睦棟のみ犬同伴可。小型犬、10kg以下、1室2匹まで。",
+    "note": "犬同伴は睦棟のみで、その棟の条件は一律(小型犬・10kg 以下・1 室 2 匹)。自動抽出の uniform を人手で確認。客室限定は places の客室差で扱う。",
+    "source": "dog-rules-review-20261107.csv",
+    "body_sha256": "6bde910890648883ebad33debf7c79906b7b4651498dae325c84edac5ca52b2d",
+    "proposed": {
+     "mode": "uniform",
+     "max_dogs": 2,
+     "max_kg": 10.0,
+     "kg_inclusive": true,
+     "sizes": [
+      "small"
+     ]
+    }
+   },
    "text": "睦棟のみ犬同伴可。小型犬、10kg以下、1室2匹まで。登録・予防接種としつけが必要。",
    "source_url": "https://huckleberry-g.jp/mutsumi/",
    "checked_at": "2026-10-07",
@@ -7068,11 +7081,17 @@
    "body_sha256": "505d67b3b5054b6c12eb82be124e8cb44de62cb8ffe82da3beb0e07c78b78918"
   },
   "c11-00923600": {
-   "mode": "uniform",
-   "sizes": [
-    "small",
-    "medium"
-   ],
+   "mode": "manual",
+   "reviewed": {
+    "by": "claude-review-20261107",
+    "evidence": "I・J・Kは中型犬まで、オアシス3は大型犬まで。G・Hのサイズ条件は予約前確認。",
+    "note": "客室ごとに大きさの上限が違い(I/J/K 中型まで、オアシス3 大型まで、G/H は要確認)、現行の判定は部屋別の条件を持たないので施設一律の上限にできない。Codex の差分点検 2026-11-07 の指摘どおり manual(要確認)。",
+    "source": "dog-rules-review-20261107.csv",
+    "body_sha256": "d501691ea4ce49771031b82ba9adc0fc1eb11468dc1e4f7ae92786c3a50470d0",
+    "proposed": {
+     "mode": "manual"
+    }
+   },
    "text": "G・Hの洋室、I・J・Kの和室、オアシス3に犬同伴可。I・J・Kは中型犬まで、オアシス3は大型犬まで。G・Hのサイズ条件は予約前確認。",
    "source_url": "https://oasisresort.kayabuki.biz/wadaura.html",
    "checked_at": "2026-10-07",
@@ -8348,11 +8367,27 @@
   "cx18-lodging-19": {
    "mode": "uniform",
    "max_dogs": 3,
-   "max_kg": 10,
+   "max_kg": 10.0,
    "kg_inclusive": true,
    "sizes": [
     "small"
    ],
+   "reviewed": {
+    "by": "claude-review-20261107",
+    "evidence": "生後4ヶ月以上で体重10kg以下の小型犬のみ対象です。1室最大3匹まで受け入れ可能です。",
+    "note": "公式の一律条件(10kg 以下の小型犬のみ、1 室 3 匹まで)。自動抽出の uniform を人手で確認。",
+    "source": "dog-rules-review-20261107.csv",
+    "body_sha256": "a9adde5a9884d7190ded1035458c71f8c1b3ede58f6be5bf4ad7e903d642ed8d",
+    "proposed": {
+     "mode": "uniform",
+     "max_dogs": 3,
+     "max_kg": 10.0,
+     "kg_inclusive": true,
+     "sizes": [
+      "small"
+     ]
+    }
+   },
    "text": "生後4ヶ月以上で体重10kg以下の小型犬のみ対象です。1室最大3匹まで受け入れ可能です。狂犬病とウイルス性伝染病の予防接種証明書の写しを持参する必要があります。",
    "source_url": "https://www.toyoko-inn.com/search/detail/00037/",
    "checked_at": "2026-10-18",
@@ -8361,11 +8396,27 @@
   "cx18-lodging-20": {
    "mode": "uniform",
    "max_dogs": 3,
-   "max_kg": 10,
+   "max_kg": 10.0,
    "kg_inclusive": true,
    "sizes": [
     "small"
    ],
+   "reviewed": {
+    "by": "claude-review-20261107",
+    "evidence": "生後4ヶ月以上で体重10kg以下の小型犬のみ対象です。1室最大3匹まで受け入れ可能です。",
+    "note": "公式の一律条件(10kg 以下の小型犬のみ、1 室 3 匹まで)。自動抽出の uniform を人手で確認。",
+    "source": "dog-rules-review-20261107.csv",
+    "body_sha256": "035c624493c9c9df01bd928cabe59391585f5c378e6807d556a3dfd0582062ee",
+    "proposed": {
+     "mode": "uniform",
+     "max_dogs": 3,
+     "max_kg": 10.0,
+     "kg_inclusive": true,
+     "sizes": [
+      "small"
+     ]
+    }
+   },
    "text": "生後4ヶ月以上で体重10kg以下の小型犬のみ対象です。1室最大3匹まで受け入れ可能です。狂犬病と5種以上の混合ワクチンの証明書写し（接種後2週間以上1年未満）の持参が必要です。",
    "source_url": "https://www.toyoko-inn.com/search/detail/00120/",
    "checked_at": "2026-10-18",
@@ -8481,6 +8532,19 @@
    "sizes": [
     "small"
    ],
+   "reviewed": {
+    "by": "claude-review-20261107",
+    "evidence": "小型犬のみ同伴可能です。",
+    "note": "小型犬のみの一律条件。頭数・体重の記載なし(空欄を制限なしにしない)。自動抽出の uniform を人手で確認。",
+    "source": "dog-rules-review-20261107.csv",
+    "body_sha256": "278ab4deb277c246aa9514f300b0c971da7645a677910a532351b809753fd17f",
+    "proposed": {
+     "mode": "uniform",
+     "sizes": [
+      "small"
+     ]
+    }
+   },
    "text": "小型犬のみ同伴可能です。7月・8月は断ることが多くなります。基本的な躾（トイレや無駄吠えなど）ができていること、お食事の際にお部屋で静かに待てることが条件です。",
    "source_url": "https://www.bugaboo.gr.jp/",
    "checked_at": "2026-10-18",
