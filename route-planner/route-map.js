@@ -653,6 +653,12 @@
     routeBounds = bounds;
     fitRoute();
     drawCandidates();
+    redrawIfHidden();
+  }
+  // 描いた直後に区画が閉じられると(再計算の完了時。planner.js が、地図を描いたのと同じ処理の中で区画を閉じる)、印は地図が 1 度も描かないうちに大きさ 0 になり、
+  // 開き直しても地図の真ん中に重なったまま残る(縮尺を変えるまで直らない。2026-12-12 に 375px と 1280px で再現)。描いたあと、画面が 2 回描かれるまでに隠れていたら、開いたときに描き直す
+  function redrawIfHidden() {
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (shown && map && !failed && !visible()) dirty = true; }));
   }
 
   // 地図の見方: 地図と同じ作り方で印を描く(ずれないように)
