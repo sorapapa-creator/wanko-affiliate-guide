@@ -49,7 +49,7 @@
   function load() {
     if (loading) return loading;
     status.textContent = "索引を読み込んでいます…";
-    loading = fetch(INDEX_URL, { credentials: "same-origin" })
+    loading = fetch(INDEX_URL, { credentials: "same-origin", cache: "no-cache" })  // 索引は作り直すたびに変わるので、毎回サーバーに新しいか確かめる
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (d) {
         data = d; types = d.types; pages = d.pages;
