@@ -1351,23 +1351,10 @@
   },
   "c-angel-forest-shirakawa": {
    "mode": "manual",
-   "reviewed": {
-    "by": "codex-review-20261011",
-    "evidence": "全客室で犬と泊まれる案内。室内犬であればサイズ・犬種の制限なし(体高50cm以上を大型犬として案内)。頭数の上限は予約前確認。",
-    "note": "制限なし明記: unlimited=[\"max_kg\"]（空欄と区別し、実装時は別フィールドへ）。体高50cm以上は大型犬の区分説明。受入上限ではない。。頭数上限は未確定（空欄を制限なしにしない）。自動反映保留: 本文確認日とdata-verified不一致: 2026-09-26,2026-10-03。source_url=https://www.ang-sk.com/dog/; checked_at=未確定",
-    "source": "dog-rules-review.csv",
-    "body_sha256": "55b4f190b52e5dcb8c72523d4da6a963d2e84bcf9de907a1e57e6f103f50e023",
-    "proposed": {
-     "mode": "uniform",
-     "unlimited": [
-      "max_kg"
-     ]
-    }
-   },
-   "text": "全客室で犬と泊まれる案内。室内犬であればサイズ・犬種の制限なし(体高50cm以上を大型犬として案内)。頭数の上限は予約前確認。",
+   "text": "全客室で犬と泊まれる案内。室内犬であればサイズ・犬種の制限なし(体高50cm以上を大型犬として案内)。ただしドームコテージ「カウラ」に泊まれるのは小型・中型犬で、大型犬(体高50cm以上)は対象外。カウラの頭数の上限は3頭(公式の客室案内・よくある質問)。カウラ以外の客室の頭数の上限は予約前確認。公式確認：2026-12-17",
    "source_url": "https://www.ang-sk.com/dog/",
    "checked_at": null,
-   "body_sha256": "55b4f190b52e5dcb8c72523d4da6a963d2e84bcf9de907a1e57e6f103f50e023"
+   "body_sha256": "fd8efa3d3ac017791230f311e43351f5394be4f47b02a6b6974dd471c1709e2d"
   },
   "c3-kojyokan": {
    "mode": "manual",
@@ -4843,7 +4830,7 @@
    "text": "中型犬まで同伴可能です。トイレのしつけができている必要があります。",
    "source_url": "https://www.andsea-terrace.com/",
    "checked_at": "2026-09-30",
-   "body_sha256": "10288596b3e110b0fb19b656db62278f7b76de7215a271959ac60ff3e21bb28e"
+   "body_sha256": "e82a71e1bf3651aa60d2ec25cb8a2af2a96c43e6d3956631d90f59ce749201f3"
   },
   "c8-00914120": {
    "mode": "manual",
@@ -9294,10 +9281,26 @@
   },
   "c13-rk-76861": {
    "mode": "manual",
-   "text": "小型・中型犬（一般的に25kg以下）が対象。頭数は同じページ内で中型犬1頭・最大2頭の記載があるため予約前確認。利用規約・同意書の確認が必要。",
+   "reviewed": {
+    "by": "claude-review-20261217",
+    "evidence": "小型・中型犬、1頭25kg未満（宿泊同意書）が対象。頭数は、公式のコテージ案内に、中型犬は1棟につき1頭まで・小型犬は2頭までという記載と、1棟につき最大2頭という記載の両方があるため、中型犬の頭数は予約前確認。利用規約・同意書の確認が必要。公式確認：2026-12-17",
+    "note": "休暇村富士コテージの宿泊同意書 PDF(https://www.qkamura.or.jp/cms/booklet/33260022/20260223160603.pdf、2026-12-17 目視確認)に「小型犬・中型犬（1頭25kg未満）1棟につき最大2頭」。公式のコテージ案内(https://www.qkamura.or.jp/fuji/cottage/、同日確認)は「一般的に25kg以下」「1棟につき最大2頭」「中型犬は1棟につき1頭・小型犬は1棟につき2頭まで」。体重は厳しいほうの同意書に合わせて 25kg 未満(25kg ちょうどは対象外)。頭数は中型犬 1 頭と最大 2 頭の記載が併存するため max_dogs は空欄(2 頭を一律に可としない)。dog-fix-1217。",
+    "source": "dog-rules-review-20261217.csv",
+    "body_sha256": "71726e5247b0e01b2ef289d7c9018fb3c1bdd8d03cb672936012ac4a8209bfd7",
+    "proposed": {
+     "mode": "uniform",
+     "max_kg": 25.0,
+     "kg_inclusive": false,
+     "sizes": [
+      "small",
+      "medium"
+     ]
+    }
+   },
+   "text": "小型・中型犬、1頭25kg未満（宿泊同意書）が対象。頭数は、公式のコテージ案内に、中型犬は1棟につき1頭まで・小型犬は2頭までという記載と、1棟につき最大2頭という記載の両方があるため、中型犬の頭数は予約前確認。利用規約・同意書の確認が必要。公式確認：2026-12-17",
    "source_url": null,
    "checked_at": "2026-10-19",
-   "body_sha256": "463861347f47a296af652170538c742edca6df4d742094963df63f011a42f114"
+   "body_sha256": "71726e5247b0e01b2ef289d7c9018fb3c1bdd8d03cb672936012ac4a8209bfd7"
   },
   "c13-rk-182098": {
    "mode": "unknown",
