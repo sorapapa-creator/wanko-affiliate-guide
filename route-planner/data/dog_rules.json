@@ -4133,10 +4133,10 @@
   },
   "c8-00914651": {
    "mode": "manual",
-   "text": "10kg以下の小型犬が対象で、1組あたり最大5匹まで同伴可能です。狂犬病および混合ワクチンの接種が必須ですが、獣医の判断で接種できない場合は事前相談により対応可能です。盲導犬や介助犬などは条件付きで中型・大型犬も宿泊可能となります。",
+   "text": "10kg以下の小型犬が対象で、1組あたり最大5匹まで同伴可能です。狂犬病および混合ワクチンの接種が必須ですが、獣医の判断で接種できない場合は事前相談により対応可能です。盲導犬・介助犬・警察犬などは、事前の連絡と条件により大きさの特例があります。",
    "source_url": "https://yuuzuru-izu.com/message",
    "checked_at": "2026-09-29",
-   "body_sha256": "a944f0d0f30948dd8348e9e155d4fb9b6345660bce4b7e4221ceb61b0be3666c"
+   "body_sha256": "4033eb49022aa82a2b50102cd455cf6f9395e56f0545aed539ca1afec9ec27ce"
   },
   "c8-00915759": {
    "mode": "manual",
@@ -10079,6 +10079,48 @@
    "source_url": "https://yuyu-land.com/room.htm",
    "checked_at": "2026-11-25",
    "body_sha256": "4f213489d90381076fdca90682e8de5bc7680e5429f7f73221f3df8b086a35a2"
+  },
+  "d1121-kando-stay-com-kujukuri-sora-pet": {
+   "mode": "unknown",
+   "text": "犬の大きさ・頭数は公式に記載なし(予約前確認)。1年以内の狂犬病予防接種と混合ワクチン。",
+   "source_url": "https://kando-stay.com/kujukuri/sora/pet.html",
+   "checked_at": "2026-12-24",
+   "body_sha256": "11537fa8b7d9f1a3bb3546793c846bcf22a7326feef3021f691307c60456294c"
+  },
+  "d1123-kurohime-kogen-co-jp-winter-doggo-village": {
+   "mode": "unknown",
+   "text": "犬の大きさ・頭数は公式に記載なし(予約前確認)。",
+   "source_url": "https://kurohime-kogen.co.jp/winter/doggo-village/",
+   "checked_at": "2026-12-24",
+   "body_sha256": "912434e88b9773a4d361912321128c6ade68db98aed56fd930b12409636c9341"
+  },
+  "d1124-tsubakimorikomuna-com-files-ugd-778e48-82dc34d5bb0449c8a6e63": {
+   "mode": "manual",
+   "text": "10kg以内の小型犬のみ。頭数は宿泊する大人の人数まで。",
+   "source_url": "https://www.tsubakimorikomuna.com/_files/ugd/778e48_82dc34d5bb0449c8a6e63ddf2f2573be.pdf#page=10",
+   "checked_at": "2026-12-24",
+   "body_sha256": "b6998390da14f8d0ef31c558f6a919c70ba8432c3b3b10d88f4352db76c69d03"
+  },
+  "d1128-rk202001": {
+   "mode": "manual",
+   "text": "大きさの制限なし、生後6か月以上。頭数はデラックス・デラックスリンクが3頭まで、スイート各種が5頭まで。",
+   "source_url": "https://thescene-hakoneyumoto.com/rules/",
+   "checked_at": "2026-12-24",
+   "body_sha256": "a9f6da0fee2fc54d36be5656720150d8610c5df7d6193636de4c579bf1c9f992"
+  },
+  "d1130-rk68227": {
+   "mode": "manual",
+   "text": "15kgまで、1部屋2頭まで(合計15kgまで)。生後7か月以上。20kgを超える犬は不可。",
+   "source_url": "https://galaxy-r.com/with-dogs/",
+   "checked_at": "2026-12-24",
+   "body_sha256": "bcae6829dcf651366899d688295b7edb663696e774b9465912dcc186913a9472"
+  },
+  "d1216-rk203908": {
+   "mode": "manual",
+   "text": "2頭まで。3頭以上と超大型犬は要相談。",
+   "source_url": "https://and-villa.jp/yado-kanri/information/sakura-terrace-izu-atagawa/",
+   "checked_at": "2026-12-24",
+   "body_sha256": "68086928f9d00460fa346bbcddd69be6d084e2fd641d5f77ac4ff399c1ba42c1"
   }
  },
  "dog_conditions_pipeline": {
