@@ -14,7 +14,7 @@ if (!pw) { console.log("# skip: playwright が見つからないため、ブラ�
 const DEST = "kitsuregawa";  // 亀の井ホテル 喜連川(位置は施設まで登録・楽天の空室データあり)
 const SHOTS = process.env.SCREENSHOTS === "1" ? path.join(H.ROOT, "docs", "planner-ux-20261024", "w01") : null;
 // 変更前の route-planner/index.html にあった id(外部のリンク・ブックマーク・他のスクリプトが使う)。消さない
-const OLD_IDS = "add-wp adults age brachy carsick cert-hint check-card checklist checkout compare compare-card compare-head compare-note compare-title count date dest-card dest-details-link dest-hint dest-q dog-kg dogs error find-wp-route form go guide heat heat-cycle itinerary itinerary-actions itinerary-card itinerary-title itinerary-warn make-itinerary map map-apply map-cand-note map-card map-clear map-detail map-filters map-key map-key-body map-note map-pick-note map-picks map-picks-count map-picks-wrap map-show meal-time med-time mock nearby nearby-actions nearby-card nearby-detail nearby-pick nearby-select nearby-select-hint origin origin-hint origin-q origin-sug plan plan-actions plan-card plan-diff plan-stale plan-summary plan-title plan-warn rest-card rest-intro rest-pick results ret-day ret-go ret-plan ret-rest-intro ret-rest-pick ret-rest-title ret-start ret-status ret-via ret-warn return-card site-tokens-20261004 size start step steps toilet trip-check trip-extra vacancy-card vaccine vc-adults vc-budget vc-credit vc-date vc-dogs vc-go vc-origin vc-origin-q vc-origin-sug vc-petonly vc-results vc-size vc-sleep vc-status vc-strict wp-route-status wps".split(" ");
+const OLD_IDS = "add-wp adults age brachy carsick cert-hint checkout compare compare-card compare-head compare-note compare-title count date dest-card dest-details-link dest-hint dest-q dog-kg dogs error find-wp-route form go guide heat heat-cycle itinerary itinerary-actions itinerary-card itinerary-title itinerary-warn map map-apply map-cand-note map-card map-clear map-detail map-filters map-key map-key-body map-note map-pick-note map-picks map-picks-count map-picks-wrap map-show meal-time med-time mock nearby-actions nearby-card nearby-detail nearby-pick nearby-select nearby-select-hint origin origin-hint origin-q origin-sug plan plan-actions plan-card plan-diff plan-stale plan-title plan-warn rest-card rest-intro rest-pick results ret-day ret-go ret-plan ret-rest-intro ret-rest-pick ret-rest-title ret-start ret-status ret-via ret-warn return-card site-tokens-20261004 size start step toilet trip-check trip-extra vacancy-card vaccine vc-adults vc-budget vc-credit vc-date vc-dogs vc-go vc-origin vc-origin-q vc-origin-sug vc-petonly vc-results vc-size vc-sleep vc-status vc-strict wp-route-status wps".split(" ");
 
 // 空室データを「いま取得した」ことにする(実データの取得時刻に左右されないように)。mode で状態を作る
 const indexDates = () => Object.keys(JSON.parse(fs.readFileSync(path.join(H.ROOT, "route-planner/data/vacancy/index.json"), "utf8")).dates).sort();
@@ -123,11 +123,11 @@ const test = (name, fn) => tests.push([name, fn]);
   });
 
   // ------------------------------------------------ 経路 API の呼び出し回数
-  test("経路 API: 1 回の「プランを作る」で 1 回(出発時刻 6 通りを 1 回にまとめる)。結果の主ボタンは 1 つ", async () => {
+  test("経路 API: 1 回の「プランを作る」で 1 回・出発時刻は 1 通りだけ。結果の主ボタンは 1 つ", async () => {
     const { ctx, page, calls, errors } = await open(`?dest=${DEST}`, { vacancyMode: "fresh" });
     await page.fill("#date", date);
     await submitAndWait(page);
-    assert.equal(calls.length, 1); assert.equal(calls[0].departures, 6);
+    assert.equal(calls.length, 1); assert.equal(calls[0].departures, 1);
     // ボタンの選択肢・任意の条件を変えても、自動では計算し直さない
     await page.locator('[data-seg-for="size"] label:has(input[value="medium"])').click();
     await page.evaluate(() => { document.getElementById("more-options").open = true; document.getElementById("trip-extra").open = true; });
@@ -135,11 +135,11 @@ const test = (name, fn) => tests.push([name, fn]);
     await page.locator('[data-seg-for="dogs"] label:has(input[value="2"])').click();
     await page.waitForTimeout(500);
     assert.equal(calls.length, 1, "条件の変更だけでは呼ばない");
-    const filled = await page.evaluate(() => [...document.querySelectorAll("#results button.primary")].filter((b) => b.getBoundingClientRect().width > 0).map((b) => b.id));
-    assert.deepEqual(filled, ["next-cta"]);
+    const filled = await page.evaluate(() => [...document.querySelectorAll("#results button.primary, #results .next-main")].filter((b) => b.getBoundingClientRect().width > 0).map((b) => b.id));
+    assert.deepEqual(filled, ["next-go"]);
     await page.locator("#next-cta").click(); await page.waitForTimeout(1200);
     const inView = await page.evaluate(() => { const r = document.getElementById("dest-card").getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; });
-    assert.ok(inView, "主ボタンで宿のカードへ");
+    assert.ok(inView, "「宿の空室・犬の条件を見る」で宿のカードへ");
     assert.equal(calls.length, 1);
     assert.deepEqual(errors, []);
     await ctx.close();
@@ -150,7 +150,7 @@ const test = (name, fn) => tests.push([name, fn]);
     await page.locator(".vc-make").first().click();
     await page.waitForFunction(() => !document.getElementById("results").classList.contains("hidden"), null, { timeout: 20000 });
     await page.waitForTimeout(500);
-    assert.equal(calls.length, 1); assert.equal(calls[0].departures, 6);
+    assert.equal(calls.length, 1); assert.equal(calls[0].departures, 1);
     await ctx.close();
   });
   test("経路 API: 行き先が未選択なら呼ばず、欄のそばに理由を出してフォーカスを移す", async () => {

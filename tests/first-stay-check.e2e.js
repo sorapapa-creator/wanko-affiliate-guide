@@ -124,7 +124,7 @@ const checked = page => page.evaluate(() => Object.fromEntries([...document.quer
       try {
         await page.tap("#tdr-copy");
         await page.waitForFunction(() => /コピーしました/.test((document.getElementById("tdr-copy-status") || document.getElementById("tdr-copy")).textContent), null, { timeout: 2000 });
-        const clip = await page.evaluate(() => navigator.clipboard.readText());
+        const clip = (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, "\n"); // Windows は改行が CRLF になる
         if (clip !== text) fail("コピー", a, "クリップボードの中身が確認文と違う");
         if (!(await page.$("#tdr-copy-status[role=status]"))) fail("コピーの成功表示(読み上げ)", a, "role=status の表示がない");
       } catch (e) { fail("コピー", a, String(e.message).split("\n")[0]); }

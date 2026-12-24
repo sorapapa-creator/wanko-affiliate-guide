@@ -204,10 +204,14 @@ const shot = async (page, name, opts = {}) => { if (SHOTS) { fs.mkdirSync(SHOTS,
   });
 
   // ---- 3) 各リンク先: タップで移り、行き止まり・リンク切れがない
-  const links = await page.$$eval("main a[href], footer a[href]", as => as.map(a => ({ href: a.getAttribute("href"), track: a.dataset.track || a.textContent.trim().slice(0, 12), abs: a.href })));
+  const links = await page.$$eval("main a[href], footer a[href]", as => as.map(a => ({ href: a.getAttribute("href"), track: a.dataset.track || a.textContent.trim().slice(0, 12), abs: a.href, rel: a.rel, target: a.target, text: a.textContent })));
   for (const l of links) {
     await test(`リンク先 ${l.track} → ${l.href}`, async () => {
-      assert.ok(l.abs.startsWith(base), `外部リンク ${l.abs}`);
+      if (!l.abs.startsWith(base)) { // 宿の公式・予約サイト。開かずに形だけ見る(広告のクリックを作らない)
+        assert.match(l.abs, /^https:/); assert.equal(l.target, "_blank"); assert.match(l.rel, /noopener/);
+        if (/hb\.afl\.rakuten/.test(l.abs)) { assert.match(l.rel, /sponsored/); assert.match(l.text, /広告/); }
+        return;
+      }
       await page.goto(base + LANDING);
       const sel = `a[href="${l.href.replace(/"/g, '\\"')}"]` + (l.track.startsWith("sns-") ? `[data-track="${l.track}"]` : "");
       await page.locator(sel).first().scrollIntoViewIfNeeded();

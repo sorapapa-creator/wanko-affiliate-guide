@@ -102,12 +102,12 @@ async function test(name, fn) {
   });
 
   await test("否定の条件では当たらない(大型犬不可の宿は「大型犬」で出ない)", async () => {
-    // THE HIRAMATSU 軽井沢 御代田 は「大型犬・対象外犬種不可」
-    await search("御代田 大型犬");
+    // コレドール湯河原 は「小型犬・中型犬(大型犬は不可)」
+    await search("湯河原 大型犬");
     const names = (await hits()).map(h => h.name);
-    assert.ok(!names.some(x => /HIRAMATSU/.test(x)), names.join(", "));
-    await search("御代田");
-    assert.ok((await hits()).some(h => /HIRAMATSU/.test(h.name)));
+    assert.ok(!names.some(x => /コレドール湯河原/.test(x)), names.join(", "));
+    await search("湯河原");
+    assert.ok((await hits()).some(h => /コレドール湯河原/.test(h.name)));
     // 要点が「…人用寝具での添い寝と洗面…」で切れている宿(元は「…は不可」)は「添い寝」で出さない
     await search("箱根 添い寝");
     assert.ok(!(await hits()).some(h => /ポイントバケーション箱根/.test(h.name)));
