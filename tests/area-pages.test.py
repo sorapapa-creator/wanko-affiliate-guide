@@ -399,6 +399,9 @@ def main():
     test("sitemap.xml の areas/ がページと一致",
          ["sitemap に無い: %s" % x for x in sorted(have - listed)] + ["ページが無いのに sitemap にある: %s" % x for x in sorted(listed - have)])
 
+    css = (ROOT / "assets" / "split-pages.css").read_text(encoding="utf-8")  # 2026-12-24 作り直しで消えて公開された
+    test("県のページの「20 軒ずつ表示」の CSS が split-pages.css にある",
+         [c for c in (".stay-card.stay-paged{display:none}", ".stay-more-btn", ".stay-page-link") if c not in css])
     print("1..%d" % n)
     print("# %d/%d 合格" % (n - failed, n))
     return 1 if failed else 0

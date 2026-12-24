@@ -10,3 +10,16 @@
 .entry-band .entry-links .split-n{display:inline-block;white-space:nowrap;font-weight:400}
 .entry-band .entry-links a[aria-current]{background:var(--green);color:#fff}
 .area-page #stays .stay-card{font-size:14px}
+/* area-short-20261224: 県のページ(body.area-stays)。絞り込みと 1 軒目を早く見せる・20 軒ずつ */
+.stay-card.stay-paged{display:none}
+.stay-more{margin:24px 0 32px;text-align:center}
+.stay-more[hidden]{display:none}
+.stay-more-count{margin:0 0 8px;font-size:13px;color:var(--muted)}
+.stay-more-btn{width:100%;max-width:420px;font-family:inherit;cursor:pointer}
+.stay-more-btn[hidden]{display:none}
+.area-stays #stays{margin-top:24px}
+.area-stays .stay-lead{margin:0}
+.area-stays #stays .stay-search{margin-top:16px}
+.area-stays #stays .decision{margin:24px 0 0}
+@media(max-width:640px){.area-stays .ar-summary{flex-wrap:nowrap;margin-top:12px}.area-stays .ar-summary a{flex:1 1 0;justify-content:center;padding:8px;font-size:13px;line-height:1.5}}
+.stay-page-link{margin:8px 0}.stay-page-link a{display:inline-flex;align-items:center;min-height:44px;color:var(--green);font-size:14px;font-weight:600}

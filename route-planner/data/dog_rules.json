@@ -10117,10 +10117,10 @@
   },
   "d1216-rk203908": {
    "mode": "manual",
-   "text": "2頭まで。3頭以上と超大型犬は要相談。",
+   "text": "2頭までは無料で同伴できる。3頭以上と超大型犬は要相談。",
    "source_url": "https://and-villa.jp/yado-kanri/information/sakura-terrace-izu-atagawa/",
    "checked_at": "2026-12-24",
-   "body_sha256": "68086928f9d00460fa346bbcddd69be6d084e2fd641d5f77ac4ff399c1ba42c1"
+   "body_sha256": "5498719ca513ca26b6eb40b94149243b8d13e5394aa975885b33045761293dba"
   }
  },
  "dog_conditions_pipeline": {
