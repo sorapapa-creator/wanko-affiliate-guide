@@ -571,7 +571,8 @@ def subject_text(page):
     return "犬と泊まれる宿" if page["lodging"] else "犬とおでかけ"
 
 
-def intro(page, near, child_pages):
+def intro(page, near, child_pages, split=False):
+    """上の案内文。split=True(宿の全カードを載せる県のページ)なら、(最初の 1 段落, 残りの段落) に分けて返す。"""
     L, S = page["lodging"], page["spots"]
     where = page["label"]
     ps = []
@@ -604,7 +605,11 @@ def intro(page, near, child_pages):
     if child_pages:
         ps.append("市町村や観光地ごとのページもあります: %s。" % "・".join(
             '<a href="%s.html">%s</a>' % (E(c["slug"]), E(c["name"])) for c in child_pages))
+        if split:
+            return "<p>%s</p>" % E(ps[0]), "".join("<p>%s</p>" % E(p) for p in ps[1:-1])
         return "".join("<p>%s</p>" % (E(p) if i < len(ps) - 1 else p) for i, p in enumerate(ps))
+    if split:
+        return "<p>%s</p>" % E(ps[0]), "".join("<p>%s</p>" % E(p) for p in ps[1:])
     return "".join("<p>%s</p>" % E(p) for p in ps)
 
 
@@ -674,7 +679,8 @@ SKIP_URL = re.compile(r"(?:[a-zA-Z][a-zA-Z0-9+.-]*:|//|#|/|\.\./|\?|\$\{)")
 # 宿ページの <head> の <style> のうち、ページ全体にかかる規則(地域ページの見た目を変えてしまう)は持ってこない
 PAGE_WIDE = {":root", "*", "body", "header", "header>div,main,footer>div", ".eyebrow", "h1", "header p", "main", ".back", "footer",
              ".pr-notice", ".pr-notice b"}
-SPLIT_CSS_HREF = "../assets/split-pages.css?v=20261104b"
+SPLIT_CSS_HREF = "../assets/split-pages.css?v=20261224"
+PAGER_JS = '<script src="../assets/stay-pager.js?v=20261224" defer></script>'  # 宿を 20 軒ずつ見せる。editorial.js(絞り込み)の後に読む
 OLD_LINK_RE = re.compile(r'(?<![\w.-])((?:\.\./)*)(dog-lodging-guide|food|goods|wear)\.html((?:\?|#)[^"\'<>\s\\]*)')
 
 
@@ -794,18 +800,26 @@ def lodging_parts():
     return _LODGING_PARTS
 
 
+def with_stay_link(cid, card):
+    """宿ごとのページ(stays/<id>.html、tools/build_stay_pages.py)がある宿だけ、公式リンクの列の前に入口を足す。"""
+    if not (ROOT / "stays" / ("%s.html" % cid)).exists():
+        return card
+    link = '<p class="stay-page-link"><a href="../stays/%s.html">この宿の犬の条件と、近くのおでかけ先をまとめて見る</a></p>' % E(cid)
+    assert card.count('<div class="links">') == 1, cid
+    return card.replace('<div class="links">', link + '<div class="links">', 1)
+
+
 def stay_cards_section(page):
     """県のページの宿: 全件ページのカードを、全件ページと同じ順に全部載せる(絞り込みは assets/editorial.js が動かす)。"""
     parts = lodging_parts()
     mine = {i["id"] for i in page["lodging"]}
-    cards = [c for cid, c in parts["cards"].items() if cid in mine]
-    n, o = len(page["lodging"]), len(page["spots"])
+    cards = [with_stay_link(cid, c) for cid, c in parts["cards"].items() if cid in mine]
+    n = len(page["lodging"])
     assert len(cards) == n, (page["slug"], len(cards), n)
-    lead = ('<p class="split-note">%sの宿 %d 軒を、すべてこのページに載せています。宿名・市町村名と、添い寝・ケージ・食事同伴などの条件で絞り込めます。' % (E(page["pref"]), n)
-            + ('犬とおでかけできる場所は <a href="#outings">宿の一覧の下</a> にあります。' if o else "")
-            + 'ほかの県は <a href="../dog-lodging-guide.html#pref-entry">県から宿を探す</a> から選べます。</p>')
+    # 2026-12-24: 上の案内を短くし、絞り込みと 1 軒目を早く見せる。説明の 4 つの箱(decision)は一覧の下へ
+    lead = '<p class="ar-note stay-lead">宿名・市町村名と、犬の条件で絞り込めます。ほかの県は<a href="../dog-lodging-guide.html#pref-entry">県の一覧</a>から選べます。</p>'
     return ('<section class="ar-section" id="stays" aria-labelledby="stays-h"><h2 id="stays-h">%sの犬と泊まれる宿 <span>%d 軒</span></h2>'
-            % (E(page["name"]), n) + lead + parts["decision"] + "\n" + "\n".join(cards) + "\n" + parts["final"] + "</section>")
+            % (E(page["name"]), n) + lead + "\n" + "\n".join(cards) + "\n" + parts["final"] + parts["decision"] + "</section>")
 
 
 def with_stay_cards(text):
@@ -814,7 +828,7 @@ def with_stay_cards(text):
     ed = '<link rel="stylesheet" href="../assets/editorial.css'
     assert ed in text
     text = text.replace(ed, '<style id="split-stay-cards">%s</style>' % parts["css"] + ed, 1)  # 宿ページと同じく editorial.css より前
-    text = text.replace("</head>", '<link rel="stylesheet" href="%s">' % SPLIT_CSS_HREF + parts["head_js"] + "</head>", 1)
+    text = text.replace("</head>", '<link rel="stylesheet" href="%s">' % SPLIT_CSS_HREF + parts["head_js"] + PAGER_JS + "</head>", 1)
     i = text.find('<p class="analytics-note">', text.find("<footer>"))
     text = text[:i] + parts["foot"] + text[i:]
     return text.replace("</body>", parts["tail_js"] + "</body>", 1)
@@ -851,17 +865,20 @@ def render_page(page, pages, near):
     muni_pages = {p["muni"]: p for p in rel if p["level"] == "muni"} if page["level"] == "pref" else None
     # 同じページにカードとして出ているものだけ、ページ内リンクにする(県ページで 1 行表示のものは除く)
     local_ids = {i["id"] for i in page["items"] if not (muni_pages and i["muni"] in muni_pages)}
+    lead, detail = intro(page, near, rel, split=True) if full_stays else (intro(page, near, rel if page["level"] != "muni" else []), "")
     body = [head(title, desc, path, [breadcrumb_ld(trail, path), item_ld]),
-            '<body class="wanko-editorial-v1 guide-page area-page">', NAV,
+            '<body class="wanko-editorial-v1 guide-page area-page%s">' % (" area-stays" if full_stays else ""), NAV,
             '<header class="ar-hero">', breadcrumb(trail),
             '<h1>%sの%s</h1>' % (E(page["label"] if page["level"] == "muni" else page["name"]), subj),
-            '<div class="ar-lead">%s</div>' % intro(page, near, rel if page["level"] != "muni" else []),
+            '<div class="ar-lead">%s</div>' % lead,
             '<p class="ar-summary">']
-    if page["lodging"]:
+    if full_stays and rel:
+        body.append('<a href="#towns">市町村・観光地から選ぶ ↓</a>')
+    elif page["lodging"] and not full_stays:
         body.append('<a href="#stays">犬と泊まれる宿 %d 軒を見る ↓</a>' % len(page["lodging"]))
     if page["spots"]:
         body.append('<a href="#outings">犬とおでかけ %d か所を見る ↓</a>' % len(page["spots"]))
-    body.append('<a href="#nearby">近くの地域を見る ↓</a></p></header><main id="content" class="ar-main">')
+    body.append(('' if full_stays else '<a href="#nearby">近くの地域を見る ↓</a>') + '</p></header><main id="content" class="ar-main">')
     body.append(AD_NOTE if any(i["ad"] for i in page["lodging"]) else "")
     if full_stays:
         body.append(stay_cards_section(page))
@@ -871,6 +888,11 @@ def render_page(page, pages, near):
     if page["spots"]:
         body.append(section("%sの犬とおでかけ" % page["name"], "outings", page["spots"], near, grouped,
                             ("../east-japan-dog-trips.html", "おでかけページで、ほかの地域のおでかけ先を探す"), muni_pages, local_ids))
+    if full_stays and rel:
+        body.append('<section class="ar-section" id="towns" aria-labelledby="towns-h"><h2 id="towns-h">%sの市町村・観光地から選ぶ</h2><ul class="ar-area-list">%s</ul></section>'
+                    % (E(page["name"]), "".join('<li><a href="%s.html"><b>%s</b><span>%s</span></a></li>' % (E(p["slug"]), E(p["name"]), count_text(p)) for p in rel)))
+    if detail:
+        body.append('<section class="ar-section" id="about" aria-labelledby="about-h"><h2 id="about-h">%sの掲載の内訳</h2><div class="ar-lead">%s</div></section>' % (E(page["name"]), detail))
     body.append('<section class="ar-section ar-nearby" id="nearby" aria-labelledby="nearby-h"><h2 id="nearby-h">近くの地域</h2>')
     if rel and page["level"] == "muni":
         body.append('<p>この地域を含むページ: %s</p>' % "・".join(

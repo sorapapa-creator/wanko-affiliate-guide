@@ -1571,7 +1571,7 @@ function wankoStayCta(url) {
         const data = await routeLeg(points[k], points[k + 1], [isoJST(cursor)]);
         if (!alive()) return;  // 行き先や条件が変わった: 古い応答は捨てる
         const r = data.results[0];
-        if (!r || r.error || !r.polyline) throw new Error("帰りのルートが見つかりませんでした。");
+        if (!r || r.error || !r.polyline) throw new Error(routeFailText([r && r.error], "帰りのルートが見つかりませんでした。"));
         const pts = decodePolyline(r.polyline);
         const cands = stopsAlongRoute(pts, cumulative(pts), r.durationSec, cursor).filter((c) => !NOT_REST.test(c.stop.name));
         const sinceRestAtEnd = sinceRest + r.durationSec;
@@ -1588,7 +1588,7 @@ function wankoStayCta(url) {
       renderReturn(state);
       if (!$("itinerary-card").classList.contains("hidden")) renderItinerary(state);
     } catch (e) {
-      if (alive()) { returnState = null; returnStatusKind = "failed"; $("ret-status").textContent = e.message || "帰りの計算に失敗しました。"; }
+      if (alive()) { returnState = null; returnStatusKind = "failed"; $("ret-status").textContent = (e.message || "帰りの計算に失敗しました。").replace("「プランを作る」", "「帰りの時間を計算」"); }
     } finally {
       if (seq === returnSeq) { btn.disabled = false; btn.textContent = "帰りの時間を計算"; returnBusy = false; refreshChecklist(); }
     }
@@ -2150,7 +2150,12 @@ function wankoStayCta(url) {
     400: "経路の計算が、この出発地・行き先・出発日時を受け付けませんでした。出発日を今日以降にして、もう一度お試しください。",
     429: "経路の計算が一時的に混み合っています。1分ほどおいてから、もう一度「プランを作る」を押してください。",
     daily: "今日の経路の計算回数が上限に達しました。日付が変わってから(0時以降)、もう一度「プランを作る」を押してください。",
-    server: "経路の計算サービスが応答しませんでした。少し時間をおいて、もう一度「プランを作る」を押してください。",
+    server: "経路の計算サービスが止まっているようです。出発地や行き先の入力に問題はありません。少し時間をおいて、もう一度お試しください(入力した内容はそのまま残っています)。",
+  };
+  // 応答は届いたが中の計算が失敗したとき(Worker の routes_api_<Google の状態>)。サービス側の都合なので「ルートが見つからない」とは言わない(2026-12-24)
+  const routeFailText = (errors, notFound) => {
+    const m = errors.map((e) => /^routes_api_(\d+)$/.exec(e || "")).find(Boolean);
+    return m ? ROUTE_ERRORS[m[1]] || ROUTE_ERRORS.server : notFound;
   };
   async function routeLeg(from, to, departures) {
     let res;
@@ -2312,7 +2317,7 @@ function wankoStayCta(url) {
       const got = await compute(departures, () => seq === planSeq); if (!got) return;
       const options = got.options; $("mock").style.display = got.mock ? "block" : "none";
       const valid = options.map((o, i) => [o, i]).filter(([o]) => !o.error);
-      if (!valid.length) throw new Error("車で行けるルートが見つかりませんでした(フェリーの区間や通行止めの可能性があります)。出発地か行き先を変えて、もう一度お試しください。");
+      if (!valid.length) throw new Error(routeFailText(options.map((o) => o.error), "車で行けるルートが見つかりませんでした(フェリーの区間や通行止めの可能性があります)。出発地か行き先を変えて、もう一度お試しください。"));
       const bestIndex = bestOf(options, place);  // 最初は 1 通りなので、その 1 通り(「最短」とは呼ばない。比べたあとだけ札を出す)
 
       // selected[区間番号] = 選んだ休憩場所(施設名の上下線を除いた名前)。出発時刻を切り替えても引き継ぐ

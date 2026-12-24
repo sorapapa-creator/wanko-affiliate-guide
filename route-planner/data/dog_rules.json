@@ -7,7 +7,7 @@
    "text": "小型3頭、中型・大型2頭まで。大型と小型の混在は計3頭まで。中型2頭＋小型1頭は不可。",
    "source_url": "https://la-dogresort.com/faq/",
    "checked_at": null,
-   "body_sha256": "0e77a76dc3e3ec14d325910ceab5980893fb24ebaec9ae870f11c1feae992e45"
+   "body_sha256": "d44b8bd962ef0a230cd322dfbbcec1996ef5549151780f82983ffeace7f27fda"
   },
   "izu-ishinoie": {
    "mode": "manual",
@@ -21,7 +21,7 @@
    "text": "室内犬のみ、咬み癖のある犬は不可。1室小型3頭、中型2頭、大型1頭まで。超過は問い合わせ、混合サイズは予約前確認。",
    "source_url": "https://atagawa-ocean-resort.com/petroom/",
    "checked_at": null,
-   "body_sha256": "b73d376999a6f0672054445f8e4b431de587bcbb09e35b35e6d7a92baadbb0da"
+   "body_sha256": "961eb4ee878e88282c8d8de541ad890512e7a0cb2e4748ff27b7e7cd60a7cba3"
   },
   "wellness-nasu": {
    "mode": "manual",
@@ -42,7 +42,7 @@
    "text": "公式ペットプランに1棟3頭までと記載。3頭以上は事前問い合わせともあるため、3頭同伴時から確認。犬サイズは予約前確認。",
    "source_url": "https://karuizawa-house-villa.com/",
    "checked_at": null,
-   "body_sha256": "6ef3ac317fa1dce399e11314351c68e5a29db0028481bda3cc31e4e5c52cc94a"
+   "body_sha256": "517534f1ee22e0ef2f942ad24390002c3c16326aad8f9d3120ea96ec27245ae6"
   },
   "refresh-essential-karuizawa": {
    "mode": "manual",
