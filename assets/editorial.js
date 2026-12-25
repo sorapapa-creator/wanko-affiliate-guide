@@ -138,7 +138,7 @@ if(stays.length){
  const dlg=document.createElement('dialog');dlg.className='compare-dialog';dlg.setAttribute('aria-labelledby','compare-title');
  document.body.append(tray,dlg);
  const status=tray.querySelector('.compare-status'),pickedList=tray.querySelector('.compare-picked'),openBtn=tray.querySelector('.compare-open');
- const ROWS=[['添い寝',x=>x.card.dataset.sleep||'予約前確認'],['対象犬・頭数',x=>secText(x.card,/対象犬|頭数/)],['犬の宿泊料金',x=>secText(x.card,/料金/)],['ケージ',x=>secText(x.card,/ケージ/)||x.card.dataset.cage||''],['夜はどこで寝る',x=>secText(x.card,/寝る|添い寝/)],['食事同伴',x=>secText(x.card,/食事/)],['ドッグラン',x=>secText(x.card,/ドッグラン/)]];
+ const ROWS=[['添い寝',x=>x.card.dataset.sleep||'予約前確認'],['対象犬・頭数',x=>secText(x.card,/対象犬|頭数/)],['ワクチン・証明書',x=>secText(x.card,/証明書/)],['犬の宿泊料金',x=>secText(x.card,/料金/)],['ケージ',x=>secText(x.card,/ケージ/)||x.card.dataset.cage||''],['夜はどこで寝る',x=>secText(x.card,/寝る|添い寝/)],['食事同伴',x=>secText(x.card,/食事/)],['ドッグラン',x=>secText(x.card,/ドッグラン/)]];
  const renderTray=(msg)=>{tray.hidden=!picked.length;document.body.classList.toggle('has-compare-tray',picked.length>0);
   status.innerHTML=msg?esc(msg):'比べる宿 <b>'+picked.length+'</b> / '+MAXC;
   pickedList.innerHTML=picked.map(id=>'<li><a href="#'+esc(id)+'">'+esc(nameOf(byId.get(id)))+'</a><button type="button" data-remove="'+esc(id)+'" aria-label="'+esc(nameOf(byId.get(id)))+'を外す">×</button></li>').join('');

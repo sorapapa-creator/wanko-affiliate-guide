@@ -1073,7 +1073,7 @@ function wankoStayCta(url) {
     const wasOpen = (cls) => same && Boolean(card.querySelector(`details.${cls}`)?.open);
     const keep = { facts: wasOpen("dest-facts"), help: wasOpen("dest-help-fold"), drive: wasOpen("dest-drive-fold") };
     const all = Object.entries(place.facts || {});
-    let key = all.filter(([k]) => DEST_KEY_FACTS.test(k)).slice(0, 3);
+    let key = all.filter(([k]) => DEST_KEY_FACTS.test(k)).slice(0, 4);
     if (!key.length) key = all.slice(0, 2);
     const rest = all.filter((e) => !key.includes(e));
     const fact = ([k, v]) => `<p class="dest-fact"><b>${esc(k)}:</b> ${esc(v)}</p>`;
@@ -1151,7 +1151,7 @@ function wankoStayCta(url) {
       const box = $("nearby-detail"); if (!box) return;
       const x = byHref.get(select.value); if (!x) { box.innerHTML = ""; return; }
       const { p, d, href } = x; const t = nearbyMinutes(place.id, p, d);
-      const facts = Object.entries(p.facts || {}).filter(([k]) => /犬の条件|同伴|料金|営業|雨の日|持ち物|出発前/.test(k)).slice(0, 5);
+      const facts = Object.entries(p.facts || {}).filter(([k]) => /犬の条件|同伴|証明|料金|営業|雨の日|持ち物|出発前/.test(k)).slice(0, 6);
       const inList = document.querySelector(`.nb-pick[value="${CSS.escape(p.id)}"]`);
       box.innerHTML = `<div class="nearby-detail-card"><h4>${esc(p.name)} <span class="badge">${esc(kindsJa(p) || TYPE_LABEL[p.type])}</span></h4>
         <p class="note">${esc(p.area || "")} ・ 車で約${t.min}分(${t.km}km${t.exact ? "" : "・直線からの目安"})${p.checked_at ? ` ・ 公式確認 ${esc(p.checked_at)}` : ""}</p>
