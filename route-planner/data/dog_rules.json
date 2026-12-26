@@ -7625,10 +7625,10 @@
   },
   "c12-rk-196737": {
    "mode": "manual",
-   "text": "ペットフレンドリー棟は生後4か月以上・25kg未満の犬1頭。室内はマナーウェア着用。発情中と終了後2週間は不可。ほかの客室条件・証明書は予約前確認。",
-   "source_url": null,
-   "checked_at": "2026-10-16",
-   "body_sha256": "612c201d57328376a0ab71c3263ebc1f1b82cb02c6862c5958e02872eef89a53"
+   "text": "ペットフレンドリー棟は生後4か月以上・35kg未満の小型〜中型犬5頭まで。フォレスト（テント）は生後4か月以上・15kg未満の犬3頭まで。室内はマナーウェア着用。発情中と終了後2週間は不可。",
+   "source_url": "https://experience.slowmountain-narita.jp/pet",
+   "checked_at": "2026-12-26",
+   "body_sha256": "659bf62bae6fb292942657209e317e9276ddee2d54f946d1da31f5d919befb9d"
   },
   "c12-rk-184576": {
    "mode": "manual",
