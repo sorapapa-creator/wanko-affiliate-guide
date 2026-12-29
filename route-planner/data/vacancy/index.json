@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-29T07:43",
+ "generated_at": "2026-12-30T07:43",
  "adults": [
   2,
   4
@@ -8,158 +8,158 @@
  "dates": {
   "2026-12-31": {
    "checkout": "2027-01-01",
-   "scanned_at": "2026-12-29T07:21",
-   "available": 170,
-   "pet": 44,
-   "new": 13,
+   "scanned_at": "2026-12-30T07:21",
+   "available": 157,
+   "pet": 40,
+   "new": 12,
    "a4": {
-    "scanned_at": "2026-12-29T07:33",
-    "available": 119,
-    "pet": 34,
-    "new": 13
+    "scanned_at": "2026-12-30T07:32",
+    "available": 112,
+    "pet": 30,
+    "new": 9
    }
   },
   "2027-01-02": {
    "checkout": "2027-01-03",
-   "scanned_at": "2026-12-29T07:22",
-   "available": 349,
-   "pet": 100,
-   "new": 8,
+   "scanned_at": "2026-12-30T07:22",
+   "available": 336,
+   "pet": 97,
+   "new": 5,
    "a4": {
-    "scanned_at": "2026-12-29T07:33",
-    "available": 272,
-    "pet": 72,
-    "new": 4
+    "scanned_at": "2026-12-30T07:33",
+    "available": 268,
+    "pet": 70,
+    "new": 6
    }
   },
   "2027-01-09": {
    "checkout": "2027-01-10",
-   "scanned_at": "2026-12-29T07:23",
-   "available": 431,
-   "pet": 156,
+   "scanned_at": "2026-12-30T07:23",
+   "available": 434,
+   "pet": 157,
    "new": 5,
    "a4": {
-    "scanned_at": "2026-12-29T07:34",
-    "available": 369,
+    "scanned_at": "2026-12-30T07:34",
+    "available": 370,
     "pet": 139,
-    "new": 7
+    "new": 6
    }
   },
   "2027-01-10": {
    "checkout": "2027-01-11",
-   "scanned_at": "2026-12-29T07:24",
-   "available": 445,
-   "pet": 156,
+   "scanned_at": "2026-12-30T07:24",
+   "available": 446,
+   "pet": 155,
    "new": 4,
    "a4": {
-    "scanned_at": "2026-12-29T07:35",
+    "scanned_at": "2026-12-30T07:35",
     "available": 390,
-    "pet": 142,
-    "new": 6
+    "pet": 139,
+    "new": 4
    }
   },
   "2027-01-16": {
    "checkout": "2027-01-17",
-   "scanned_at": "2026-12-29T07:25",
-   "available": 475,
+   "scanned_at": "2026-12-30T07:25",
+   "available": 476,
    "pet": 179,
-   "new": 2,
+   "new": 1,
    "a4": {
-    "scanned_at": "2026-12-29T07:36",
+    "scanned_at": "2026-12-30T07:36",
     "available": 422,
-    "pet": 159,
-    "new": 4
+    "pet": 160,
+    "new": 0
    }
   },
   "2027-01-23": {
    "checkout": "2027-01-24",
-   "scanned_at": "2026-12-29T07:26",
+   "scanned_at": "2026-12-30T07:26",
    "available": 471,
-   "pet": 181,
-   "new": 3,
+   "pet": 182,
+   "new": 1,
    "a4": {
-    "scanned_at": "2026-12-29T07:37",
-    "available": 412,
-    "pet": 164,
-    "new": 3
+    "scanned_at": "2026-12-30T07:37",
+    "available": 411,
+    "pet": 163,
+    "new": 1
    }
   },
   "2027-01-30": {
    "checkout": "2027-01-31",
-   "scanned_at": "2026-12-29T07:27",
-   "available": 462,
-   "pet": 181,
-   "new": 2,
+   "scanned_at": "2026-12-30T07:27",
+   "available": 463,
+   "pet": 183,
+   "new": 1,
    "a4": {
-    "scanned_at": "2026-12-29T07:38",
-    "available": 403,
-    "pet": 162,
-    "new": 2
+    "scanned_at": "2026-12-30T07:38",
+    "available": 402,
+    "pet": 161,
+    "new": 1
    }
   },
   "2027-02-06": {
    "checkout": "2027-02-07",
-   "scanned_at": "2026-12-29T07:28",
-   "available": 461,
+   "scanned_at": "2026-12-30T07:28",
+   "available": 465,
    "pet": 171,
-   "new": 1,
+   "new": 4,
    "a4": {
-    "scanned_at": "2026-12-29T07:39",
-    "available": 414,
-    "pet": 160,
-    "new": 1
+    "scanned_at": "2026-12-30T07:38",
+    "available": 416,
+    "pet": 158,
+    "new": 4
    }
   },
   "2027-02-10": {
    "checkout": "2027-02-11",
-   "scanned_at": "2026-12-29T07:29",
-   "available": 449,
-   "pet": 157,
-   "new": 1,
+   "scanned_at": "2026-12-30T07:29",
+   "available": 448,
+   "pet": 155,
+   "new": 2,
    "a4": {
-    "scanned_at": "2026-12-29T07:40",
+    "scanned_at": "2026-12-30T07:39",
     "available": 411,
-    "pet": 151,
-    "new": 1
+    "pet": 148,
+    "new": 2
    }
   },
   "2027-02-13": {
    "checkout": "2027-02-14",
-   "scanned_at": "2026-12-29T07:30",
-   "available": 468,
-   "pet": 169,
-   "new": 1,
+   "scanned_at": "2026-12-30T07:30",
+   "available": 471,
+   "pet": 174,
+   "new": 3,
    "a4": {
-    "scanned_at": "2026-12-29T07:41",
+    "scanned_at": "2026-12-30T07:40",
     "available": 422,
-    "pet": 156,
+    "pet": 158,
     "new": 3
    }
   },
   "2027-02-20": {
    "checkout": "2027-02-21",
-   "scanned_at": "2026-12-29T07:30",
-   "available": 448,
+   "scanned_at": "2026-12-30T07:30",
+   "available": 449,
    "pet": 169,
    "new": 3,
    "a4": {
-    "scanned_at": "2026-12-29T07:41",
-    "available": 398,
-    "pet": 154,
-    "new": 4
+    "scanned_at": "2026-12-30T07:41",
+    "available": 399,
+    "pet": 153,
+    "new": 3
    }
   },
   "2027-02-22": {
    "checkout": "2027-02-23",
-   "scanned_at": "2026-12-29T07:31",
-   "available": 480,
+   "scanned_at": "2026-12-30T07:31",
+   "available": 482,
    "pet": 181,
-   "new": 4,
+   "new": 2,
    "a4": {
-    "scanned_at": "2026-12-29T07:42",
-    "available": 442,
-    "pet": 169,
-    "new": 3
+    "scanned_at": "2026-12-30T07:42",
+    "available": 444,
+    "pet": 168,
+    "new": 2
    }
   }
  }
