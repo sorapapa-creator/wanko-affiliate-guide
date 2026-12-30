@@ -111,13 +111,63 @@ function wankoStayCta(url) {
     return parts.join(" ").replace(/\s+/g, " ").trim();
   }
 
+  // 掲載ページ(宿の全件・おでかけ)と、そこから読むカードの決まり
+  const PAGE_SPECS = [
+    { file: "dog-lodging-all.html", link: "dog-lodging-guide.html", type: "lodging", selector: "article[data-lodging-id]" },  // split-20261104: 宿は県のページ(areas/)に分けたので全件ページを読む
+    { file: "east-japan-dog-trips.html", type: "spot", selector: "article[id]" },
+  ];
+
+  // 掲載ページ 1 枚から、カードごとに [id, 名前, 住所, data-sleep, data-cage, 予約リンク [[予約先, URL]], 写真] を読む。
+  // 掲載カードの索引(data/published.json)も、この関数の結果をそのまま保存したもの(tools/build_planner_index.js)。
+  // ここを変えたら索引を作り直す(作り直さなくても、ページの大きさが合わない索引は使われないので、表示は古くならない)
+  function readCards(doc, spec) {
+    const cards = [];
+    for (const article of doc.querySelectorAll(spec.selector)) {
+      const id = article.id.trim() || article.dataset.lodgingId?.trim();
+      const heading = article.querySelector("h1, h2, h3, h4");
+      if (!id || !heading) continue;
+      const beforeHeading = textBeforeElement(article, heading);
+      const address = article.querySelector(".stay-head p")?.textContent.trim()
+        || beforeHeading.match(/(?:北海道|東京都|(?:京都|大阪)府|[\p{Script=Han}]{2,3}県)[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}0-9・ー\-]{0,18}/u)?.[0]
+        || "";
+      cards.push([id, heading.textContent.replace(/\s+/g, " ").trim(), address, article.dataset.sleep || "", article.dataset.cage || "",
+        reserveLinks(article).map((r) => [r.label, r.url]), article.querySelector(".stay-photo img")?.getAttribute("src") || ""]);
+    }
+    return cards;
+  }
+  window.PlannerCards = { specs: PAGE_SPECS, read: (html, spec) => readCards(new DOMParser().parseFromString(html, "text/html"), spec) };  // 索引を作る道具と点検が使う
+
+  // 掲載カードの索引(kaizen-1230)。掲載ページ(合わせて約 6MB、圧縮後 約 0.9MB)を開くたびに丸ごと読む代わりに使う。
+  // 索引が今の掲載ページと同じ版かは、ページの大きさ(バイト数)で確かめる。サーバーが返す ETag の末尾がファイルの大きさ(16 進)なので、
+  // 中身を読まない問い合わせ(HEAD)だけで分かる。索引が無い・大きさが合わない・確かめられないページは、これまでどおりページを読む。
+  async function loadCardIndex(specs) {
+    const out = {};
+    try {
+      const r = await fetch(`${CFG.dataBase}published.json`, { cache: "no-cache" });
+      if (!r.ok) return out;
+      const idx = await r.json();
+      if (!idx || idx.schema !== 1 || !idx.pages) return out;
+      await Promise.all(specs.map(async (spec) => {
+        try {
+          const page = idx.pages[spec.file];
+          if (!page || !Number.isInteger(page.bytes) || !Array.isArray(page.cards)) return;
+          const head = await fetch(new URL(`../${spec.file}`, location.href), { method: "HEAD", cache: "no-cache" });
+          const m = head.ok && /-([0-9a-f]+)"$/i.exec(head.headers.get("etag") || "");
+          if (m && parseInt(m[1], 16) === page.bytes) out[spec.file] = page.cards;
+        } catch (e) { /* 確かめられないページは、ページそのものを読む */ }
+      }));
+    } catch (e) { /* 索引なしで続ける */ }
+    return out;
+  }
+
   async function loadData() {
-    const [p, s, dt, lt, oh] = await Promise.all([
+    const [p, s, dt, lt, oh, cardIndex] = await Promise.all([
       fetch(`${CFG.dataBase}places.json`).then((r) => r.json()),
       fetch(`${CFG.dataBase}rest_stops.json`).then((r) => r.json()),
       fetch(`${CFG.dataBase}drive_times.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       fetch(`${CFG.dataBase}lodging_times.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       fetch(`${CFG.dataBase}outing_hours.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null),  // 公式で確認した営業時間(2026-10-05〜。無くても動く)
+      loadCardIndex(PAGE_SPECS),  // kaizen-1230: 掲載カードの索引(同じ版と確かめられたページの分だけ入る)
     ]);
     STOPS = s.stops;
     TIMES = lt && typeof lt === "object" ? lt : {};
@@ -126,10 +176,7 @@ function wankoStayCta(url) {
 
     // 掲載ページのarticle[id]を読み取り、施設カードの増減を選択肢へ自動反映する。
     // 既存の場所データに位置がない掲載先も情報ページへのリンク付きで表示する。
-    const pageSpecs = [
-      { file: "dog-lodging-all.html", link: "dog-lodging-guide.html", type: "lodging", selector: "article[data-lodging-id]" },  // split-20261104: 宿は県のページ(areas/)に分けたので全件ページを読む
-      { file: "east-japan-dog-trips.html", type: "spot", selector: "article[id]" },
-    ];
+    const pageSpecs = PAGE_SPECS;
     const SPLIT_IDS = await fetch(new URL("../assets/split-map.json", location.href)).then((r) => (r.ok ? r.json() : {})).then((m) => Object.fromEntries(Object.entries(m).map(([k, v]) => [k, v.ids]))).catch(() => ({}));  // split-20261104
     const byPlaceId = new Map(p.places.map((place) => [place.id, place]));
     const published = [];
@@ -137,33 +184,29 @@ function wankoStayCta(url) {
     for (const spec of pageSpecs) {
       await new Promise((r) => setTimeout(r, 0));  // 2 ページの読み取りの間で一度手を離す(長いタスクを分ける)
       try {
-        const pageUrl = new URL(`../${spec.file}`, location.href);
-        const response = await fetch(pageUrl);
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const html = await response.text();
-        const doc = new DOMParser().parseFromString(html, "text/html");
-        for (const article of doc.querySelectorAll(spec.selector)) {
-          const id = article.id.trim() || article.dataset.lodgingId?.trim();
-          const heading = article.querySelector("h1, h2, h3, h4");
-          if (!id || !heading) continue;
+        let cards = cardIndex[spec.file];  // kaizen-1230: 索引が掲載ページと同じ版なら、ページは読まない
+        if (!cards) {
+          const pageUrl = new URL(`../${spec.file}`, location.href);
+          const response = await fetch(pageUrl);
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const html = await response.text();
+          cards = readCards(new DOMParser().parseFromString(html, "text/html"), spec);
+        }
+        for (const [id, name, address, sleep, cage, reserve, photo] of cards) {
           const existing = byPlaceId.get(id) || {};
-          const beforeHeading = textBeforeElement(article, heading);
-          const address = article.querySelector(".stay-head p")?.textContent.trim()
-            || beforeHeading.match(/(?:北海道|東京都|(?:京都|大阪)府|[\p{Script=Han}]{2,3}県)[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}0-9・ー\-]{0,18}/u)?.[0]
-            || "";
           const detailUrl = new URL(`../${(spec.link && SPLIT_IDS[spec.link]?.[id]) || spec.link || spec.file}`, location.href);
           detailUrl.hash = id;
           published.push({
             ...existing,
             id,
-            name: heading.textContent.replace(/\s+/g, " ").trim(),
+            name,
             area: address || existing.area || "掲載ページで確認",
             type: spec.type,
             page_url: detailUrl.href,
-            sleep: article.dataset.sleep || existing.sleep || "",
-            cage: article.dataset.cage || existing.cage || "",
-            reserve: reserveLinks(article),
-            photo: article.querySelector(".stay-photo img")?.getAttribute("src") || existing.photo || "",
+            sleep: sleep || existing.sleep || "",
+            cage: cage || existing.cage || "",
+            reserve: reserve.map(([label, url]) => ({ label, url })),
+            photo: photo || existing.photo || "",
           });
         }
       } catch (error) {
@@ -217,6 +260,7 @@ function wankoStayCta(url) {
     const rawDest = new URLSearchParams(location.search).get("dest");
     const destId = DEST_ALIASES[rawDest] || rawDest;
     if (destId && byId.has(destId)) select.value = destId;
+    const shared = destId && byId.has(destId) ? await applySharedPlan(new URLSearchParams(location.search)) : null;  // kaizen-1230: 家族から送られてきたリンク
     updateDestinationLink();
     refreshWaypointChoices();
     // 空室逆算(vacancy.js)などの別スクリプトへ、行き先データと所要時間データを渡す
@@ -236,6 +280,7 @@ function wankoStayCta(url) {
         const hub = DRIVE && DRIVE.hubs.find((h) => h.id === hubId); const opt = hub && [...$("origin").options].find((o) => o.textContent.trim() === hub.name); if (opt) { $("origin").value = opt.value; $("origin").dispatchEvent(new Event("change", { bubbles: true })); } },
       stations: { load: () => loadStations(), search: (q) => searchStations(q) },
       hotelTimes: (place) => hotelTimes(place),
+      shared,  // 送られてきたリンクで入れた条件(ux.js が案内文に使う)。無ければ null
     };
     document.dispatchEvent(new CustomEvent("planner:data"));
   }
@@ -1487,7 +1532,8 @@ function wankoStayCta(url) {
     $("itinerary").innerHTML = Object.keys(dayItems).map(Number).sort((x, y) => x - y).map(render).join("") + `<div id="itin-booking"></div><div id="itin-help"></div><h3>持ち物・確認</h3><ul>${check.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>`;
     renderBooking(state);
     renderNearbyHelp(state);
-    $("itinerary-actions").innerHTML = `<button type="button" class="sub" id="itin-copy">行程表をコピー</button> <button type="button" class="sub" onclick="window.print()">印刷する</button>`;
+    $("itinerary-actions").innerHTML = `<button type="button" class="sub" id="itin-copy">行程表をコピー</button> <button type="button" class="sub" onclick="window.print()">印刷する</button> <button type="button" class="sub" id="itin-share">家族に送るリンクを作る</button><p class="note share-note" id="itin-share-note" role="status"></p>`;
+    $("itin-share").addEventListener("click", () => sharePlan(state));
     $("itin-copy").addEventListener("click", () => {
       $("itinerary").classList.add("copying"); const text = $("itinerary").innerText; $("itinerary").classList.remove("copying");
       const btn = $("itin-copy");
@@ -1496,6 +1542,73 @@ function wankoStayCta(url) {
     $("itinerary-card").classList.remove("hidden");
   }
 
+
+  // ---------------------------------------------------------------- 家族に送るリンク(kaizen-1230)
+  // 形: ?dest=<行き先の id>&d=<出発日>&t=<出発時刻>&o=<出発駅の名前>&s=<犬の大きさ>&co=<チェックアウト日>
+  // 入れるのは、画面で選んだこの 6 つだけ。現在地・年齢や体質・人数・立ち寄り先や休憩は入れない(現在地から出発した行程では o を付けない)。
+  // 開いた側は欄に入るだけで、経路の計算は「プランを作る」を押してから(開いただけでは計算しない)。
+  function sharePlanUrl(state) {
+    const o = state.options[state.current];
+    const u = new URL(location.pathname, location.origin);
+    u.searchParams.set("dest", state.place.id);
+    u.searchParams.set("d", jstYmd(o.dep));
+    u.searchParams.set("t", isoJST(o.dep).slice(11, 16));
+    const from = String(state.origin.name || "").trim();
+    if (!state.origin.isCurrentLocation && /駅(\(.+\))?$/.test(from)) u.searchParams.set("o", from);
+    const size = $("size").value;
+    if (["small", "medium", "large"].includes(size)) u.searchParams.set("s", size);
+    const co = $("checkout")?.value || "";
+    if (/^\d{4}-\d{2}-\d{2}$/.test(co) && co > jstYmd(o.dep)) u.searchParams.set("co", co);
+    return u.href;
+  }
+
+  async function sharePlan(state) {
+    const note = $("itin-share-note"); if (!note) return;
+    const o = state.options[state.current]; if (!o || o.error) return;
+    const url = sharePlanUrl(state);
+    const here = Boolean(state.origin.isCurrentLocation);
+    const what = `リンクに入るのは、行き先・出発日・出発時刻・${here ? "" : "出発駅・"}犬の大きさ${url.includes("&co=") ? "・チェックアウト日" : ""}だけです(${here ? "現在地は入れていません。" : ""}立ち寄り先や休憩は入りません)。開いた人が「プランを作る」を押すと、そのときの道路状況で計算します。`;
+    const text = `わんこ旅行プラン: ${jstMd(o.dep)} ${fmtClock(o.dep)} 発 → ${state.place.name}`;
+    if (navigator.share) {
+      try { await navigator.share({ title: "わんこ旅行プラン", text, url }); note.textContent = `送る先を選ぶ画面を開きました。${what}`; return; }
+      catch (e) { if (e && e.name === "AbortError") { note.textContent = ""; return; } }  // 選ぶ画面を閉じただけ。それ以外の失敗はコピーへ
+    }
+    try {
+      if (!navigator.clipboard) throw new Error("clipboard");
+      await navigator.clipboard.writeText(url);
+      note.textContent = `リンクをコピーしました。LINE やメールに貼って送れます。${what}`;
+    } catch (e) {
+      note.innerHTML = `下のリンクを選んでコピーしてください。${esc(what)}<input type="text" readonly class="share-url" aria-label="家族に送るリンク" value="${esc(url)}">`;
+      const box = note.querySelector("input"); box.addEventListener("focus", () => box.select());
+    }
+  }
+
+  // 送られてきたリンクの条件を欄に入れる。読めない値・過ぎた日付は入れずに、その旨を案内文に出す(戻り値は ux.js が読む)
+  async function applySharedPlan(q) {
+    const get = (k) => (q.get(k) || "").trim();
+    const d = get("d"), t = get("t"), from = get("o"), size = get("s"), co = get("co");
+    if (!d && !t && !from && !size && !co) return null;
+    const applied = ["行き先"], notes = [];
+    const fire = (el) => el.dispatchEvent(new Event("change", { bubbles: true }));
+    const isYmd = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(`${v}T12:00:00+09:00`));
+    if (d) {
+      if (isYmd(d) && d >= $("date").min) { $("date").value = d; fire($("date")); applied.push("出発日"); }
+      else notes.push("出発日は過ぎているか読み取れなかったので、選び直してください。");
+    }
+    if (/^([01]\d|2[0-3]):[0-5]\d$/.test(t)) { $("start").value = t; document.dispatchEvent(new Event("planner:start-set")); applied.push("出発時刻"); }
+    if (from) {
+      const sel = $("origin");
+      const opt = [...sel.options].find((x) => /^[\d.\-]+,[\d.\-]+$/.test(x.value) && x.textContent.trim() === from);
+      const m = opt ? null : /^(.+?)駅\((.+)\)$/.exec(from);  // 駅名で探して選んだ駅は「○○駅(県名)」の形
+      const hit = m ? ((await loadStations()) || []).find((x) => x.name === m[1] && x.pref === m[2]) : null;
+      if (opt) { sel.value = opt.value; fire(sel); applied.push("出発地"); }
+      else if (hit) { pickStation(hit); applied.push("出発地"); }
+      else notes.push("出発地は読み取れなかったので、選び直してください。");
+    }
+    if (["small", "medium", "large"].includes(size)) { $("size").value = size; fire($("size")); applied.push("犬の大きさ"); }
+    if (co && isYmd(co) && co > $("date").value && $("checkout")) { $("checkout").value = co; fire($("checkout")); applied.push("チェックアウト日"); }
+    return { applied, notes };
+  }
 
   // ---------------------------------------------------------------- 帰りのプラン(実ルート・休憩つき・帰宅時刻)
 

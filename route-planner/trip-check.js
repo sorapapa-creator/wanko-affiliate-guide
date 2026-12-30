@@ -9,8 +9,10 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const base = (window.PLANNER_CONFIG && window.PLANNER_CONFIG.dataBase) || "./data/";
   const load = (f) => fetch(base + f, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  const RULES = load("dog_rules.json");
-  const EVENTS = load("events.json");
+  // kaizen-1230: 開いた直後には読まない(プランを作って確認欄を出すときに 1 回だけ読む。dog_rules.json は圧縮後 約 130KB)
+  let rulesP = null, eventsP = null;
+  const RULES = () => (rulesP ||= load("dog_rules.json"));
+  const EVENTS = () => (eventsP ||= load("events.json"));
 
   // 気象庁の府県予報区(offices)。北海道は地域で分かれるため予報の地図ページへ
   const JMA_OFFICE = {
@@ -225,7 +227,7 @@
     if (!card) return;
     const x = inputs();
     if (!used(x)) { card.classList.add("hidden"); card.innerHTML = ""; return; }
-    const [rules, events] = await Promise.all([RULES, EVENTS]);
+    const [rules, events] = await Promise.all([RULES(), EVENTS()]);
     const place = detail.place;
     const rule = rules && rules.rules ? rules.rules[place.id] : null;
     card.innerHTML = `<h2>日付・人数・犬の条件の確認</h2>

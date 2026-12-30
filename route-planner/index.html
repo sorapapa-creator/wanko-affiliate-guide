@@ -343,6 +343,9 @@
   .wp-ctrl button, button.sub { font: inherit; font-size: .88rem; border: 1px solid var(--line); background: var(--chip);
     color: var(--text); border-radius: 10px; padding: 6px 10px; cursor: pointer; flex: none; white-space: nowrap; }
   .wp-ctrl button:disabled, button.sub:disabled { opacity: .5; cursor: default; }
+  /* kaizen-1230: 行程表の「家族に送るリンクを作る」の注記と、コピーできないときに出す欄 */
+  .share-note { flex-basis: 100%; margin: 4px 0 0; } .share-note:empty { display: none; } .share-url { margin-top: 8px; min-height: 44px; }
+  @media print { .share-note { display: none; } }
   button.sub { border-color: var(--accent); color: var(--accent); background: transparent; font-weight: 700; min-height: 44px; }
   .b-go { background: var(--text); color: var(--bg); } .b-via { background: var(--accent); color: #fff; }
   .timeline li.stop { background: var(--accent-soft); border-radius: 8px; padding-left: 6px; padding-right: 6px; }
@@ -938,7 +941,7 @@
     <p class="footer-links"><a href="../">わんことのじかん トップ</a> ・ <a href="../dog-lodging-guide.html">泊まる</a> ・ <a href="../east-japan-dog-trips.html">おでかけ</a> ・ <a href="../contact.html">お問い合わせ</a></p>
     <p>所要時間・休憩時刻はあくまで目安です。出発前に道路交通情報と施設の公式情報(営業日・犬の同伴条件・閉鎖期間)を必ず確認してください。行き先や立ち寄り先には、地区や市区町村の代表点を使う場所が含まれます。実際の施設への移動時間とは異なるため、詳しい位置は施設の公式情報や地図で確認してください。</p>
     <p>ルート: Google / SA・PAの位置: © OpenStreetMap contributors / ドッグラン・ペット施設: NEXCO東日本(ドラぷら)・NEXCO中日本 / 行き先: わんことのじかん / 行き先の位置: 国土地理院の住所検索(データ作成時に使用。この画面では住所検索をしません) / 駅名の検索: 国土数値情報(鉄道データ N02-24、国土交通省)を加工して作成した駅一覧(この画面の中だけで探し、外部へ送信しません)</p>
-    <p>位置情報の扱い: 所要時間の計算のため、出発地・行き先・選んだ立ち寄り先の位置と、各区間の出発時刻をGoogleのルート計算サービスへ送ります。「現在地を使う」を選んだ場合は、約100m単位に丸めた位置だけを送ります。立ち寄り先は掲載済みの候補から選びます。候補にない入力は外部の住所検索へ送信しません。このサイトでは位置情報を保存しません。お名前やメールアドレスなどの入力は求めません。</p>
+    <p>位置情報の扱い: 所要時間の計算のため、出発地・行き先・選んだ立ち寄り先の位置と、各区間の出発時刻をGoogleのルート計算サービスへ送ります。「現在地を使う」を選んだ場合は、約100m単位に丸めた位置だけを送ります。立ち寄り先は掲載済みの候補から選びます。候補にない入力は外部の住所検索へ送信しません。このサイトでは位置情報を保存しません。行程表の「家族に送るリンクを作る」で作るリンクに入るのは、行き先・出発日・出発時刻・出発駅・犬の大きさ・チェックアウト日だけで、現在地は入りません。お名前やメールアドレスなどの入力は求めません。</p>
     <p>宿の予約リンクには広告(アフィリエイトリンク)が含まれます。リンク経由で予約が成立すると運営者が報酬を受け取る場合があります。バリューコマースの LinkSwitch により、提携先へのリンクが広告リンクとして扱われることがあります。掲載順や比較内容は報酬の有無で変えていません。</p>
   <p>このサイトは、ページの閲覧数やどのページが見られたかを知るため Cloudflare Web Analytics を使っています。Cookie は使わず、個人を特定する情報は集めません。</p>
 <p class="policy-link"><!-- review-r2-20261011 --><a href="../contact.html#policy">運営と掲載の方針</a> ・ <a href="../contact.html">お問い合わせ・訂正のご連絡</a> ・ <a href="../for-facilities.html">施設・メーカーの皆さまへ(無料掲載)</a></p></footer>
@@ -949,9 +952,9 @@
 <script src="cls-reserve.js?v=20261030"></script>
 <script src="vacancy-rules.js?v=20261101-merge"></script>
 <script src="vacancy.js?v=20261206-r10"></script>
-<script src="planner.js?v=20261226"></script>
-<script src="trip-check.js?v=20261206-r8"></script>
-<script src="ux.js?v=20261206-r7d"></script>
+<script src="planner.js?v=20261230"></script>
+<script src="trip-check.js?v=20261230"></script>
+<script src="ux.js?v=20261230"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "2847001768a143df87fa4e78edba9c7e"}'></script><!-- End Cloudflare Web Analytics -->
 
 <!-- valuecommerce-linkswitch --><script type="text/javascript" language="javascript">

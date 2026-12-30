@@ -73,6 +73,8 @@
     if (place) {
       $("form-title").textContent = `「${place.name}」への行程を作る`;
       $("form-lead").innerHTML = `行き先は選んであります。<span class="req">必須</span> は出発日だけです。日付を確かめて「プランを作る」を押してください。`;
+      const sh = window.PlannerData.shared;  // kaizen-1230: 家族から送られてきたリンクで開いたとき
+      if (sh) $("form-lead").textContent = `送られてきたリンクの条件(${sh.applied.join("・")})を入れてあります。${sh.notes.join("")}出発地などを自分に合わせて直してから、「プランを作る」を押してください。`;
     }
     form.classList.add("dest-first");
     $("guide")?.classList.add("hidden");  // 「宿はもう決まっていますか？」は聞かない(空室から探すカードはフォームの下に残る)
