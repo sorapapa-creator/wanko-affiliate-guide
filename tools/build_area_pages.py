@@ -17,6 +17,7 @@
 """
 
 import argparse
+import urllib.parse
 import datetime
 import html
 import json
@@ -656,6 +657,23 @@ def render_rows(items, page):
             '%sのページで、犬の条件と予約先を見る</a></p>' % (rows, E(page["slug"]), E(page["name"])))
 
 
+_CAFE_COUNT = None
+
+
+def cafe_link(page):
+    """おでかけの区画の最後に、その県のカフェ・レストラン(席の場所で分けたページ cafes.html)への副ボタンを足す(2026-12-31)。
+    店数は cafes.html に席の場所つきで載る数(build_cafe_page.py と同じ数え方)。0 店の県には出さない。"""
+    global _CAFE_COUNT
+    if _CAFE_COUNT is None:
+        import build_cafe_page
+        _CAFE_COUNT = Counter(i["pref"] for i in build_cafe_page.load()[0] if i["seat"] != "unknown")
+    n = _CAFE_COUNT.get(page["pref"], 0)
+    if not n:
+        return ""
+    return ('<p class="ar-more"><a class="ar-btn ar-btn-line" href="../cafes.html?seat=all&amp;pref=%s">%sのカフェ・レストラン %d 店を、店内かテラス席かで分けて見る</a></p>'
+            % (urllib.parse.quote(page["pref"]), E(page["pref"]), n))
+
+
 def section(title, sid, items, near, grouped, cta, muni_pages=None, local_ids=()):
     out = ['<section class="ar-section" id="%s" aria-labelledby="%s-h"><h2 id="%s-h">%s <span>%d %s</span></h2>'
            % (sid, sid, sid, E(title), len(items), "軒" if sid == "stays" else "か所")]
@@ -891,8 +909,10 @@ def render_page(page, pages, near):
         body.append(section("%sの犬と泊まれる宿" % page["name"], "stays", page["lodging"], near, grouped,
                             ("../dog-lodging-all.html#stay-query", "宿の比較ページで、ほかの地域の宿と条件をしぼって探す"), muni_pages, local_ids))
     if page["spots"]:
-        body.append(section("%sの犬とおでかけ" % page["name"], "outings", page["spots"], near, grouped,
-                            ("../east-japan-dog-trips.html", "おでかけページで、ほかの地域のおでかけ先を探す"), muni_pages, local_ids))
+        outing = section("%sの犬とおでかけ" % page["name"], "outings", page["spots"], near, grouped,
+                         ("../east-japan-dog-trips.html", "おでかけページで、ほかの地域のおでかけ先を探す"), muni_pages, local_ids)
+        assert outing.endswith("</section>")
+        body.append(outing[:-len("</section>")] + cafe_link(page) + "</section>")
     if full_stays and rel:
         body.append('<section class="ar-section" id="towns" aria-labelledby="towns-h"><h2 id="towns-h">%sの市町村・観光地から選ぶ</h2><ul class="ar-area-list">%s</ul></section>'
                     % (E(page["name"]), "".join('<li><a href="%s.html"><b>%s</b><span>%s</span></a></li>' % (E(p["slug"]), E(p["name"]), count_text(p)) for p in rel)))

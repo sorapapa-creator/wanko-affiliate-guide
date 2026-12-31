@@ -8,6 +8,8 @@
 - 席の分類: tools/data/cafe-seats.json(id → seat / quote / cond / cover / cover_quote)。
   seat は indoor(店内で一緒)・indoor_cond(店内は条件つき)・terrace_only(テラス・屋外席)・unknown(席の範囲が未確認)。
   quote は places.json の文からそのまま抜いた根拠。places.json の文に quote が見つからない店は unknown に落とす(文が変わったら分類し直す)。
+  src は、掲載文では決められず、店の公式ページを読み直して決めた店の根拠(2026-12-31〜): {"url": 読んだ公式ページ, "checked": 確認日, "note": 自分の言葉の要約}。
+  src がある店は quote が無くても載せ、カードに「席の場所(公式ページで確認)」の行と確認日を出す。公式の文そのものはサイトに写さない。
 - 分類が無い店は unknown として載せる(推測で店内可にしない)。
 - メニュー(site-nav)は index.html のものを写す。
 """
@@ -24,6 +26,7 @@ SITE = "https://sorapapa-creator.github.io/wanko-affiliate-guide/"
 PLACES = ROOT / "route-planner" / "data" / "places.json"
 SEATS = ROOT / "tools" / "data" / "cafe-seats.json"
 OUT = ROOT / "cafes.html"
+TRIPS = ROOT / "east-japan-dog-trips.html"
 SITEMAP = ROOT / "sitemap.xml"
 CSS = "assets/cafe-page.css?v=20261231c"
 
@@ -54,9 +57,11 @@ def fact(f, *keys):
 def load():
     places = json.loads(PLACES.read_text(encoding="utf-8"))["places"]
     seats = {r["id"]: r for r in json.loads(SEATS.read_text(encoding="utf-8"))} if SEATS.exists() else {}
+    # おでかけページにカードがある店だけ載せる。重複としてまとめられた古い id(alias-anchor だけ残っている)は、まとめ先のカードで載る。
+    cards = set(re.findall(r'<article\b[^>]*\bid="([^"]+)"', TRIPS.read_text(encoding="utf-8")))
     items, stale = [], []
     for p in places:
-        if p.get("type") != "spot" or "cafe" not in p.get("kinds", []):
+        if p.get("type") != "spot" or "cafe" not in p.get("kinds", []) or p["id"] not in cards:
             continue
         f = p.get("facts", {})
         blob = "\n".join(str(v) for v in f.values()) + "\n" + p.get("theme", "")
@@ -64,9 +69,11 @@ def load():
         if s.get("exclude"):      # カフェ・店内とも同伴不可と公式に書いてある所(散策だけ可)は、この一覧に載せない
             continue
         seat = s.get("seat", "unknown")
-        if seat != "unknown" and (not s.get("quote") or s["quote"] not in blob):
+        src = s.get("src") or {}
+        by_src = bool(src.get("url", "").startswith("http") and re.fullmatch(r"\d{4}-\d\d-\d\d", src.get("checked", "")) and src.get("note"))
+        if seat != "unknown" and not by_src and (not s.get("quote") or s["quote"] not in blob):
             stale.append(p["id"]); seat = "unknown"
-        cover = bool(s.get("cover")) and bool(s.get("cover_quote")) and s["cover_quote"] in blob and seat != "unknown"
+        cover = bool(s.get("cover")) and seat != "unknown" and (by_src or (bool(s.get("cover_quote")) and s["cover_quote"] in blob))
         official = next((l["url"] for l in p.get("links", []) if not l.get("affiliate") and l.get("url", "").startswith("http")), "")
         pref = pref_of(p.get("area", ""))
         if pref not in PREFS:
@@ -78,6 +85,7 @@ def load():
             "fee": fact(f, "料金の目安/犬料金", "料金の目安", "料金・設備"), "rain": fact(f, "雨の日", "雨天・暑さ寒さ"),
             "checked": p.get("checked_at", ""), "official": official,
             "plan": bool(p.get("geocode")),
+            "src": src if by_src and seat != "unknown" else None,
         })
     items.sort(key=lambda it: (PREFS.index(it["pref"]), it["area"], it["name"]))
     return items, stale
@@ -91,6 +99,8 @@ def card(it):
         tags.append("<li>テラスに屋根・囲い・暖房などの記載あり</li>")
     rows = [("犬と座れる席・同伴の条件", it["range"] or "掲載データに記録がありません。来店前に店へ確認してください。"),
             ("ワクチン・証明書", it["cert"] or "掲載データに記録がありません。来店前に店へ確認してください。")]
+    if it["src"]:
+        rows.insert(0, ("席の場所(公式ページで確認)", "%s(%s 確認)" % (it["src"]["note"], it["src"]["checked"])))
     if it["fee"]:
         rows.append(("料金の目安", it["fee"]))
     if it["rain"]:
@@ -103,7 +113,7 @@ def card(it):
         out.append('<p class="ar-checked">公式情報の確認日: %s。席の条件と営業日は、出かける前に確かめてください。</p>' % E(it["checked"]))
     links = []
     if it["official"]:
-        links.append('<a class="ar-btn" href="%s" target="_blank" rel="noopener">公式の案内で席の条件を確認 ↗</a>' % E(it["official"]))
+        links.append('<a class="ar-btn" href="%s" target="_blank" rel="noopener">公式の案内で席の条件を確認 ↗</a>' % E((it["src"] or {}).get("url") or it["official"]))
     links.append('<a class="ar-btn ar-btn-line" href="east-japan-dog-trips.html#%s">おでかけページで、この店の条件をすべて見る</a>' % E(it["id"]))
     acts = '<p class="ar-links">%s</p>' % "".join(links)
     if it["plan"]:

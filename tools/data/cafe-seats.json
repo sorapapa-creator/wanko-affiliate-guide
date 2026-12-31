@@ -97,11 +97,17 @@
 },
 {
 "id": "outing30-izu-panorama",
-"seat": "unknown",
+"seat": "terrace_only",
 "quote": "",
 "cond": "",
 "cover": false,
-"cover_quote": ""
+"cover_quote": "",
+"src": {
+"url": "https://www.panoramapark.co.jp/guidance/",
+"checked": "2026-12-31",
+"note": "山頂カフェは屋外デッキ席で同伴できる"
+},
+"review": "公式ページを読み直して分類(2026-12-31)。根拠の文は読み取ったテキストと照合済み"
 },
 {
 "id": "n0924-minamigaoka-nasu",
@@ -137,12 +143,17 @@
 },
 {
 "id": "c-meiken-bokujo",
-"seat": "unknown",
+"seat": "indoor",
 "quote": "",
 "cond": "",
 "cover": false,
 "cover_quote": "",
-"review": "ドッグカフェありの記載だけで席の場所が分からない"
+"review": "公式ページを読み直して分類(2026-12-31)。根拠の文は読み取ったテキストと照合済み",
+"src": {
+"url": "https://www.meiken-bokujou.com/douhan/",
+"checked": "2026-12-31",
+"note": "ドッグカフェは店内・テラスとも犬と食事可"
+}
 },
 {
 "id": "c2-harunire-terrace",
@@ -251,11 +262,17 @@
 },
 {
 "id": "c3-richfield-kanuma",
-"seat": "unknown",
+"seat": "indoor",
 "quote": "",
 "cond": "",
 "cover": false,
-"cover_quote": ""
+"cover_quote": "",
+"src": {
+"url": "http://rich-field.net/%e3%82%ab%e3%83%95%e3%82%a7/",
+"checked": "2026-12-31",
+"note": "店内の席で一緒に食事できる"
+},
+"review": "公式ページを読み直して分類(2026-12-31)。根拠の文は読み取ったテキストと照合済み"
 },
 {
 "id": "c3-onelove-mibu",
@@ -387,11 +404,17 @@
 },
 {
 "id": "c3-mameanzu-cafe-atami",
-"seat": "unknown",
+"seat": "indoor_cond",
 "quote": "",
-"cond": "",
+"cond": "店内はマナーベルト必須",
 "cover": false,
-"cover_quote": ""
+"cover_quote": "",
+"src": {
+"url": "https://ardyb.crayonsite.info/",
+"checked": "2026-12-31",
+"note": "自宅のリビングを使ったカフェで、犬と店内で過ごせる"
+},
+"review": "Claude が公式ページの文を読み直して要約・条件を調整(2026-12-31)"
 },
 {
 "id": "c3-inunomori-side-b",
@@ -758,11 +781,17 @@
 },
 {
 "id": "c5-dog-cafe-jardin",
-"seat": "unknown",
+"seat": "indoor",
 "quote": "",
 "cond": "",
 "cover": false,
-"cover_quote": ""
+"cover_quote": "",
+"src": {
+"url": "https://www.hotel-crystal.co.jp/restaurant/dog-cafe-jardin/",
+"checked": "2026-12-31",
+"note": "リードを付ければ店内も全席で同伴できる"
+},
+"review": "公式ページを読み直して分類(2026-12-31)。根拠の文は読み取ったテキストと照合済み"
 },
 {
 "id": "c5-dog-cafe-eight",
@@ -830,11 +859,17 @@
 },
 {
 "id": "c5-inu-no-ie-relair",
-"seat": "unknown",
+"seat": "indoor_cond",
 "quote": "",
-"cond": "",
+"cond": "リード、場合によりマナーベルト",
 "cover": false,
-"cover_quote": ""
+"cover_quote": "",
+"src": {
+"url": "http://www.sctv.jp/~rirea20/access.html",
+"checked": "2026-12-31",
+"note": "喫茶ルームに犬と入れる"
+},
+"review": "公式ページを読み直して分類(2026-12-31)。根拠の文は読み取ったテキストと照合済み"
 },
 {
 "id": "c5-kalrs-cafe-maebashi",
@@ -983,11 +1018,17 @@
 },
 {
 "id": "c5-ino-no-mori-dog-garden",
-"seat": "unknown",
+"seat": "terrace_only",
 "quote": "",
 "cond": "",
 "cover": false,
-"cover_quote": ""
+"cover_quote": "",
+"src": {
+"url": "https://inoforest-dog.com/bbq/",
+"checked": "2026-12-31",
+"note": "BBQ広場の売店で買い、屋外の区画で犬と食事できる"
+},
+"review": "Claude が公式ページの文を読み直して要約・条件を調整(2026-12-31)"
 },
 {
 "id": "c5-dog-cafe-apricot-higashisuna",
@@ -1047,11 +1088,17 @@
 },
 {
 "id": "c5-kimura-botanical-dogfield",
-"seat": "unknown",
+"seat": "indoor",
 "quote": "",
 "cond": "",
 "cover": false,
-"cover_quote": ""
+"cover_quote": "",
+"src": {
+"url": "https://www.241.co.jp/cafe/",
+"checked": "2026-12-31",
+"note": "併設カフェは店内も犬と利用できる"
+},
+"review": "公式ページを読み直して分類(2026-12-31)。根拠の文は読み取ったテキストと照合済み"
 },
 {
 "id": "c5-cafe-lu-chigasaki",
@@ -1167,11 +1214,17 @@
 },
 {
 "id": "c5-cafe-renou-yonezawa",
-"seat": "unknown",
+"seat": "indoor_cond",
 "quote": "",
-"cond": "",
+"cond": "小型犬はカート等で店内、中大型はテラス",
 "cover": false,
-"cover_quote": ""
+"cover_quote": "",
+"src": {
+"url": "http://ren-ou.com/shopinfo.html",
+"checked": "2026-12-31",
+"note": "小型犬はカートで店内、中・大型犬はテラス"
+},
+"review": "公式ページを読み直して分類(2026-12-31)。根拠の文は読み取ったテキストと照合済み"
 },
 {
 "id": "c5-nagomu-cafe-yonezawa",
@@ -1263,27 +1316,45 @@
 },
 {
 "id": "c6-daitoonsen-jp",
-"seat": "unknown",
+"seat": "terrace_only",
 "quote": "",
 "cond": "",
 "cover": false,
-"cover_quote": ""
+"cover_quote": "",
+"src": {
+"url": "https://daitoonsen.jp/cafe.php",
+"checked": "2026-12-31",
+"note": "犬連れはテラス席を利用"
+},
+"review": "公式ページを読み直して分類(2026-12-31)。根拠の文は読み取ったテキストと照合済み"
 },
 {
 "id": "c6-dogcafe-wan-jp-shop-html",
-"seat": "unknown",
+"seat": "indoor_cond",
 "quote": "",
-"cond": "",
+"cond": "マナーベルト・パンツ着用",
 "cover": false,
-"cover_quote": ""
+"cover_quote": "",
+"src": {
+"url": "https://www.dogcafe-wan.jp/cafe.html",
+"checked": "2026-12-31",
+"note": "全室個室のドッグカフェに犬と入れる"
+},
+"review": "公式ページを読み直して分類(2026-12-31)。根拠の文は読み取ったテキストと照合済み"
 },
 {
 "id": "c6-ecotto-jp",
-"seat": "unknown",
+"seat": "indoor",
 "quote": "",
 "cond": "",
 "cover": false,
-"cover_quote": ""
+"cover_quote": "",
+"src": {
+"url": "https://ecotto.jp/cafe/",
+"checked": "2026-12-31",
+"note": "カフェは屋内も同伴できる(リード着用などのルールあり)"
+},
+"review": "Claude が公式ページの文を読み直して要約・条件を調整(2026-12-31)"
 },
 {
 "id": "c7-vingtie-com-petok",
@@ -1439,11 +1510,17 @@
 },
 {
 "id": "c7-tougei-net-m-chaya-dog",
-"seat": "unknown",
+"seat": "terrace_only",
 "quote": "",
 "cond": "",
 "cover": false,
-"cover_quote": ""
+"cover_quote": "",
+"src": {
+"url": "https://tougei.net/m-chaya/dog",
+"checked": "2026-12-31",
+"note": "弁当を買って外の席で食べる"
+},
+"review": "公式ページを読み直して分類(2026-12-31)。根拠の文は読み取ったテキストと照合済み"
 },
 {
 "id": "c7-mashiko-dandi-jp",
@@ -1496,11 +1573,17 @@
 },
 {
 "id": "c7-wankonoshippp-com",
-"seat": "unknown",
+"seat": "indoor",
 "quote": "",
 "cond": "",
 "cover": false,
-"cover_quote": ""
+"cover_quote": "",
+"src": {
+"url": "https://wankonoshippp.com/information/",
+"checked": "2026-12-31",
+"note": "室内の店内で犬と過ごせる"
+},
+"review": "公式ページを読み直して分類(2026-12-31)。根拠の文は読み取ったテキストと照合済み"
 },
 {
 "id": "c7-fuchukeyakiterrace-com",
@@ -1624,11 +1707,17 @@
 },
 {
 "id": "c7-gpi-group-co-jp-kaigaratei-annex",
-"seat": "unknown",
+"seat": "indoor",
 "quote": "",
 "cond": "",
 "cover": false,
-"cover_quote": ""
+"cover_quote": "",
+"src": {
+"url": "https://www.gpi-group.co.jp/kaigaratei_annex/",
+"checked": "2026-12-31",
+"note": "店内でもテラスでも愛犬と食事できる"
+},
+"review": "公式ページを読み直して分類(2026-12-31)。根拠の文は読み取ったテキストと照合済み"
 },
 {
 "id": "c7-re-fujita-jp-kuki-media-kurasi-spot-kuki-torusca",
@@ -1672,12 +1761,17 @@
 },
 {
 "id": "c7-inkrabbit-jp",
-"seat": "unknown",
+"seat": "terrace_only",
 "quote": "",
 "cond": "",
 "cover": false,
 "cover_quote": "",
-"review": "屋内の席か分からない"
+"review": "Claude が公式ページの文を読み直して要約・条件を調整(2026-12-31)",
+"src": {
+"url": "https://inkrabbit.jp/petdog/",
+"checked": "2026-12-31",
+"note": "庭を改装した屋外のカフェ(ウッドデッキと芝のエリア)"
+}
 },
 {
 "id": "c7-asagiri-foodpark-com-facilities-html",
@@ -1697,11 +1791,17 @@
 },
 {
 "id": "c7-poodle-bear-com",
-"seat": "unknown",
+"seat": "terrace_only",
 "quote": "",
 "cond": "",
 "cover": false,
-"cover_quote": ""
+"cover_quote": "",
+"src": {
+"url": "https://www.poodle-bear.com/dog%20terrace/",
+"checked": "2026-12-31",
+"note": "犬は店内に入れずテラス利用"
+},
+"review": "公式ページを読み直して分類(2026-12-31)。根拠の文は読み取ったテキストと照合済み"
 },
 {
 "id": "c7-riviera-co-jp-malibufarm",
@@ -1721,11 +1821,17 @@
 },
 {
 "id": "c7-58gh-jp-lohasclub-service-animalshill",
-"seat": "unknown",
+"seat": "indoor_cond",
 "quote": "",
-"cond": "",
+"cond": "一部の席で同伴可",
 "cover": false,
-"cover_quote": ""
+"cover_quote": "",
+"src": {
+"url": "https://58gh.jp/lohasclub/service/animalshill/",
+"checked": "2026-12-31",
+"note": "クラブハウス内のレストラン・カフェは一部で同伴できる"
+},
+"review": "Claude が公式ページの文を読み直して要約・条件を調整(2026-12-31)"
 },
 {
 "id": "c7-starrace-jp-about",
@@ -1906,12 +2012,17 @@
 },
 {
 "id": "c8-taros-beach-com-guide-kashiwazaki-dog-beach",
-"seat": "unknown",
+"seat": "indoor_cond",
 "quote": "",
-"cond": "",
+"cond": "海の家の座敷席・バー席",
 "cover": false,
 "cover_quote": "",
-"review": "海の家の席。屋内か分からない"
+"review": "Claude が公式ページの文を読み直して要約・条件を調整(2026-12-31)",
+"src": {
+"url": "https://taros-beach.com/guide/kashiwazaki-dog-beach/",
+"checked": "2026-12-31",
+"note": "海の家の座敷席にも犬と一緒に上がれる"
+}
 },
 {
 "id": "c8-sekiyahama-seihintei-com",
@@ -1963,19 +2074,31 @@
 },
 {
 "id": "c8-autabi-co-jp-andwan-kujukuri-daytrip",
-"seat": "unknown",
+"seat": "indoor",
 "quote": "",
 "cond": "",
 "cover": false,
-"cover_quote": ""
+"cover_quote": "",
+"src": {
+"url": "https://andwan-hotel.jp/kujukuri/faq/",
+"checked": "2026-12-31",
+"note": "レストラン内で犬と一緒に過ごせる"
+},
+"review": "公式ページを読み直して分類(2026-12-31)。根拠の文は読み取ったテキストと照合済み"
 },
 {
 "id": "c8-h-t-company-com-wp01-dog-run",
-"seat": "unknown",
+"seat": "terrace_only",
 "quote": "",
 "cond": "",
 "cover": false,
-"cover_quote": ""
+"cover_quote": "",
+"src": {
+"url": "https://h-t-company.com/wp01/dog-run/",
+"checked": "2026-12-31",
+"note": "店内は不可、併設のBBQで犬と食事"
+},
+"review": "公式ページを読み直して分類(2026-12-31)。根拠の文は読み取ったテキストと照合済み"
 },
 {
 "id": "c8-epinopan-com",
@@ -1987,11 +2110,17 @@
 },
 {
 "id": "c8-mogitore-jp",
-"seat": "unknown",
+"seat": "indoor_cond",
 "quote": "",
-"cond": "",
+"cond": "ペットカートか抱っこ",
 "cover": false,
-"cover_quote": ""
+"cover_quote": "",
+"src": {
+"url": "https://www.mogitore.jp",
+"checked": "2026-12-31",
+"note": "カートか抱っこで屋内の会場も利用できる"
+},
+"review": "公式ページを読み直して分類(2026-12-31)。根拠の文は読み取ったテキストと照合済み"
 },
 {
 "id": "c8-taisystem-co-jp-facilities-arakawa-sports-park-b",
@@ -2067,11 +2196,17 @@
 },
 {
 "id": "c8-hachioujinouen-com",
-"seat": "unknown",
+"seat": "indoor_cond",
 "quote": "",
-"cond": "",
+"cond": "個室のドッグハウス利用(有料)",
 "cover": false,
-"cover_quote": ""
+"cover_quote": "",
+"src": {
+"url": "https://www.hachioujinouen.com/withdogs.html",
+"checked": "2026-12-31",
+"note": "個室のドッグハウスで犬と食事できる"
+},
+"review": "公式ページを読み直して分類(2026-12-31)。根拠の文は読み取ったテキストと照合済み"
 },
 {
 "id": "c8-narita-farmland-com-2020-11-02",
@@ -2181,11 +2316,17 @@
 },
 {
 "id": "c8-howldeli-ariake-jp",
-"seat": "unknown",
+"seat": "indoor_cond",
 "quote": "",
-"cond": "",
+"cond": "店内は一部の席を除く",
 "cover": false,
-"cover_quote": ""
+"cover_quote": "",
+"src": {
+"url": "https://howldeli-ariake.jp/lunch/",
+"checked": "2026-12-31",
+"note": "店内は大部分の席、テラスは全席で可"
+},
+"review": "Claude が公式ページの文を読み直して要約・条件を調整(2026-12-31)"
 },
 {
 "id": "c8-anthill-co-jp-leon-bianco",
@@ -2245,11 +2386,17 @@
 },
 {
 "id": "c8-nylfmuseum-com-pet",
-"seat": "unknown",
+"seat": "indoor_cond",
 "quote": "",
-"cond": "",
+"cond": "店内は優先席でカート利用",
 "cover": false,
-"cover_quote": ""
+"cover_quote": "",
+"src": {
+"url": "https://nylfmuseum.com/pet/",
+"checked": "2026-12-31",
+"note": "店内は優先席、テラス席も利用できる"
+},
+"review": "公式ページを読み直して分類(2026-12-31)。根拠の文は読み取ったテキストと照合済み"
 },
 {
 "id": "c9-thespa-co-jp-thespark-shop-plaza",
@@ -2337,7 +2484,9 @@
 "quote": "",
 "cond": "",
 "cover": false,
-"cover_quote": ""
+"cover_quote": "",
+"exclude": true,
+"review": "園内カフェの公式ページに、ペット連れの来店は不可の記載(2026-12-31 確認)。カフェの一覧には載せない"
 },
 {
 "id": "c9-o-garden-tokyo-cafe",
@@ -2549,11 +2698,17 @@
 },
 {
 "id": "c11-kimitsu-kankou-com-gallery-romannomorirepublic",
-"seat": "unknown",
+"seat": "terrace_only",
 "quote": "",
 "cond": "",
 "cover": false,
-"cover_quote": ""
+"cover_quote": "",
+"src": {
+"url": "https://www.romannomori.co.jp/withDog/",
+"checked": "2026-12-31",
+"note": "食事施設の建物内は不可。犬と食事できる場所は別にある"
+},
+"review": "Claude が公式ページの文を読み直して要約・条件を調整(2026-12-31)"
 },
 {
 "id": "c11-hamadayamawine-com-about",
@@ -2581,11 +2736,17 @@
 },
 {
 "id": "c11-surfsnow-jp-green-g0077-htm",
-"seat": "unknown",
+"seat": "indoor_cond",
 "quote": "",
-"cond": "",
+"cond": "1階のWANKO cafeを利用",
 "cover": false,
-"cover_quote": ""
+"cover_quote": "",
+"src": {
+"url": "https://ryuoo.com/faq/",
+"checked": "2026-12-31",
+"note": "建物1階の専用カフェで犬と食事できる"
+},
+"review": "公式ページを読み直して分類(2026-12-31)。根拠の文は読み取ったテキストと照合済み"
 },
 {
 "id": "c11-saunaforestcabin-com-komorroko-farm-winery",

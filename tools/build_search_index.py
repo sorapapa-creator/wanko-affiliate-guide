@@ -372,8 +372,19 @@ def lodging(places):
     return items
 
 
+# カフェ・レストランの席の場所(cafes.html と同じ分け方)。検索の札に出し、「店内」「テラス席」でも探せるようにする(2026-12-31)
+SEAT_TAG = {"indoor": "店内で一緒", "indoor_cond": "店内(条件付き)", "terrace_only": "テラス席"}
+
+
+def cafe_seats():
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import build_cafe_page
+    return {i["id"]: i["seat"] for i in build_cafe_page.load()[0]}
+
+
 def outings(places):
     items = []
+    seats = cafe_seats()
     for head, body in articles(TYPES[1][1]):
         cid = attr(head, "id")
         rm = re.search(r'<span class="region">(.*?)</span>', body, re.S)
@@ -387,6 +398,8 @@ def outings(places):
         dog = sec_text(facts, r"犬の条件")
         kinds = attr(head, "data-kind").split() or ["travel"]
         tags = [KIND_LABEL.get(k, k) for k in kinds]
+        if seats.get(cid) in SEAT_TAG:
+            tags.append(SEAT_TAG[seats[cid]])
         point = clip(dog if dog and not bare(dog) else theme, POINT_MAX)
         area = (places.get(cid) or {}).get("area", "")
         alias = " ".join(aliases(region, area, name) + ([area] if area and area not in region else []))

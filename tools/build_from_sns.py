@@ -142,8 +142,22 @@ SCRIPT = r"""(function(){
 """
 
 
+SITE_URL = "https://sorapapa-creator.github.io/wanko-affiliate-guide/"
+MEDIA = ["instagram", "threads", "x", "youtube", "tiktok"]
+
+
+def links(data, key):
+    """動画ごとのリンクを媒体別に出す(--links <key>)。中継ページ sns/<媒体>.html が ?v= を入口ページへ渡す。"""
+    assert any(v["key"] == key for v in data["videos"]), "video-links.json に key %r がありません" % key
+    print("入口ページ  %sfrom-sns.html?v=%s" % (SITE_URL, key))
+    for m in MEDIA:
+        print("%-10s  %ssns/%s.html?v=%s" % (m, SITE_URL, m, key))
+
+
 def main():
     data = json.loads(DATA.read_text(encoding="utf-8"))
+    if "--links" in sys.argv:
+        return links(data, sys.argv[sys.argv.index("--links") + 1])
     block = render(data)
     s = PAGE.read_text(encoding="utf-8")
     if START in s:

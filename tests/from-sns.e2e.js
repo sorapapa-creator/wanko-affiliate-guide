@@ -109,6 +109,17 @@ const shot = async (page, name, opts = {}) => { if (SHOTS) { fs.mkdirSync(SHOTS,
   const errors = [];
   page.on("pageerror", e => errors.push(String(e)));
 
+  // ---- 0) 中継ページ: 動画ごとのリンク(?v=)を入口ページへ渡す。決めた形以外の値は渡さない
+  await test("sns/threads.html?v=cafe-settle: 入口ページでその動画が開いた状態になる", async () => {
+    await page.goto(base + "sns/threads.html?v=cafe-settle&x=1", { waitUntil: "commit" });
+    await page.waitForURL(u => String(u).endsWith(LANDING + "?v=cafe-settle"), { timeout: 4000 });
+    await page.waitForSelector('.sns-vlist li[data-v="cafe-settle"] details[open]', { timeout: 4000 });
+  });
+  await test("sns/threads.html?v=<決めた形でない値>: 値を捨てて入口ページへ移る", async () => {
+    await page.goto(base + "sns/threads.html?v=" + encodeURIComponent("A<b>/../x"), { waitUntil: "commit" });
+    await page.waitForURL(u => String(u).endsWith(LANDING), { timeout: 4000 });
+  });
+
   // ---- 1) 中継ページ: 計測を残したまま、入口ページへ移る
   for (const relay of RELAYS) {
     await test(`${relay}: 計測のスクリプトを読み、入口ページへ自動で移る(JS あり)`, async () => {
