@@ -10129,6 +10129,13 @@
    "source_url": "https://and-villa.jp/yado-kanri/information/sakura-terrace-izu-atagawa/",
    "checked_at": "2026-12-24",
    "body_sha256": "5498719ca513ca26b6eb40b94149243b8d13e5394aa975885b33045761293dba"
+  },
+  "d1231-minamiboso-oceanresort-com": {
+   "mode": "manual",
+   "text": "犬のみ可(犬以外のペットは不可)。室内犬が対象で、5頭までは追加の相談なしで同伴できる。6頭以上は事前に相談。大きさの制限は公式に記載なし。大型犬は宿に問い合わせを。",
+   "source_url": "https://www.minamiboso-oceanresort.com/qa/",
+   "checked_at": "2026-12-31",
+   "body_sha256": "2e4a1fe5fca0ac5ecbaa8bf2fc9e063d1d6785bb8bf066313e75d4fa05cb9d50"
   }
  },
  "dog_conditions_pipeline": {
