@@ -536,7 +536,12 @@ def render_card(it, near, hl, local_ids=()):
     if it["checked"]:
         out.append('<p class="ar-checked">公式情報の確認日: %s。料金・条件は予約や出発の前に確かめてください。</p>' % E(it["checked"]))
     acts = []
-    if it["ad"]:
+    # 施設単位の広告を対象棟の空室確認先に自動昇格させない。
+    hold = it["kind"] == "lodging" and it["id"] in {"c-tabinotei-zao", "c7-00052017"}
+    if hold:
+        note = "WithDog棟が対象か" if it["id"] == "c-tabinotei-zao" else "宿の所在地と対象プラン"
+        acts.append('<p class="ar-checked">予約前に%sを宿の公式案内でご確認ください。犬の頭数と体格もお伝えください。</p>' % note)
+    if it["ad"] and not hold:
         acts.append('<p class="ar-ad"><span class="ar-ad-tag">広告</span><a class="ar-btn" href="%s" target="_blank" '
                     'rel="sponsored nofollow noopener">%s ↗</a></p>' % (E(html.unescape(it["ad"]["href"])), E(it["ad"]["label"])))
         # 元カードの href は HTML の属性値のまま(& が生のこともある)なので、一度戻してから付け直す(URL は同じ)

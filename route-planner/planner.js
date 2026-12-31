@@ -91,6 +91,9 @@ function wankoStayCta(url) {
   let PLACES = [];
   let DESTINATIONS = [];
   let STOPS = [];
+  // DOG-014: 棟と販売先を照合中。施設・地図の原票は残し、旅程では旧リンクも含めて除外する。
+  const heldLodgings = new Set(["c-tabinotei-zao", "c7-00052017", "c8-00051432", "c8-00051613"]);
+  const holdMessage = "この宿は予約先を確認中です。別の行き先を選んでください。";
   const byId = new Map();
   const wpByLabel = new Map(); // 立ち寄り先の候補(位置のある掲載先 + SA・PA・道の駅)
   let destinationSummary = "";
@@ -125,7 +128,7 @@ function wankoStayCta(url) {
     for (const article of doc.querySelectorAll(spec.selector)) {
       const id = article.id.trim() || article.dataset.lodgingId?.trim();
       const heading = article.querySelector("h1, h2, h3, h4");
-      if (!id || !heading) continue;
+      if (!id || !heading || heldLodgings.has(id)) continue;
       const beforeHeading = textBeforeElement(article, heading);
       const address = article.querySelector(".stay-head p")?.textContent.trim()
         || beforeHeading.match(/(?:北海道|東京都|(?:京都|大阪)府|[\p{Script=Han}]{2,3}県)[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}0-9・ー\-]{0,18}/u)?.[0]
@@ -215,7 +218,20 @@ function wankoStayCta(url) {
     }
 
     // モデルコース(trip_plan)は 2026-10-03 にオーナー指示で廃止(分かりにくい)。places.json にも入れない
-    DESTINATIONS = published.filter((place) => place.type !== "trip_plan");
+    DESTINATIONS = published.filter((place) => place.type !== "trip_plan" && !heldLodgings.has(place.id));
+    for (const place of DESTINATIONS) {
+      if (!holdDomains.has(place.id)) continue;
+      const host = holdDomains.get(place.id);
+      place.links = (place.links || []).filter(link => {
+        try {
+          const u = new URL(link.url);
+          return !!host && !link.affiliate && u.protocol === "https:" && u.hostname === host;
+        } catch { return false; }
+      });
+      place.reserve = [];
+      place.photo = "";
+      delete TIMES[place.id];
+    }
     byId.clear();
     for (const place of DESTINATIONS) byId.set(place.id, place);
     PLACES = DESTINATIONS.filter((place) =>
@@ -259,7 +275,10 @@ function wankoStayCta(url) {
     const DEST_ALIASES = { "add60-ishinoie": "izu-ishinoie", "c2-haiji-no-mura": "c-heidi-village", "c4-komagatake-ropeway": "c2-komagatake-ropeway", "c5-aiken-no-eki-izukogen": "c3-aiken-no-eki-izukogen", "c6-00002930": "c2-kizuna-kinugawa", "c5-tansen-hotel-akayu": "c3-tansen-hotel", "c5-haramura-cafe": "haramura-cafe-dogfield", "c5-shimami-ryokuchi-dogrun": "niigata-shimami-dogrun", "c4-saigawa-2-ryokuchi-dogrun": "nagano-saigawa-second-dogrun", "c5-oinusama-park-fukushima": "fukushima-oinusama-park", "c5-aoba-no-mori-dogrun": "add60-aoba", "c5-jindai-botanical-park-dogrun": "add60-jindai", "c5-rokakoshunen-dogrun": "add60-rokakoshun-en", "c5-johoku-chuo-park-dogrun": "c3-johoku-chuo-dogrun", "c5-tokyo-doitsumura-wanchan-land": "n0924-doitsumura-wanland", "c5-zao-wanwan-land": "c-zao-wanwanland", "c5-meiken-bokujo-maebashi": "c-meiken-bokujo", "c5-myoko-skycable-dogrun": "c-myoko-skycable", "c5-showa-kinen-park-dogrun": "c2-showakinen", "c2-yatsugatake-wanko-niwa": "c-yatsugatake-shizen", "c5-makiba-park-yatsugatake": "c2-makiba-park", "c5-spa-dogsrun-chichibu": "c2-spa-dogsrun-chichibu", "c6-soleil-park-jp": "c2-soleil-no-oka", "c5-chichibu-muse-park": "c-chichibu-muse-park", "c5-tokorozawa-kokukinen-dogrun": "c3-tokorozawa-kokuu-dogrun", "c5-dog-cafe-moi-moi-odawara": "c3-dogcafe-moimoi", "c5-pet-wizard-cafe-ueda": "c3-pet-wizard-cafe-ueda", "c5-rich-field-kanuma": "c3-richfield-kanuma", "c5-doglle-house-hamamatsu": "c4-doglle-house", "c5-dog-park-runrunrun": "c4-dogpark-runrunrun", "c5-dogdept-garden-gotemba": "c4-dogdept-garden-gotemba", "c5-kashiwanoha-park-dogrun": "add60-kashiwanoha", "c5-fuefukigawa-fruit-park-dogrun": "fuefukigawa-fruit-park-dogrun", "c5-mothers-cafe-kamakura": "c3-mothers-cafe-kamakura", "c5-cafe-famille-izukogen": "c3-cafe-famille-izu", "c7-tateshina-times-jp-p-11324": "c7-web-komachi-com-p-229205", "c11-surfsnow-jp-green-g0077-htm": "c3-ryuoo-sora-terrace" };
     const rawDest = new URLSearchParams(location.search).get("dest");
     const destId = DEST_ALIASES[rawDest] || rawDest;
-    if (destId && byId.has(destId)) select.value = destId;
+    if (heldLodgings.has(destId)) {
+      select.value = "";
+      $("dest-hint").textContent = holdMessage;
+    } else if (destId && byId.has(destId)) select.value = destId;
     const shared = destId && byId.has(destId) ? await applySharedPlan(new URLSearchParams(location.search)) : null;  // kaizen-1230: 家族から送られてきたリンク
     updateDestinationLink();
     refreshWaypointChoices();
@@ -387,6 +406,25 @@ function wankoStayCta(url) {
   }
 
   // 掲載カードの予約サイトへのリンク(rel=sponsored)を予約先ごとに 1 本ずつ。楽天の空室データとは独立した「掲載情報」由来のリンク
+  // 施設の取り違え、または棟の販売条件を照合中。旧データとの混在時も適用。
+  const holdDomains = new Map([
+    ["c-tabinotei-zao", "www.tabinoteitaku.jp"], ["c7-00052017", "www.amaovilla.com"],
+    ["c8-00051432", ""], ["c8-00051613", ""]
+  ]);
+  function heldBooking(place, box) {
+    if (!holdDomains.has(place.id)) return false;
+    const note = place.id === "c-tabinotei-zao" ? "WithDog棟の販売条件を確認中です。" :
+      place.id === "c7-00052017" ? "城ヶ崎の対象施設と販売条件を確認中です。" : "犬の同伴条件を確認中です。";
+    box.replaceChildren(document.createTextNode(note + " 予約前に宿に直接ご確認ください。"));
+    for (const link of (place.links || []).slice(0, 1)) {
+      const a = document.createElement("a");
+      a.href = link.url; a.rel = "noopener noreferrer"; a.target = "_blank";
+      a.textContent = " 宿の公式案内を確認";
+      box.append(a);
+    }
+    return true;
+  }
+
   function reserveLinks(article) {
     const out = new Map();
     for (const a of article.querySelectorAll('a[rel~="sponsored"]')) {
@@ -1301,6 +1339,7 @@ function wankoStayCta(url) {
   window.addEventListener("storage", (e) => {
     if (e.key !== "wanko:plan-add" || !e.newValue) return;
     let msg; try { msg = JSON.parse(e.newValue); } catch (err) { return; }
+    if (heldLodgings.has(msg?.id)) return;
     const cb = msg && msg.id && document.querySelector(`.nb-pick[value="${CSS.escape(msg.id)}"]`);
     const out = $("nearby-actions");
     if (!cb) { if (out) out.insertAdjacentHTML("afterbegin", `<p class="warnbox">「${esc(msg.name || "")}」は今の行き先の近くの候補に入っていないため、行程に入れられませんでした。立ち寄り先として追加してください。</p>`); return; }
@@ -1919,6 +1958,12 @@ function wankoStayCta(url) {
   async function renderDestBooking(state) {
     const box = $("dest-booking"); if (!box || state.place.type !== "lodging") return;
     const gen = ++destBookingGen;
+    if (heldLodgings.has(state.place.id)) { box.textContent = holdMessage; return; }
+    if (heldBooking(state.place, box)) {
+      const next = $("next-note");
+      if (next) next.textContent = "対象の宿・客室は確認中です。";
+      return;
+    }
     box.innerHTML = `<p class="note">この日の空室(楽天トラベル・取得時点)を確認しています…</p>`;
     const r = await rakutenVacancy(state.place, state.options[state.current], state.booking);
     if (gen !== destBookingGen) return;
@@ -1979,8 +2024,11 @@ function wankoStayCta(url) {
 
   async function renderBooking(state) {
     const box = $("itin-booking"); if (!box) return;
-    const gen = ++bookingGen; const place = state.place; const o = state.options[state.current];
+    const gen = ++bookingGen; const place = state.place;
+    if (heldLodgings.has(place.id)) { box.textContent = holdMessage; return; }
+    const o = state.options[state.current];
     const sections = [];
+    if (heldBooking(place, box)) return;
     if (place.type === "lodging") {
       box.innerHTML = `<h3>予約する</h3><p class="note">楽天トラベルの取得時点の空室を確認しています…</p>`;
       const r = await rakutenVacancy(place, o, state.booking);

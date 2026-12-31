@@ -215,6 +215,7 @@
       let hiddenPet = 0, hiddenBudget = 0, hiddenNg = 0, hiddenMisfit = 0;
       for (const [id, h] of Object.entries(data.hotels)) {
         const place = PD.byId(id); if (!place) continue;
+        if (["c-tabinotei-zao", "c7-00052017", "c8-00051432", "c8-00051613"].includes(id)) continue;
         if (petOnly && !h.pet) { hiddenPet++; continue; }
         const pc = planCounts(h.plans, { size, dogs }); const shown = pc.shown; h.pet = pc.pet;
         if (!shown.length && pc.misfit) { hiddenMisfit++; continue; }  // 空いている客室・プランが今回の犬の大きさ・頭数に合わない(「小型〜中型のわんちゃんと」など)
