@@ -466,11 +466,17 @@
 },
 {
 "id": "c3-yadoriki-nanatsuboshi",
-"seat": "unknown",
+"seat": "indoor",
 "quote": "",
 "cond": "",
 "cover": false,
-"cover_quote": ""
+"cover_quote": "",
+"src": {
+"url": "https://dogrun-yadoriki.jp/",
+"checked": "2026-12-31",
+"note": "犬と一緒にカフェの中に入れる(犬用メニューあり)"
+},
+"review": "公式サイト(JS 描画のため内蔵ブラウザで閲覧)のカフェの案内を読んで分類(2026-12-31)"
 },
 {
 "id": "c4-cafe-armando-machida",
