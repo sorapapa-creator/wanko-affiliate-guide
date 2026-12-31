@@ -66,3 +66,37 @@
 .sns-landing .sns-trip-sub { margin: 0; }
 .sns-landing .sns-trip-sub a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-ink); font-size: 14px; font-weight: 700; }
 .sns-landing .sns-trip-note { margin: 8px 0 0; color: var(--muted-ink); font-size: 13px; line-height: 1.7; }
+
+/* 2026-12-31 見た動画を選ぶ: 題を押すと、関連ページ(主ボタン 1 つ)と関連の用品 2 品が開く。色はこのページの変数だけ・影なし */
+.sns-landing .sns-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.sns-landing .sns-chips button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 14px; background: #fff; border: 1px solid var(--line); border-radius: 999px; color: var(--text); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.sns-landing .sns-chips button span { color: var(--muted-ink); font-size: 12px; font-weight: 400; }
+.sns-landing .sns-chips button[aria-pressed="true"] { background: #8f4517; border-color: #8f4517; color: #fff; }
+.sns-landing .sns-chips button[aria-pressed="true"] span { color: #fff; }
+.sns-landing .sns-chips button:focus-visible, .sns-landing .sns-vmore button:focus-visible { outline: 3px solid #1f5fa8; outline-offset: 2px; }
+.sns-landing .sns-vlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sns-landing .sns-vlist li[hidden] { display: none; }
+.sns-landing .sns-vlist details { background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+.sns-landing .sns-vlist .sns-vhit details { border-color: #8f4517; border-width: 2px; }
+.sns-landing .sns-vlist summary { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px; min-height: 56px; padding: 8px 14px; cursor: pointer; list-style: none; }
+.sns-landing .sns-vlist summary::-webkit-details-marker { display: none; }
+.sns-landing .sns-vlist summary::after { content: "開く"; grid-row: 1 / span 2; grid-column: 2; color: var(--accent-ink); font-size: 13px; font-weight: 700; }
+.sns-landing .sns-vlist details[open] summary::after { content: "閉じる"; }
+.sns-landing .sns-vlist summary small { grid-column: 1; color: var(--muted-ink); font-size: 12px; }
+.sns-landing .sns-vlist summary b { grid-column: 1; font-size: 1rem; line-height: 1.5; word-break: auto-phrase; }
+.sns-landing .sns-vbody { padding: 0 14px 14px; }
+.sns-landing .sns-vmain { display: block; padding: 10px 14px; background: #8f4517; border-radius: 4px; color: #fff; text-decoration: none; }
+.sns-landing .sns-vmain b { display: block; font-size: 15px; line-height: 1.5; }
+.sns-landing .sns-vmain span { display: block; font-size: 13px; line-height: 1.5; }
+.sns-landing .sns-ghead { margin: 14px 0 6px; color: var(--muted-ink); font-size: 13px; font-weight: 700; }
+.sns-landing .sns-prods { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sns-landing .sns-prod { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; min-height: 72px; padding: 8px 10px; background: var(--accent-soft); border: 1px solid var(--line); border-radius: 8px; color: var(--text); text-decoration: none; }
+.sns-landing .sns-prod-img { width: 72px; height: 72px; object-fit: contain; background: #fff; border-radius: 4px; }
+.sns-landing .sns-prod-text { display: block; min-width: 0; }
+.sns-landing .sns-prod-text small { display: block; color: var(--accent-ink); font-size: 12px; font-weight: 700; }
+.sns-landing .sns-prod-text b { display: block; font-size: 14px; line-height: 1.5; }
+.sns-landing .sns-prod-text span { display: block; color: var(--muted-ink); font-size: 12px; line-height: 1.5; }
+.sns-landing .sns-vall { display: flex; align-items: center; min-height: 44px; margin-top: 4px; color: var(--accent-ink); font-size: 14px; font-weight: 700; }
+.sns-landing .sns-vmore { margin: 8px 0 0; }
+.sns-landing .sns-vmore button { width: 100%; min-height: 44px; padding: 8px 14px; background: #fff; border: 1px solid #8f4517; border-radius: 4px; color: var(--accent-ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.sns-landing .sns-vnote { margin: 8px 0 0; color: var(--muted-ink); font-size: 12px; line-height: 1.7; }

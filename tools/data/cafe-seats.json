@@ -1,0 +1,2702 @@
+[
+{
+"id": "chikusei-cafe-sora",
+"seat": "terrace_only",
+"quote": "犬同伴の飲食はテラス席",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "tsukuba-mo-cafe",
+"seat": "terrace_only",
+"quote": "犬同伴は中庭スペース／中型犬以下",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "pennylane-nasu-restaurant",
+"seat": "indoor_cond",
+"quote": "犬同伴はテラス・個室。個室は空き確認",
+"cond": "個室のみ（空き確認）",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "pennylane-tsukuba-dogs",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "haramura-cafe-dogfield",
+"seat": "indoor",
+"quote": "犬同伴の店内とテラスを案内",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "yatsugatake-dogrun-cafe-fleur",
+"seat": "indoor_cond",
+"quote": "同伴優先サンルーム2卓と天候に応じたテラス席",
+"cond": "サンルーム2卓は席数限定",
+"cover": true,
+"cover_quote": "同伴優先サンルーム2卓と天候に応じたテラス席"
+},
+{
+"id": "zao-sangoro-green",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "sendai-bowmu",
+"seat": "indoor",
+"quote": "室内カフェ・ランあり。対象犬と階段移動条件を確認",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "sendai-withdog-asahigaoka",
+"seat": "indoor",
+"quote": "愛犬同伴で利用できる犬カフェ",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "fukushima-oinusama-park",
+"seat": "indoor_cond",
+"quote": "屋内は10kg以下限定・マナーウェア必須",
+"cond": "屋内は10kg以下のみ",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "add60-azalea",
+"seat": "terrace_only",
+"quote": "犬同伴はテラス席。店内同伴可とは扱わない。",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "outing30-izu-granpal",
+"seat": "terrace_only",
+"quote": "園内の犬同伴可アトラクション・レストランのテラス席",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "outing30-izu-panorama",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "n0924-minamigaoka-nasu",
+"seat": "indoor",
+"quote": "軽食処サンガは店内も犬同伴可。",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "n0924-senbonmatsu",
+"seat": "terrace_only",
+"quote": "屋外テラス席で犬と食事可。",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "wan-little-garden-edogawa",
+"seat": "indoor",
+"quote": "愛犬と一緒に入れるカフェ・レストラン",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c-zao-wanwanland",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c-meiken-bokujo",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": "",
+"review": "ドッグカフェありの記載だけで席の場所が分からない"
+},
+{
+"id": "c2-harunire-terrace",
+"seat": "indoor_cond",
+"quote": "ギャラリー樹環は抱っこ・カートで店内可",
+"cond": "一部の店のみ・抱っこやカート",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c2-komuroyama-misora",
+"seat": "terrace_only",
+"quote": "山頂のCafé・321は屋外のテラス席",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-mothers-cafe-kamakura",
+"seat": "terrace_only",
+"quote": "テラス席は犬と一緒。",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-dogcafe-moimoi",
+"seat": "indoor",
+"quote": "店内で犬と一緒(リード着用)",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-cafe-nature-hiratsuka",
+"seat": "indoor",
+"quote": "カフェは店内・テラスとも犬と一緒に利用可",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-doubledoors-shichirigahama",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-cafe-remy-hiratsuka",
+"seat": "indoor",
+"quote": "店内でペットと一緒。",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-dogcafe-with-azumino",
+"seat": "indoor",
+"quote": "喫茶スペースで犬と一緒に過ごせる。",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-heart2dog-nagano",
+"seat": "indoor",
+"quote": "店内で犬と一緒。原則として飼い主1名につき2頭まで",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-sunny-terrace-nagano",
+"seat": "indoor",
+"quote": "店内で犬と同じテーブルで食事できる。",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-pet-wizard-cafe-ueda",
+"seat": "indoor_cond",
+"quote": "ペットと一緒に来店できるカフェ",
+"cond": "大型犬は専用テラス席",
+"cover": false,
+"cover_quote": "",
+"review": "大型犬はテラス席の案内"
+},
+{
+"id": "c3-ris-cafe-moka",
+"seat": "terrace_only",
+"quote": "飲食物をドッグランの飲食エリアで食べられる",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-metsa-reija-nasu",
+"seat": "indoor_cond",
+"quote": "店内に犬OKの席を設けている案内",
+"cond": "一部の犬OK席のみ",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-richfield-kanuma",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-onelove-mibu",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-cafe-green-johnson",
+"seat": "indoor",
+"quote": "小型犬から超大型犬まで店内で一緒に食事できる",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-hodaka-dogrun-n36",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-fukurou-no-mori",
+"seat": "indoor",
+"quote": "BBQエリア・ログハウスはペットと一緒に利用できる",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-wacafe-muu-kawagoe",
+"seat": "indoor_cond",
+"quote": "テラス満席時は一部店内も犬スペースになる案内",
+"cond": "テラス満席時のみ一部店内",
+"cover": true,
+"cover_quote": "ワンちゃんテラス(屋根・エアコンあり、一般の客と別の空間)"
+},
+{
+"id": "c3-wankuru-saitama",
+"seat": "indoor",
+"quote": "カフェで犬と一緒にランチ・カフェタイム",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-shiroinu-cafe",
+"seat": "indoor",
+"quote": "犬と一緒に入れるカフェ。",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-bubus-paw-matsudo",
+"seat": "indoor",
+"quote": "カフェは超大型犬も入店可",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-sashiros-cafe",
+"seat": "indoor",
+"quote": "犬と一緒に食事できる。屋内のリードフリーエリアあり。",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-cote-cafe-chiba",
+"seat": "terrace_only",
+"quote": "犬連れはテラス席のみの利用(店内席は不可)",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-tulsi-tateyama",
+"seat": "indoor",
+"quote": "犬と一緒に店内で食事できる。",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-piggies-cafe-tsumagoi",
+"seat": "terrace_only",
+"quote": "テラス席・中庭席のみペットOK。",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-wanport-suns",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-cabotcha-maebashi",
+"seat": "indoor",
+"quote": "店内でも犬と一緒に食事できる",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-aiken-no-eki-izukogen",
+"seat": "indoor",
+"quote": "カフェ&デリは店内・テラスとも犬OK",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-cafe-famille-izu",
+"seat": "indoor",
+"quote": "犬と一緒にソファ席で食事できる(店内ノーリード可)",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-mameanzu-cafe-atami",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-inunomori-side-b",
+"seat": "indoor_cond",
+"quote": "犬連れのカフェ利用はドッグラン利用者に限る",
+"cond": "ドッグラン利用者のみ",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-dc-castle-haruno",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-glad-garden-cafe",
+"seat": "indoor",
+"quote": "犬と一緒に過ごせる(店内・庭)",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-lotti-cafe-tsukuba",
+"seat": "indoor",
+"quote": "店内はリード着用かカートイン",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-cafe-birdie-tsukuba",
+"seat": "indoor_cond",
+"quote": "小・中型犬は店内で過ごせる(大型犬はテラス)",
+"cond": "店内は小・中型犬のみ",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-field-dogs-garden",
+"seat": "indoor",
+"quote": "カフェは犬と一緒に食事でき、犬用メニューもある",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c3-yadoriki-nanatsuboshi",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c4-cafe-armando-machida",
+"seat": "indoor_cond",
+"quote": "店内は1階のみリードを付けた犬OK",
+"cond": "1階のみ・おむつ着用",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c4-nikukyu-cafe",
+"seat": "indoor",
+"quote": "店内・テラス席とも全てペットOK",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c4-arms-yoyogi",
+"seat": "indoor",
+"quote": "店内で過ごせるのはPARK SIDE SHOP(代々木)",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c4-marutto-oji",
+"seat": "indoor",
+"quote": "店内も犬OK。店内・屋外とも全面マナーウェア着用必須",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c4-kuracafe-kanon",
+"seat": "indoor",
+"quote": "犬と来店できるカフェ(犬用メニューあり)",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c4-villapawa-minano",
+"seat": "indoor_cond",
+"quote": "混雑時の犬連れはテラス席の案内(雨の日に必ず屋内を使えるとは限らない)",
+"cond": "混雑時はテラス席",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c4-maron-hanny-toda",
+"seat": "indoor",
+"quote": "店内で犬と一緒(床は滑りにくいテラコッタ)",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c4-calm-cafe-hanyu",
+"seat": "terrace_only",
+"quote": "カフェは現在テラス席のみの案内",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c4-goros-cafe-kazo",
+"seat": "indoor_cond",
+"quote": "店内は奥の部屋が同伴可",
+"cond": "奥の部屋のみ・大型犬不可",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c4-dog-lounge-voice",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c4-foot-point-iwafune",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": "",
+"review": "雨の日はスカイデッキの下の案内で、店内席か分からない"
+},
+{
+"id": "c4-lamer-bleu-maebashi",
+"seat": "terrace_only",
+"quote": "犬同伴はテラス席のみOK。",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c4-mahalo-fujioka",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c4-poapoa-fuji",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c4-wan-cafe-ito",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c4-fukuchas-curry",
+"seat": "indoor",
+"quote": "テラス席・店内とも、小型犬から大型犬までOK",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c4-mr-outdoor-lab",
+"seat": "indoor_cond",
+"quote": "店内に入れるのは小型犬・中型犬まで(抱きかかえ・膝上・ペットカート)",
+"cond": "小中型犬を抱っこ・カートで",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c4-doglle-house",
+"seat": "indoor",
+"quote": "室内ドッグルームと店内で過ごせる。",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c4-kinmedai-no-eki",
+"seat": "terrace_only",
+"quote": "ワンちゃんと一緒のドッグテラスあり",
+"cond": "",
+"cover": false,
+"cover_quote": "",
+"review": "確かなのはドッグテラス。新設のドッグカフェの席は不明"
+},
+{
+"id": "c4-himawari-shokudo",
+"seat": "indoor",
+"quote": "犬を連れて一緒に食事できる。",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c4-franks-niigata",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c4-yamacafe-ippo",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c4-star-rice-field",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c4-tsurutontan-karuizawa",
+"seat": "indoor_cond",
+"quote": "1階に犬同伴で使えるエリアがあり、店内・店外を選べる",
+"cond": "1階の同伴エリアのみ",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c4-dapple-back-cafe",
+"seat": "terrace_only",
+"quote": "ドッグランは店の客専用。テラス席あり。",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c4-starry-park-izumigatake",
+"seat": "indoor",
+"quote": "施設全体で犬同伴OK(テラス席・店内に休憩スペース)",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c4-livingston-cafe-nasu",
+"seat": "indoor",
+"quote": "テラスも店内もペットOK",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c4-hakone-tenku-terrace",
+"seat": "terrace_only",
+"quote": "テラス席は犬OK。",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c4-dogdept-garden-karuizawa",
+"seat": "indoor",
+"quote": "カフェは店内。",
+"cond": "",
+"cover": false,
+"cover_quote": "",
+"review": "ほかの同系列店と同じ記載。DOG OK と カフェは店内"
+},
+{
+"id": "c4-dogdept-minatonomieruoka",
+"seat": "indoor",
+"quote": "DOG OK(カフェ&レストラン・ショップ)。",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c4-dogdept-garden-sano",
+"seat": "indoor",
+"quote": "DOG OK(カフェ&レストラン・ショップ)。",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c4-dogdept-garden-gotemba",
+"seat": "indoor",
+"quote": "DOG OK。カフェはドリンクとわんちゃんメニューのみ",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c4-dogdept-karuizawa-prince",
+"seat": "indoor",
+"quote": "DOG OK(カフェ&レストラン・ショップ)。",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-tsukuba-dog-forest-camp",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-eve-garden-cafe",
+"seat": "terrace_only",
+"quote": "テラス席とお庭で犬と一緒に過ごせる",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-chateau-princesse",
+"seat": "indoor",
+"quote": "犬と一緒に利用できるドッグカフェ。",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-aspire-no-mori-mito",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-mila-cafe-mito",
+"seat": "terrace_only",
+"quote": "テラス席で犬と一緒に過ごせる。",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-dog-cafe-jardin",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-dog-cafe-eight",
+"seat": "indoor",
+"quote": "全てのテーブルで犬と同席できる",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-oarai-seaside-station",
+"seat": "terrace_only",
+"quote": "犬OKのテラス席があるカフェで犬と一緒に過ごせる",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-kukuru-cafe-dog-garden",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-mori-no-dogrun-nasushiobara",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-le-chien-heureux",
+"seat": "indoor",
+"quote": "店内・ドッグランで犬をノーリードにして過ごせる",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-chance-dog-field-nasu",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-fundogs-nikko",
+"seat": "indoor",
+"quote": "カフェの店内・テラス席で犬と一緒に過ごせる",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-sunny-sonny-takanezawa",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-inu-no-ie-relair",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-kalrs-cafe-maebashi",
+"seat": "indoor",
+"quote": "犬と一緒に来店して店内で食事ができる",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-ichii-cafe-kusatsu",
+"seat": "terrace_only",
+"quote": "テラス席のみ犬同伴可(店内は不可)",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-fetch-cafe-kawagoe",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-able-cafe-kawagoe",
+"seat": "indoor",
+"quote": "犬と一緒に利用できるドッグカフェ",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-asima-minakami",
+"seat": "indoor_cond",
+"quote": "冬季は店内にペット同伴スペースあり",
+"cond": "店内は冬季の同伴スペースのみ",
+"cover": false,
+"cover_quote": "",
+"review": "屋根付きだが寒い日は閉鎖の記載。屋根・暖房の印は付けない"
+},
+{
+"id": "c5-the-doggys-park-tokorozawa",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-konas-coffee-koshigaya",
+"seat": "terrace_only",
+"quote": "インナーテラス(空調あり)と屋外テラスで犬同伴可。店内席は不可",
+"cond": "",
+"cover": true,
+"cover_quote": "インナーテラス(空調あり)と屋外テラスで犬同伴可"
+},
+{
+"id": "c5-dogdept-cafe-laketown",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-dogdept-garden-kisarazu",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-dog-park-lamiuelle",
+"seat": "indoor",
+"quote": "利用規約あり。カフェは犬同伴可。",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-inzai-animal-therapy-place",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-k9cosmic-kashiwa",
+"seat": "terrace_only",
+"quote": "テラス席のあるカフェ",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-32wan-dog-cafe-kashiwa",
+"seat": "indoor_cond",
+"quote": "カフェ・ガーデン・テラスはリードフリー",
+"cond": "小型犬専用",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-dogcafe-mushroom-todoroki",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-dog-house-unique-cafe",
+"seat": "indoor",
+"quote": "犬と一緒に利用できるドッグカフェ",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-gris-store-cafe-tachikawa",
+"seat": "indoor",
+"quote": "犬と一緒に店内(STORE・CAFEエリア)を利用できる",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-dog-cafe-aloha-ilio",
+"seat": "indoor",
+"quote": "店内20席・テラス4席で犬同伴可",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-smiley-smile-sagamihara",
+"seat": "indoor",
+"quote": "店内に犬と入れる。必ずリード着用",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-ino-no-mori-dog-garden",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-dog-cafe-apricot-higashisuna",
+"seat": "indoor",
+"quote": "店内・テラス席で犬同伴可",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-the-dog-park-toyosu",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-decos-dog-cafe-denenchofu",
+"seat": "indoor",
+"quote": "店内で犬と一緒に食事ができる",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-latere-garden-yokohama",
+"seat": "indoor_cond",
+"quote": "店内エリアは25kg以下の小型犬・中型犬のみ",
+"cond": "25kg以下の小・中型犬のみ",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-inuk-base-kawasaki",
+"seat": "terrace_only",
+"quote": "テラス席で犬と一緒にカフェ利用",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-la-cittadella-kawasaki",
+"seat": "terrace_only",
+"quote": "該当店舗のテラス席)はリードまたはバッグ・カートで同伴可",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-mothers-cafe-kamakura",
+"seat": "terrace_only",
+"quote": "排泄物は飼い主が処理。テラス席はペット可",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-kimura-botanical-dogfield",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-cafe-lu-chigasaki",
+"seat": "indoor_cond",
+"quote": "店内は小型犬のみ(足元にカーペットのあるテーブルを利用)",
+"cond": "店内は小型犬のみ",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-rotisserie-pyrenees-karuizawa",
+"seat": "terrace_only",
+"quote": "ペット連れは屋外のテラス席を利用",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-mizu-no-ne-shimosuwa",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-forest-garden-seasha-hakuba",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-dog-cafe-iori-kofu",
+"seat": "indoor",
+"quote": "全席で犬と同席可(犬専用スペースなし)",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-rose-farm-fuefuki",
+"seat": "indoor",
+"quote": "店内・ドッグランともにマナーベルト(マナーパンツ)着用",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-cafe-famille-izukogen",
+"seat": "indoor",
+"quote": "店内のソファ席で犬と一緒に食事ができる",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-larrys-company-mikkabi",
+"seat": "indoor",
+"quote": "店内で犬と一緒に食事ができる",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-cafe-the-rodhos-hamanako",
+"seat": "indoor",
+"quote": "店内・テラス席・個室で犬と一緒に食事ができる",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-ruff-ruff-kitakata",
+"seat": "indoor",
+"quote": "店内も犬同伴可、ラン内にテラス席",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-dogland-bros-koriyama",
+"seat": "indoor",
+"quote": "施設内すべて愛犬同伴可(多頭・大型犬可)",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-azuma36cafe-fukushima",
+"seat": "terrace_only",
+"quote": "外席(テラス)は犬連れで利用可",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-roy-cafe-fukushima",
+"seat": "indoor",
+"quote": "店内で犬・猫と一緒に食事ができる",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-cafe-dogwood-iwaki",
+"seat": "indoor",
+"quote": "店内・テラス席・ドッグランで犬と一緒に過ごせる",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-cafe-renou-yonezawa",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-nagomu-cafe-yonezawa",
+"seat": "terrace_only",
+"quote": "テラス席のみ同伴可(店内は不可)",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-cafe-lino-yonezawa",
+"seat": "indoor",
+"quote": "店内は小〜中型犬まで入店可(大型犬は飼い主がリードを持っていれば可)",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-mori-no-cafe-tsuchiura",
+"seat": "indoor_cond",
+"quote": "室内は犬同伴可能な専用カフェルーム",
+"cond": "室内は専用カフェルーム（1時間制）",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-dog-cafe-chiot-fukaya",
+"seat": "indoor",
+"quote": "店内・テラス席・ドッグランで犬と一緒に過ごせる",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-jurun-hanno",
+"seat": "indoor_cond",
+"quote": "室内は中型犬まで入室可",
+"cond": "室内は中型犬まで",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c5-jibiyell-cafe-hanno",
+"seat": "indoor",
+"quote": "大型犬も店内同伴OK",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c6-choshikanko-com-kankodb",
+"seat": "terrace_only",
+"quote": "カフェのテラス席ならペット同伴で食事も可能",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c6-dharma-llc-ome",
+"seat": "indoor",
+"quote": "カフェでは犬と一緒にくつろげる",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c6-miura-info-ne-jp-gourmet-aburatsubo-amielle-dog",
+"seat": "indoor",
+"quote": "店内、テラスOK",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c6-dogcafebell-owst-jp",
+"seat": "indoor",
+"quote": "店内に愛犬がのびのび遊べる広場を完備",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c6-ocean-dog-park-net",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c6-daitoonsen-jp",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c6-dogcafe-wan-jp-shop-html",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c6-ecotto-jp",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-vingtie-com-petok",
+"seat": "terrace_only",
+"quote": "店内入店は不可でガーデン・テラス席での同伴飲食が可能",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-koedobonappetit-kawagoe-owst-jp",
+"seat": "terrace_only",
+"quote": "テラス席のみペット同伴可",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-mv2ur-hp-peraichi-com-brand-site-p1-1",
+"seat": "terrace_only",
+"quote": "テラス席はわんこOK",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-fusanoeki-fusa-co-jp-salad",
+"seat": "indoor",
+"quote": "店内全席同伴OK",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-parasol-cafe",
+"seat": "terrace_only",
+"quote": "テラス席のみ同伴可能",
+"cond": "",
+"cover": true,
+"cover_quote": "冷暖房完備および雨天対応の設備がある"
+},
+{
+"id": "c7-laulea-rainbow-com",
+"seat": "terrace_only",
+"quote": "テラス席のみ同伴可能",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-tone-cafe-jp-shop",
+"seat": "terrace_only",
+"quote": "カフェはテラス席のみ同伴可",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-cafe-fresnel-jp-2025-10-30-439",
+"seat": "terrace_only",
+"quote": "テラス席のみ同伴可能",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-cafeandbarnano-owst-jp",
+"seat": "terrace_only",
+"quote": "テラス席のみ可能であることが明記されている",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-cafe-sugar-kawagoe-com",
+"seat": "indoor_cond",
+"quote": "バギー・リュックをご利用の場合は店内",
+"cond": "店内はバギー・リュックのみ",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-pizza-french-bulldog-com",
+"seat": "terrace_only",
+"quote": "テラス席ではワンちゃん連れ・ペット同伴でお食事ができます",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-the-meat-dutch-com",
+"seat": "indoor",
+"quote": "終日店内外ワンちゃん連れOK",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-take-and-co-largo",
+"seat": "terrace_only",
+"quote": "テラス席はペットとのご利用が可能",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-eskycoffee-byizzyscafe-com",
+"seat": "terrace_only",
+"quote": "テラス席での犬同伴入店が可能",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-ash-1000fr-com",
+"seat": "indoor",
+"quote": "愛犬と一緒に店内へお入りいただけます",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-mozart-nextone-com",
+"seat": "terrace_only",
+"quote": "ペット同伴可能なテラス席があること",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-kimikura-jp-cafe",
+"seat": "terrace_only",
+"quote": "テラス席のみ（店内は禁煙）",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-nagareyama-sanpo-net-2025-09-22-68",
+"seat": "indoor",
+"quote": "店内同伴可（満席時は要予約）",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-chiffon1216-favy-jp-notices",
+"seat": "indoor",
+"quote": "店内同伴可。マナーベルトの着用必須",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-tougei-net-m-chaya-dog",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-mashiko-dandi-jp",
+"seat": "indoor_cond",
+"quote": "一部屋2テーブルの愛犬同伴可能なお部屋あり",
+"cond": "同伴可の部屋（2卓）のみ",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-ogamuku-com-mashikoman",
+"seat": "terrace_only",
+"quote": "外のテーブル席で同伴可能",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-cafe-komorebi-com",
+"seat": "indoor_cond",
+"quote": "ワンちゃんOKのお部屋のみ床に降ろしていただけます",
+"cond": "専用室以外は抱っこ・カート",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-trico-kawaguchi-jp-shop-00000386341",
+"seat": "indoor_cond",
+"quote": "中型犬まで可。マナーウェアの着用必須",
+"cond": "中型犬まで",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-umikaze-mametenchotto-com",
+"seat": "terrace_only",
+"quote": "全席テラス席",
+"cond": "",
+"cover": false,
+"cover_quote": "",
+"review": "紹介文に全席テラス席"
+},
+{
+"id": "c7-willfun-jp",
+"seat": "indoor",
+"quote": "カフェスペースは同伴OKだが店内ではリード着用必須",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-wankonoshippp-com",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-fuchukeyakiterrace-com",
+"seat": "terrace_only",
+"quote": "テラス席はペット同伴OKであり",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-sorriso-dogs-com",
+"seat": "indoor",
+"quote": "店内ではリード装着、椅子利用時はカフェマット使用",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-web-komachi-com-p-229205",
+"seat": "indoor",
+"quote": "店内での同伴可（各席にリードフックあり）",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-tateshina-times-jp-p-11324",
+"seat": "indoor",
+"quote": "店内にワンちゃんを連れて入れる",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-greve-t-co-jp-gk",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-thinving-net-food-27986",
+"seat": "indoor",
+"quote": "ドッグカフェとして犬連れ歓迎",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-cafenowa-jp-archives-cafe-00103",
+"seat": "indoor",
+"quote": "ワンちゃんが入れて小さなドックランと車の展示のある",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-cocomo-mag-jp-spot-joiereve",
+"seat": "indoor_cond",
+"quote": "屋内は10kgまで、屋外は20kgまでの小型～中型犬に利用を限定",
+"cond": "屋内は10kgまで",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-nanala0401-com",
+"seat": "indoor",
+"quote": "店内でもワンちゃんと一緒のご来店が可能",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-mahalo-f-jp",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-selm-kitakaruizawa-com-selm-cafe",
+"seat": "indoor",
+"quote": "店内・ウッドデッキ・ドッグランで利用可能",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-tetelab-me-review-cafe-boba-isumi",
+"seat": "terrace_only",
+"quote": "屋外デッキテラスのみ同伴可能（店内不可）",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-blanka-cafe",
+"seat": "indoor_cond",
+"quote": "店内席は同時4頭まで制限あり",
+"cond": "店内は同時4頭まで",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-hayama-zushi-style-earthen-place",
+"seat": "indoor",
+"quote": "店内やガーデンテーブルでの食事OK",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-seisholover-clover-living-jp-gourmet-cafe-oiso-s",
+"seat": "indoor",
+"quote": "店内、テラス席どちらもペット同伴OK",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-gpi-group-co-jp-kaigaratei-annex",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-re-fujita-jp-kuki-media-kurasi-spot-kuki-torusca",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-saitamataisa-com-202405-dog-run-cafe-tokigawa",
+"seat": "terrace_only",
+"quote": "テラス席でもフェンスで囲まれた空間で自由に遊ばせられる",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-campagne-crayonsite-net",
+"seat": "indoor_cond",
+"quote": "ペット同伴OKとし、個室でのくつろぎや手作り料理を提供",
+"cond": "個室（要予約）",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-lukes-tearoom-nippon-picture-com",
+"seat": "indoor",
+"quote": "店内でペットと一緒に食事可能",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-glass-and-grass-com-post",
+"seat": "indoor",
+"quote": "ワンちゃん室内同伴が可能である",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-inkrabbit-jp",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": "",
+"review": "屋内の席か分からない"
+},
+{
+"id": "c7-asagiri-foodpark-com-facilities-html",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-nasu-kankoyana-jp-guide",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-poodle-bear-com",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-riviera-co-jp-malibufarm",
+"seat": "terrace_only",
+"quote": "テラス席のみ同伴可。ドッグスペース",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-weinspark-jp-ebina",
+"seat": "indoor",
+"quote": "U-BASE棟（U-Car・アウトドア）はペットと一緒にご入店可能",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-58gh-jp-lohasclub-service-animalshill",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-starrace-jp-about",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c7-thehousefarm-holiday",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-japari-tateyama-com-restaurant",
+"seat": "indoor",
+"quote": "お食事処にはご一緒にお越しいただけます",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-inubousaki-jp-restaurant-html",
+"seat": "indoor_cond",
+"quote": "ワンちゃんルームあり。小型犬から大型犬まで大歓迎",
+"cond": "ワンちゃんルーム",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-musashinokk-co-jp-suijin-en-with-dog",
+"seat": "indoor_cond",
+"quote": "1階ホール席のみ利用可（ペットカート入店可）",
+"cond": "1階ホール・土日祝17時〜",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-mapotei-com-dogfriendly",
+"seat": "indoor",
+"quote": "店内同席可。マーキングする場合はマナーベルトやオムツ着用必須",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-ooharaya-com-2016-09-20-dog",
+"seat": "terrace_only",
+"quote": "テラス席をペット連れのお客様にご利用いただいている",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-gaia-fruits-net-information-html",
+"seat": "terrace_only",
+"quote": "テラス席のみ同伴可。リード着用および排泄物の持ち帰り",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-twelve-surf-com-kujukuri-dog-friendly-cafe-twelv",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-rojicafe-com",
+"seat": "indoor_cond",
+"quote": "10kg以下のワンちゃん限定。マナーベルト着用必須。カフェ席ではペットカート等利用",
+"cond": "10kg以下・席はカート等",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-indy-house-com",
+"seat": "indoor",
+"quote": "店内に犬と入れる。テラス席もある",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-dogcafe-lounge-com",
+"seat": "indoor",
+"quote": "店内は大型犬スペースと小型犬スペースに分かれています",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-izutsukigase-com-dogspace",
+"seat": "terrace_only",
+"quote": "テラス席のみ同伴可（店内不可）",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-play-mon-jp",
+"seat": "indoor",
+"quote": "店内OK。リードフックや犬用ベッド完備",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-azumagura-com",
+"seat": "terrace_only",
+"quote": "テラス席でのペット同伴が可能であること",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-6hundred-club",
+"seat": "terrace_only",
+"quote": "お行儀の良いわんちゃんはテラス席で同伴可能です",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-uminoeki99-com-2203",
+"seat": "terrace_only",
+"quote": "2階テラス席の一部のみ同伴可能",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-mamenoki-park-com",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": "",
+"review": "屋内の席か分からない"
+},
+{
+"id": "c8-hanakoganeicafe-info",
+"seat": "terrace_only",
+"quote": "テラス席のみ同伴可。リードフック＆お水もご用意",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-santome-community-com-with-dog",
+"seat": "indoor_cond",
+"quote": "交流プラザは店内一部エリア・テラス席",
+"cond": "店内は一部エリアのみ",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-kanagawa-hattoribokujou-com-question",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-kurinosato-jp",
+"seat": "terrace_only",
+"quote": "屋根付きオープンテラス、空調付きローズガーデンテラス",
+"cond": "",
+"cover": true,
+"cover_quote": "屋根付きオープンテラス、空調付きローズガーデンテラス"
+},
+{
+"id": "c8-taros-beach-com-guide-kashiwazaki-dog-beach",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": "",
+"review": "海の家の席。屋内か分からない"
+},
+{
+"id": "c8-sekiyahama-seihintei-com",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-restaurant-campagna-com",
+"seat": "terrace_only",
+"quote": "ワンちゃんを連れてテラスでお食事できる",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-kamata-cafe-com-2023-07-09",
+"seat": "indoor",
+"quote": "蒲田カフェは店内どこでも犬連れOK",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-cafe-noconoa-jp",
+"seat": "indoor_cond",
+"quote": "中型犬・大型犬は店内スペースに限りがあるため事前相談が必要",
+"cond": "中・大型犬は事前相談",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-tassonomori-jp",
+"seat": "terrace_only",
+"quote": "カフェのテラス席にリードフック設置",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-jennie-jp",
+"seat": "terrace_only",
+"quote": "カフェはテラス席での同伴が可能",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-autabi-co-jp-andwan-kujukuri-daytrip",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-h-t-company-com-wp01-dog-run",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-epinopan-com",
+"seat": "terrace_only",
+"quote": "テラス席のみ、リード着用必須",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-mogitore-jp",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-taisystem-co-jp-facilities-arakawa-sports-park-b",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-kfv-co-jp-dog-camp-kanto-2",
+"seat": "terrace_only",
+"quote": "併設カフェはテラス席などで利用可能です",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-shikisaikan-tokigawa-com-q-a",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-osteriailfaro-webu-jp",
+"seat": "terrace_only",
+"quote": "テラス席のみ（店内は補助犬以外不可）",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-cafe-strawberrypot-com",
+"seat": "terrace_only",
+"quote": "オープンデッキのみ利用可",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-takivillage-lepo-com",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-fruitsland-jp",
+"seat": "indoor_cond",
+"quote": "室内イートインはキャリーケース、カート、抱っこに限りOK",
+"cond": "キャリー・カート・抱っこのみ",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-2-ieme-com",
+"seat": "terrace_only",
+"quote": "テラス席でのペット同伴が可能であり",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-yamanokawa-jp",
+"seat": "indoor",
+"quote": "カフェはペット入店OK",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-hachioujinouen-com",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-narita-farmland-com-2020-11-02",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": "",
+"exclude": true,
+"review": "カフェ・店舗内は同伴不可の記載。カフェの一覧に載せない"
+},
+{
+"id": "c8-italian9200-owst-jp",
+"seat": "terrace_only",
+"quote": "テラス席でのペット同伴が可能であること",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-choshi-dentetsu-jp-vspot-23",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-petitmura-com",
+"seat": "terrace_only",
+"quote": "「TEA HOUSE はっぱ」のテラス席はペットと一緒にご利用いただけます",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-ilpiacere-owst-jp",
+"seat": "terrace_only",
+"quote": "ランチタイムのテラス席でご利用いただけます",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-kiwa-group-co-jp-demodeheaven-sagamihara",
+"seat": "indoor",
+"quote": "店内、テラスでの同伴OK",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-azzurramare-jp-index-html",
+"seat": "terrace_only",
+"quote": "テラス席の一部にて終日承っております",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-marisa-hamanako-owst-jp",
+"seat": "terrace_only",
+"quote": "テラス席のみ同伴可（屋外テラス&サンルーム風の屋内テラス席）",
+"cond": "",
+"cover": true,
+"cover_quote": "サンルーム風の屋内テラス席あり"
+},
+{
+"id": "c8-cross-wonder-dining-com",
+"seat": "terrace_only",
+"quote": "ペット同伴ならテラスや広大な屋外エリア",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-lockheart-info-pet",
+"seat": "terrace_only",
+"quote": "レストランはテラス席、施設内はできるだけ抱っこ",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-uneate-com-plan-pets",
+"seat": "indoor",
+"quote": "船内で自由に動き回ってOK",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-e-vino-owst-jp",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-pcube-owst-jp",
+"seat": "terrace_only",
+"quote": "テラス席のみペット同伴可",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-howldeli-ariake-jp",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-anthill-co-jp-leon-bianco",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-icyokohama-pier8-com-plan-dogfriendly",
+"seat": "terrace_only",
+"quote": "テラス席のみ。リードの着用が必要",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-restore-sea-jp-page-id-399",
+"seat": "indoor",
+"quote": "店内・テラス共にわんちゃんOK",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-kaiholo-jp-about",
+"seat": "terrace_only",
+"quote": "テラス席のみ同伴OK。混雑時やワンちゃんの相性により",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-musee-de-jansem-jp-information-ok",
+"seat": "terrace_only",
+"quote": "テラス席のみ。リードをおつけいただくかゲージに入れていただく",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-herb-fuji-com",
+"seat": "terrace_only",
+"quote": "ふじパノラマカフェは店内不可だがデッキスペースで食事可",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-sakurakagami-com-2026-01-13-post-2971",
+"seat": "terrace_only",
+"quote": "晴天時に限りテラス席のみ可能",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c8-nylfmuseum-com-pet",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-thespa-co-jp-thespark-shop-plaza",
+"seat": "terrace_only",
+"quote": "農園北側芝生、カフェ屋外テラス",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-jon-nobi-com-3727",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-petcafesky-com-rules-cafe",
+"seat": "indoor",
+"quote": "店内への出入りはリードまたは抱っこ",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-gohantocafe-bluestar-com-menu",
+"seat": "indoor",
+"quote": "店内ペット同伴可。首輪・リードを着用し",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-suwa-tourism-jp-archives-002336",
+"seat": "terrace_only",
+"quote": "町観光協会公式はテラスのペット同伴を案内",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-yatsugatake-club-com-guide",
+"seat": "terrace_only",
+"quote": "レストランテラス同伴可",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-nico-cafe-com",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-sakurabi-odrb-jp",
+"seat": "terrace_only",
+"quote": "犬同伴は屋根付きテラス2卓。店内不可",
+"cond": "",
+"cover": true,
+"cover_quote": "犬同伴は屋根付きテラス2卓"
+},
+{
+"id": "c9-seasaw7beach-com",
+"seat": "terrace_only",
+"quote": "海を望むデッキ席でペット同伴可",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-akiusha-jp-faq",
+"seat": "terrace_only",
+"quote": "小型犬に限り庭の席で利用可。店内不可",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-yakurai-garden-com-garden",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-o-garden-tokyo-cafe",
+"seat": "terrace_only",
+"quote": "犬同伴は外席。注文時は抱っこしてレジに行ける",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-park-community-kibaco-com",
+"seat": "terrace_only",
+"quote": "犬と食事できるのはカフェのテラス席",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-buzz-st-com-cafe",
+"seat": "indoor",
+"quote": "店内全席ペット同伴可",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-maera-jp",
+"seat": "indoor",
+"quote": "愛犬と店内入店可能",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-nasushiobara-kanko-jp-gourmet-list-28704",
+"seat": "indoor",
+"quote": "店内・テラスともペット可と案内",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-hamys-jp-attention",
+"seat": "indoor",
+"quote": "全席ペット同伴可。多頭等は個室相談可",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-hikari-coffee-com",
+"seat": "terrace_only",
+"quote": "犬と同席できるのはテラス席",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-moeginomura-co-jp-establishment-gardencafe-by-rock",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-doginthefield-simdif-com",
+"seat": "indoor",
+"quote": "店内はリードでつなぎ、リードフック使用",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-odaiba-decks-com-shop-detail-11030000",
+"seat": "indoor",
+"quote": "店舗内すべてペット同伴可",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-ldb-dog",
+"seat": "indoor",
+"quote": "愛犬との食事ができるドッグカフェと案内",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-herb-cool-com",
+"seat": "terrace_only",
+"quote": "レストランはテラスのみ",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-rain-dogs-jp-info",
+"seat": "indoor",
+"quote": "店内はリードフックにつなぐか膝に抱える",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-tenku-school-com",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-shoplist-cheesegarden-jp-detail-200",
+"seat": "terrace_only",
+"quote": "犬同伴は屋外席のみ。店内不可",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-shoplist-cheesegarden-jp-detail-111",
+"seat": "terrace_only",
+"quote": "犬同伴は屋外席のみ。店内不可",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-matecafe-jimdofree-com",
+"seat": "indoor",
+"quote": "愛犬と店内入店可、マナー遵守",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-regence-jp-cafe",
+"seat": "terrace_only",
+"quote": "テラス席のみ愛犬同伴可",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-portebonehur-simdif-com",
+"seat": "indoor",
+"quote": "カフェスペース全て犬入店可",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-niigata-coffee-com",
+"seat": "terrace_only",
+"quote": "テラス席で愛犬と食事可",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-info-west-shop-co-jp-store-joetsucafe",
+"seat": "terrace_only",
+"quote": "テラス席で犬連れ利用可",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-cheri-bosco-com-about",
+"seat": "indoor",
+"quote": "店内ペット同伴可、犬用おやつ等持込可",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-ao-lakeside-com-info",
+"seat": "terrace_only",
+"quote": "一部テラスエリアのみ犬利用可",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-huge-co-jp-service-restaurant-cafe-iwai-terrace",
+"seat": "indoor_cond",
+"quote": "店内一部は小型・中型犬まで利用可",
+"cond": "店内一部・中型犬まで",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-sengenchaya-jp-about",
+"seat": "terrace_only",
+"quote": "犬同伴はテラス席のみ。店内不可",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c9-yyjam-com-dallas-pet",
+"seat": "indoor",
+"quote": "工房・レストランの店内ペット同伴可",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c11-kimitsu-kankou-com-gallery-romannomorirepublic",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c11-hamadayamawine-com-about",
+"seat": "indoor_cond",
+"quote": "店内に入る場合は抱っこが必要",
+"cond": "店内は抱っこのみ",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c11-todai-vm-tokyo",
+"seat": "indoor_cond",
+"quote": "指定ソファ席とテラスで犬と食事可",
+"cond": "指定ソファ席とテラス",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c11-ristoranterin-owst-jp",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c11-surfsnow-jp-green-g0077-htm",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c11-saunaforestcabin-com-komorroko-farm-winery",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c12-hakuba47-co-jp-summer-dogs",
+"seat": "terrace_only",
+"quote": "飲食店のテラス席で同伴可能。飲食店の店内は入店不可",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "c12-gourmet513-com-page-index-gs-xokva48yqahc",
+"seat": "terrace_only",
+"quote": "テラス席は犬連れOKであり",
+"cond": "",
+"cover": true,
+"cover_quote": "屋根付きテラス"
+},
+{
+"id": "c12-soraniwa-style-2026-09-26-post-2422",
+"seat": "terrace_only",
+"quote": "外のガーデン席がワンちゃんOK席",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "d1008-brands-balnibarbi-com-brands-restaurants-beside-seaside",
+"seat": "terrace_only",
+"quote": "ペット同伴はテラス席のみ",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "d1008-ukai-co-jp-atelier-cafe-factory",
+"seat": "terrace_only",
+"quote": "ペット同伴はテラス席のみ",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "d1008-oouchijuku-com",
+"seat": "unknown",
+"quote": "",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "d1025-washokudokoro-rin-withdog-com-before-visit",
+"seat": "indoor",
+"quote": "全席で犬同伴可。1人につき2頭まで",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "d1027-saas-1972-co-jp-archives-13219",
+"seat": "indoor_cond",
+"quote": "店内は11kg未満（超小型犬～中型犬）、原則1人1頭",
+"cond": "店内指定エリア・11kg未満",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "f1129-ks-village-sakura",
+"seat": "indoor_cond",
+"quote": "店内はペットカートまたはペットスリングを使用",
+"cond": "カート・スリングのみ",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "d1123-morningparkcafe-com",
+"seat": "terrace_only",
+"quote": "犬は店外の軒下にあるオープンエア席のみ",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "d1123-prtimes-jp-main-html-rd-p-000000003-000193895",
+"seat": "terrace_only",
+"quote": "犬はテラス席のみ可。大きさ・頭数は発表に記載なし",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "d1123-prtimes-jp-main-html-rd-p-000000001-000194727",
+"seat": "terrace_only",
+"quote": "犬は店外の椅子でのみ同伴可",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+},
+{
+"id": "d1126-pisola-mom-shop-chiba-park",
+"seat": "terrace_only",
+"quote": "テラス席に限り、犬のみ可",
+"cond": "",
+"cover": false,
+"cover_quote": ""
+}
+]

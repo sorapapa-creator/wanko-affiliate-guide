@@ -146,23 +146,25 @@ const shot = async (page, name, opts = {}) => { if (SHOTS) { fs.mkdirSync(SHOTS,
   await shot(page, "landing-first-view");
   await shot(page, "landing-full", { fullPage: true });
 
-  await test("最初の画面に、見出し・広告の明示・動画の話題・宿泊前チェックが入る", async () => {
+  await test("最初の画面に、見出し・広告の明示・動画の種類の絞り込み・動画の題 4 本以上が入る(宿泊前チェックはページ内にある)", async () => {
     const fold = await page.evaluate(() => {
       const vis = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight; };
       const ad = document.querySelector("[data-ad-notice]");
-      const topics = [...document.querySelectorAll("[data-track^='sns-topic-']")];
+      // 2026-12-31: 「最近の動画の話題」4 枚 → 「見た動画を選ぶ」の一覧(題を押すと関連ページと用品が開く)に変更
+      const rows = [...document.querySelectorAll(".sns-vlist > li:not([hidden]) summary")];
       return {
         h1: vis(document.querySelector("h1")),
         ad: vis(ad) && /広告/.test(ad.textContent), adH: ad ? Math.round(ad.getBoundingClientRect().height) : 0,
-        topics: topics.length, topicsVisible: topics.filter(vis).length,
-        check: vis(document.querySelector("[data-track='sns-stay-check']")),
+        rows: rows.length, rowsVisible: rows.filter(vis).length, chips: [...document.querySelectorAll(".sns-chips button")].every(vis),
+        check: !!document.querySelector("[data-track='sns-stay-check']"),
       };
     });
     assert.ok(fold.h1, "見出しが最初の画面にない");
     assert.ok(fold.ad, "広告の明示が最初の画面にない");
     assert.ok(fold.adH <= 64, `広告の明示が ${fold.adH}px の高さを取っている`);
-    assert.ok(fold.topics >= 4 && fold.topicsVisible === fold.topics, `動画の話題 ${fold.topicsVisible}/${fold.topics} 個しか最初の画面にない`);
-    assert.ok(fold.check, "宿泊前チェックへのボタンが最初の画面にない");
+    assert.ok(fold.chips, "動画の種類の絞り込みが最初の画面にない");
+    assert.ok(fold.rows >= 4 && fold.rowsVisible >= 4, `動画の題が ${fold.rowsVisible}/${fold.rows} 本しか最初の画面にない`);
+    assert.ok(fold.check, "宿泊前チェックへのボタンがページにない");
   });
 
   await test("広告の明示は 1 か所にまとまり、LinkSwitch の説明が残る", async () => {
@@ -214,6 +216,8 @@ const shot = async (page, name, opts = {}) => { if (SHOTS) { fs.mkdirSync(SHOTS,
       }
       await page.goto(base + LANDING);
       const sel = `a[href="${l.href.replace(/"/g, '\\"')}"]` + (l.track.startsWith("sns-") ? `[data-track="${l.track}"]` : "");
+      // 動画の一覧の中のリンクは、たたんだ行(details)と「ほかの動画も表示」の奥にあるので、開いてから押す
+      await page.evaluate(q => { const a = document.querySelector(q); const li = a && a.closest(".sns-vlist > li"); if (li) { li.hidden = false; li.querySelector("details").open = true; } }, sel);
       await page.locator(sel).first().scrollIntoViewIfNeeded();
       await page.tap(sel);
       const target = new URL(l.abs);
@@ -233,6 +237,42 @@ const shot = async (page, name, opts = {}) => { if (SHOTS) { fs.mkdirSync(SHOTS,
       if (of.scroll) notes.push(`記録: ${l.href} は横にはみ出す(${of.bad.join(",")})`);
     });
   }
+
+  // ---- 4) 見た動画を選ぶ: 絞り込み・続きの表示・動画ごとのリンク(?v=)・関連の用品
+  await test("動画の種類で絞り込め、「ほかの動画も表示」で残りが出る", async () => {
+    await page.goto(base + LANDING);
+    const total = await page.$$eval(".sns-vlist > li", ls => ls.length);
+    const first = await page.$$eval(".sns-vlist > li:not([hidden])", ls => ls.length);
+    assert.ok(total > first && first >= 4, `はじめの表示 ${first}/${total}`);
+    await page.tap("#sns-vmore");
+    assert.equal(await page.$$eval(".sns-vlist > li:not([hidden])", ls => ls.length), total, "全部は出ていない");
+    await page.tap(".sns-chips button[data-cat='stay']");
+    const cats = await page.$$eval(".sns-vlist > li:not([hidden])", ls => ls.map(l => l.dataset.cat));
+    assert.ok(cats.length >= 1 && cats.every(c => c === "stay"), `宿の紹介以外が出ている: ${cats}`);
+  });
+  await test("?v=<動画> で開くと、その動画が先頭で開き、関連ページ 1 つと関連の用品(広告の明示つき)が出る", async () => {
+    const keys = await page.$$eval(".sns-vlist > li", ls => ls.filter(l => l.querySelector(".sns-vgoods")).map(l => l.dataset.v));
+    const key = keys[keys.length - 1];   // いちばん古い動画(ふだんは「ほかの動画も表示」の奥)
+    await page.goto(base + LANDING + "?v=" + encodeURIComponent(key));
+    const r = await page.evaluate(() => {
+      const li = document.querySelector(".sns-vlist > li"); const d = li.querySelector("details");
+      const prods = [...li.querySelectorAll("a.sns-prod")];
+      return { v: li.dataset.v, open: d.open, hidden: li.hidden, main: li.querySelectorAll("a.sns-vmain").length,
+        prods: prods.map(a => ({ rel: a.rel, target: a.target, text: a.textContent, track: a.dataset.track, https: /^https:/.test(a.href) })),
+        tracks: [...document.querySelectorAll("main a[href]")].map(a => a.dataset.track || "") };
+    });
+    assert.equal(r.v, key); assert.ok(r.open && !r.hidden, "開いていない");
+    assert.equal(r.main, 1, "関連ページの主ボタンは 1 つ");
+    assert.ok(r.prods.length >= 1, "関連の用品が出ていない");
+    for (const p of r.prods) { assert.ok(p.https && p.target === "_blank"); assert.match(p.rel, /sponsored/); assert.match(p.rel, /noopener/); assert.match(p.text, /広告/); assert.match(p.text, /取得時/); }
+    assert.ok(r.tracks.every(t => /^sns-[a-z0-9-]+$/.test(t)), "data-track の形が違う");
+    assert.equal(new Set(r.tracks).size, r.tracks.length, "data-track が重複");
+    assert.deepEqual(await smallTargets(page), [], "44px 未満");
+    assert.deepEqual(await lowContrast(page), [], "コントラスト不足");
+    assert.deepEqual(await tinyText(page), [], "12px 未満の文字");
+    const of = await overflow(page); assert.ok(!of.scroll && !of.bad.length, `横はみ出し ${of.bad}`);
+    await shot(page, "landing-video-open");
+  });
 
   await test("ページの JS エラーなし", async () => { assert.deepEqual(errors, []); });
 

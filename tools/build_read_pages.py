@@ -133,7 +133,7 @@ def head(desc, date, st):
 NAV = ('<a class="skip" href="#content">本文へ</a><nav class="site-nav" aria-label="メインナビゲーション">'
        '<a class="brand" href="index.html"><img class="ui-icon" src="assets/icons/paw-print.svg" alt="" width="22" height="22">'
        '<span>わんことのじかん</span></a><div class="nav-links"><a href="route-planner/">旅行プラン</a>'
-       '<a href="dog-lodging-guide.html">泊まる</a><a href="east-japan-dog-trips.html">お出かけ</a>'
+       '<a href="dog-lodging-guide.html">泊まる</a><a href="east-japan-dog-trips.html">お出かけ</a><a href="cafes.html">カフェ</a>'
        '<a href="areas/">地域</a><a href="travel-gear.html">旅行用品</a><a href="goods.html">犬用品</a>'
        '<a href="wear.html">犬服</a><a href="food.html">主食</a><a href="search.html">検索</a></div></nav>')
 

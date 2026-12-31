@@ -107,3 +107,5 @@ article.trip > a, .facility-location a { min-height: 44px; box-sizing: border-bo
 #tdr-head { min-height: 2lh; }
 #tdr-list { min-height: 125px; }
 @media (max-width: 480px) { #tdr-list { min-height: 150px; } }
+/* 2026-12-31 メニューに「カフェ」を足して 10 項目になった。641px 以上では題と項目の文字を途中で折らず、入りきらない項目は次の行へ送る(768px で文字が縦に折れていた) */
+@media(min-width:641px){.site-nav{flex-wrap:wrap;row-gap:4px}.site-nav .brand{flex:0 0 auto;white-space:nowrap}.site-nav .nav-links{flex-wrap:wrap;justify-content:flex-end;row-gap:0}.site-nav .nav-links a{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}}

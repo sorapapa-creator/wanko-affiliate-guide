@@ -1,0 +1,610 @@
+{
+ "note": "SNS の着地ページ(from-sns.html)の「見た動画を選ぶ」の元データ。動画を投稿したら videos の先頭に 1 件足し、python3 tools/build_from_sns.py を実行する。key は動画ごとのリンク from-sns.html?v=<key> に使う。page は行き先(サイト内)、goods は関連の用品ページ(拡張子なし、無ければ null)。",
+ "goods_labels": {
+  "goods-calm-stay": "落ち着いて過ごすための用品",
+  "goods-toilet": "トイレ・衛生の用品",
+  "goods-training": "しつけ・ごほうびの用品",
+  "goods-play": "知育・留守番の用品",
+  "goods-walk": "散歩・お出かけの用品",
+  "goods-eating": "早食い・食べムラの用品",
+  "goods-hydration": "水分補給の用品",
+  "goods-cold": "寒さ対策の用品",
+  "wear-cold": "防寒ウェア",
+  "wear-manner": "マナーウェア",
+  "goods-coat": "被毛・皮膚のケア用品",
+  "goods-after-walk": "散歩後ケアの用品",
+  "goods-travel-prep": "旅行準備・車移動の用品",
+  "goods-feeding": "食器・給水の用品",
+  "goods-safety": "安全・迷子対策の用品"
+ },
+ "videos": [
+  {
+   "key": "wanko-1216-andwan",
+   "date": "2026-12-28",
+   "cat": "stay",
+   "title": "一緒に寝られるかな？(九十九里)",
+   "page": {
+    "href": "areas/chiba.html#andwan-kujukuri",
+    "label": "この宿の犬の条件を確かめる",
+    "sub": "添い寝・頭数・料金と、必要な証明書"
+   },
+   "goods": "goods-calm-stay"
+  },
+  {
+   "key": "wanko-1216-shirahama",
+   "date": "2026-12-27",
+   "cat": "stay",
+   "title": "海が見えるお部屋がいいな(南房総・白浜)",
+   "page": {
+    "href": "areas/chiba.html#c5-shirahama-ocean-resort",
+    "label": "この宿の犬の条件を確かめる",
+    "sub": "犬の料金・頭数と、部屋での過ごし方"
+   },
+   "goods": "goods-travel-prep"
+  },
+  {
+   "key": "wanko-1216-slowmountain",
+   "date": "2026-12-26",
+   "cat": "stay",
+   "title": "2頭いっしょに泊まれるかな？(成田)",
+   "page": {
+    "href": "areas/chiba.html#c12-rk-196737",
+    "label": "この宿の犬の条件を確かめる",
+    "sub": "頭数・体重と、必要な証明書"
+   },
+   "goods": "goods-travel-prep"
+  },
+  {
+   "key": "wanko-1216-kamogawa",
+   "date": "2026-12-22",
+   "cat": "stay",
+   "title": "いっしょにごはん食べられるかな？(鴨川)",
+   "page": {
+    "href": "areas/kamogawa.html",
+    "label": "鴨川で犬と泊まれる宿を、条件で見くらべる",
+    "sub": "食事の場所・頭数・料金"
+   },
+   "goods": "goods-calm-stay"
+  },
+  {
+   "key": "wanko-1216-azul",
+   "date": "2026-12-21",
+   "cat": "stay",
+   "title": "びびりだから専用ドッグランがいいな(南房総)",
+   "page": {
+    "href": "areas/chiba.html#b3-lodging-33",
+    "label": "この宿の犬の条件を確かめる",
+    "sub": "貸切ドッグランと、泊まれる部屋"
+   },
+   "goods": "goods-safety"
+  },
+  {
+   "key": "wanko-1212-wanpara",
+   "date": "2026-12-20",
+   "cat": "stay",
+   "title": "10kg の子はいくら？(伊豆高原)",
+   "page": {
+    "href": "#izu-large2",
+    "label": "犬の料金と条件を、下の表で確かめる",
+    "sub": "伊豆で大型犬 2 頭が泊まれる宿の表"
+   },
+   "goods": "goods-travel-prep"
+  },
+  {
+   "key": "remake-ungaiso-20261213",
+   "date": "2026-12-13",
+   "cat": "stay",
+   "title": "朝も夜もうちの子と部屋食(箱根・強羅)",
+   "page": {
+    "href": "areas/hakone.html",
+    "label": "箱根で犬と泊まれる宿を、条件で見くらべる",
+    "sub": "食事の場所・頭数・料金"
+   },
+   "goods": "goods-calm-stay"
+  },
+  {
+   "key": "remake-motherfarm-20261213",
+   "date": "2026-12-13",
+   "cat": "trip",
+   "title": "マザー牧場へ行く前に確かめる 5 つ",
+   "page": {
+    "href": "areas/chiba.html#outings",
+    "label": "千葉で犬と行けるおでかけ先を見る",
+    "sub": "ドッグラン・カフェ・牧場など"
+   },
+   "goods": "goods-walk"
+  },
+  {
+   "key": "remake-planner-intro-20261213",
+   "date": "2026-12-13",
+   "cat": "trip",
+   "title": "犬連れドライブ、どこで休憩する？",
+   "page": {
+    "href": "route-planner/",
+    "label": "出発時刻と休憩先を、旅行プランで作る",
+    "sub": "ドッグランのあるSA・PAでの休憩を計算"
+   },
+   "goods": "goods-travel-prep"
+  },
+  {
+   "key": "reward-choice",
+   "date": "2026-12-07",
+   "cat": "note",
+   "title": "ごほうびは好物ひとつ？ 何種類か交代？",
+   "page": {
+    "href": "goods-training.html",
+    "label": "しつけ・ごほうびの用品を見る",
+    "sub": "広告を含みます"
+   },
+   "goods": "goods-training"
+  },
+  {
+   "key": "nose-heat",
+   "date": "2026-12-04",
+   "cat": "note",
+   "title": "離れた所のぬくもりが分かる？",
+   "page": {
+    "href": "goods.html#concern-guide",
+    "label": "困りごとから用品を探す",
+    "sub": "広告を含みます"
+   },
+   "goods": null
+  },
+  {
+   "key": "crate-stop",
+   "date": "2026-12-03",
+   "cat": "note",
+   "title": "クレートの前で足が止まる",
+   "page": {
+    "href": "goods-travel-prep.html",
+    "label": "旅行準備・車移動の用品を見る",
+    "sub": "クレート・キャリーなど(広告を含みます)"
+   },
+   "goods": "goods-travel-prep"
+  },
+  {
+   "key": "cafe-settle",
+   "date": "2026-12-02",
+   "cat": "note",
+   "title": "カフェの席だと立ってしまう",
+   "page": {
+    "href": "cafes.html",
+    "label": "犬と行けるカフェ・レストランを、席の場所で探す",
+    "sub": "店内で一緒か、テラス席かで分けています"
+   },
+   "goods": "goods-calm-stay"
+  },
+  {
+   "key": "phone-cutin",
+   "date": "2026-12-01",
+   "cat": "note",
+   "title": "スマホを見ると寄ってくる",
+   "page": {
+    "href": "goods-play.html",
+    "label": "知育・留守番の用品を見る",
+    "sub": "広告を含みます"
+   },
+   "goods": "goods-play"
+  },
+  {
+   "key": "morning-light",
+   "date": "2026-11-29",
+   "cat": "note",
+   "title": "朝の散歩と、夜の眠り",
+   "page": {
+    "href": "goods-walk.html",
+    "label": "散歩・お出かけの用品を見る",
+    "sub": "広告を含みます"
+   },
+   "goods": "goods-walk"
+  },
+  {
+   "key": "curtain-hide",
+   "date": "2026-11-28",
+   "cat": "note",
+   "title": "カーテンの裏の犬。休憩？ 隠れた？",
+   "page": {
+    "href": "goods-calm-stay.html",
+    "label": "落ち着いて過ごすための用品を見る",
+    "sub": "広告を含みます"
+   },
+   "goods": "goods-calm-stay"
+  },
+  {
+   "key": "bath-escape",
+   "date": "2026-11-27",
+   "cat": "note",
+   "title": "タオルを持つと離れていく",
+   "page": {
+    "href": "goods-coat.html",
+    "label": "被毛・皮膚のケア用品を見る",
+    "sub": "シャンプー・ブラシなど(広告を含みます)"
+   },
+   "goods": "goods-coat"
+  },
+  {
+   "key": "harness-escape",
+   "date": "2026-11-26",
+   "cat": "note",
+   "title": "ハーネスを出すと、いなくなる",
+   "page": {
+    "href": "goods-walk.html",
+    "label": "散歩・お出かけの用品を見る",
+    "sub": "ハーネス・リードなど(広告を含みます)"
+   },
+   "goods": "goods-walk"
+  },
+  {
+   "key": "b10-shake",
+   "date": "2026-11-25",
+   "cat": "note",
+   "title": "濡れた体のブルブル",
+   "page": {
+    "href": "goods-after-walk.html",
+    "label": "散歩後ケア・雨や泥の汚れの用品を見る",
+    "sub": "広告を含みます"
+   },
+   "goods": "goods-after-walk"
+  },
+  {
+   "key": "b13-paw",
+   "date": "2026-11-24",
+   "cat": "note",
+   "title": "うちの子、右利き？ 左利き？",
+   "page": {
+    "href": "goods-play.html",
+    "label": "知育・留守番の用品を見る",
+    "sub": "広告を含みます"
+   },
+   "goods": "goods-play"
+  },
+  {
+   "key": "sleep-breath",
+   "date": "2026-11-23",
+   "cat": "note",
+   "title": "寝てる今、呼吸は 1 分に何回？",
+   "page": {
+    "href": "goods.html#concern-guide",
+    "label": "困りごとから用品を探す",
+    "sub": "広告を含みます"
+   },
+   "goods": null
+  },
+  {
+   "key": "teen-recall",
+   "date": "2026-11-22",
+   "cat": "note",
+   "title": "最近、呼んでも来ない",
+   "page": {
+    "href": "goods-training.html",
+    "label": "しつけ・ごほうびの用品を見る",
+    "sub": "広告を含みます"
+   },
+   "goods": "goods-training"
+  },
+  {
+   "key": "coldwalk-clothes",
+   "date": "2026-11-22",
+   "cat": "note",
+   "title": "服はイヤ。でも外は寒い",
+   "page": {
+    "href": "wear-cold.html",
+    "label": "防寒ウェアを、用途と実寸で比べる",
+    "sub": "広告を含みます"
+   },
+   "goods": "wear-cold"
+  },
+  {
+   "key": "steal-dark",
+   "date": "2026-11-21",
+   "cat": "note",
+   "title": "席を立ったすきに、盗み食い",
+   "page": {
+    "href": "goods-eating.html",
+    "label": "早食い・食べムラの用品を見る",
+    "sub": "広告を含みます"
+   },
+   "goods": "goods-eating"
+  },
+  {
+   "key": "big-small",
+   "date": "2026-11-21",
+   "cat": "note",
+   "title": "大きい犬と小さい犬、うなりやすさ",
+   "page": {
+    "href": "goods-training.html",
+    "label": "しつけ・ごほうびの用品を見る",
+    "sub": "広告を含みます"
+   },
+   "goods": "goods-training"
+  },
+  {
+   "key": "b11",
+   "date": "2026-11-18",
+   "cat": "note",
+   "title": "あなたが止まると、この子も止まる？",
+   "page": {
+    "href": "goods-walk.html",
+    "label": "散歩・お出かけの用品を見る",
+    "sub": "広告を含みます"
+   },
+   "goods": "goods-walk"
+  },
+  {
+   "key": "kando",
+   "date": "2026-11-17",
+   "cat": "stay",
+   "title": "伊豆高原の一棟貸し",
+   "page": {
+    "href": "#izu-large2",
+    "label": "犬の料金と条件を、下の表で確かめる",
+    "sub": "伊豆で大型犬 2 頭が泊まれる宿の表"
+   },
+   "goods": "goods-travel-prep"
+  },
+  {
+   "key": "a06",
+   "date": "2026-11-16",
+   "cat": "note",
+   "title": "おもちゃを持ってくるのに、離さない",
+   "page": {
+    "href": "goods-play.html",
+    "label": "知育・留守番の用品を見る",
+    "sub": "おもちゃなど(広告を含みます)"
+   },
+   "goods": "goods-play"
+  },
+  {
+   "key": "a08",
+   "date": "2026-11-14",
+   "cat": "note",
+   "title": "水を飲むたび、床がびしょびしょ",
+   "page": {
+    "href": "goods-feeding.html",
+    "label": "食器・給水の用品を見る",
+    "sub": "広告を含みます"
+   },
+   "goods": "goods-feeding"
+  },
+  {
+   "key": "b01",
+   "date": "2026-11-12",
+   "cat": "note",
+   "title": "ドッグランで、遊び？ 止めどき？",
+   "page": {
+    "href": "east-japan-dog-trips.html",
+    "label": "犬と行けるおでかけ先(ドッグランなど)を見る",
+    "sub": "地域と種類で絞り込めます"
+   },
+   "goods": "goods-safety"
+  },
+  {
+   "key": "a04-paw-wipe",
+   "date": "2026-11-11",
+   "cat": "note",
+   "title": "足拭きになると逃げちゃう",
+   "page": {
+    "href": "goods-after-walk.html",
+    "label": "散歩後ケア・雨や泥の汚れの用品を見る",
+    "sub": "広告を含みます"
+   },
+   "goods": "goods-after-walk"
+  },
+  {
+   "key": "a02",
+   "date": "2026-11-10",
+   "cat": "note",
+   "title": "数時間ぶりの再会、犬の「おかえり」",
+   "page": {
+    "href": "goods-play.html",
+    "label": "知育・留守番の用品を見る",
+    "sub": "広告を含みます"
+   },
+   "goods": "goods-play"
+  },
+  {
+   "key": "know17",
+   "date": "2026-11-05",
+   "cat": "note",
+   "title": "抜け毛がすごいのは、換毛期だから？",
+   "page": {
+    "href": "goods-coat.html",
+    "label": "被毛・皮膚のケア用品を見る",
+    "sub": "ブラシ・シャンプーなど(広告を含みます)"
+   },
+   "goods": "goods-coat"
+  },
+  {
+   "key": "know16",
+   "date": "2026-11-04",
+   "cat": "note",
+   "title": "散歩で何度もおしっこするのは？",
+   "page": {
+    "href": "wear-manner.html",
+    "label": "マナーウェアを見る",
+    "sub": "広告を含みます"
+   },
+   "goods": "wear-manner"
+  },
+  {
+   "key": "know15",
+   "date": "2026-11-03",
+   "cat": "note",
+   "title": "うんちを食べるのは、ごはんが足りないから？",
+   "page": {
+    "href": "goods-toilet.html",
+    "label": "トイレ・衛生の用品を見る",
+    "sub": "広告を含みます"
+   },
+   "goods": "goods-toilet"
+  },
+  {
+   "key": "know14",
+   "date": "2026-11-01",
+   "cat": "note",
+   "title": "しっぽを振っていたら、うれしい？",
+   "page": {
+    "href": "goods.html#concern-guide",
+    "label": "困りごとから用品を探す",
+    "sub": "広告を含みます"
+   },
+   "goods": null
+  },
+  {
+   "key": "know13",
+   "date": "2026-10-31",
+   "cat": "note",
+   "title": "震えているのは、寒い？ 怖い？",
+   "page": {
+    "href": "goods-cold.html",
+    "label": "寒さ対策の用品を見る",
+    "sub": "マット・ベッドなど(広告を含みます)"
+   },
+   "goods": "goods-cold"
+  },
+  {
+   "key": "know12",
+   "date": "2026-10-30",
+   "cat": "note",
+   "title": "唸るのは、反抗？",
+   "page": {
+    "href": "goods-training.html",
+    "label": "しつけ・ごほうびの用品を見る",
+    "sub": "広告を含みます"
+   },
+   "goods": "goods-training"
+  },
+  {
+   "key": "know11",
+   "date": "2026-10-29",
+   "cat": "note",
+   "title": "手や顔をなめるのは、愛情表現？",
+   "page": {
+    "href": "goods.html#concern-guide",
+    "label": "困りごとから用品を探す",
+    "sub": "広告を含みます"
+   },
+   "goods": null
+  },
+  {
+   "key": "know10",
+   "date": "2026-10-27",
+   "cat": "note",
+   "title": "水を飲まないのは、心配？",
+   "page": {
+    "href": "goods-hydration.html",
+    "label": "水分補給の用品を見る",
+    "sub": "広告を含みます"
+   },
+   "goods": "goods-hydration"
+  },
+  {
+   "key": "know09",
+   "date": "2026-10-26",
+   "cat": "note",
+   "title": "ほかの犬や人が苦手…うちの子だけ？",
+   "page": {
+    "href": "goods-training.html",
+    "label": "しつけ・ごほうびの用品を見る",
+    "sub": "広告を含みます"
+   },
+   "goods": "goods-training"
+  },
+  {
+   "key": "know08",
+   "date": "2026-10-25",
+   "cat": "note",
+   "title": "留守番で吠えるのは、寂しいから？",
+   "page": {
+    "href": "goods-play.html",
+    "label": "知育・留守番の用品を見る",
+    "sub": "広告を含みます"
+   },
+   "goods": "goods-play"
+  },
+  {
+   "key": "know07",
+   "date": "2026-10-24",
+   "cat": "note",
+   "title": "ごはんを食べないのは、わがまま？",
+   "page": {
+    "href": "food.html",
+    "label": "主食を、年齢と根拠で選ぶ",
+    "sub": "広告を含みます"
+   },
+   "goods": "goods-eating"
+  },
+  {
+   "key": "know06",
+   "date": "2026-10-22",
+   "cat": "note",
+   "title": "散歩で引っ張る・止まるのはなぜ？",
+   "page": {
+    "href": "goods-walk.html",
+    "label": "散歩・お出かけの用品を見る",
+    "sub": "ハーネス・リードなど(広告を含みます)"
+   },
+   "goods": "goods-walk"
+  },
+  {
+   "key": "know05",
+   "date": "2026-10-21",
+   "cat": "note",
+   "title": "甘噛みと、噛む前のサイン",
+   "page": {
+    "href": "goods-play.html",
+    "label": "知育・留守番の用品を見る",
+    "sub": "噛むおもちゃなど(広告を含みます)"
+   },
+   "goods": "goods-play"
+  },
+  {
+   "key": "know04",
+   "date": "2026-10-20",
+   "cat": "note",
+   "title": "吠える悩み 5 選",
+   "page": {
+    "href": "goods-training.html",
+    "label": "しつけ・ごほうびの用品を見る",
+    "sub": "広告を含みます"
+   },
+   "goods": "goods-training"
+  },
+  {
+   "key": "know03",
+   "date": "2026-10-19",
+   "cat": "note",
+   "title": "トイレの失敗 5 選",
+   "page": {
+    "href": "goods-toilet.html",
+    "label": "トイレ・衛生の用品を見る",
+    "sub": "広告を含みます"
+   },
+   "goods": "goods-toilet"
+  },
+  {
+   "key": "know02",
+   "date": "2026-10-18",
+   "cat": "note",
+   "title": "眠っているうちの子の不思議 5 選",
+   "page": {
+    "href": "goods-cold.html",
+    "label": "寒さ対策の用品(ベッド・マット)を見る",
+    "sub": "広告を含みます"
+   },
+   "goods": "goods-cold"
+  },
+  {
+   "key": "know01",
+   "date": "2026-10-17",
+   "cat": "note",
+   "title": "犬が怖がる、意外な音 5 選",
+   "page": {
+    "href": "goods-calm-stay.html",
+    "label": "落ち着いて過ごすための用品を見る",
+    "sub": "広告を含みます"
+   },
+   "goods": "goods-calm-stay"
+  }
+ ]
+}
