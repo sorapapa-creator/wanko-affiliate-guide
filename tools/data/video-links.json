@@ -19,6 +19,18 @@
  },
  "videos": [
   {
+   "key": "own-bonds-shirahama",
+   "date": "2026-12-31",
+   "cat": "stay",
+   "title": "犬と、1棟貸切のヴィラへ(南房総・白浜)",
+   "page": {
+    "href": "areas/minamiboso.html",
+    "label": "南房総で犬と泊まれる宿を、条件で見くらべる",
+    "sub": "貸切・頭数・料金"
+   },
+   "goods": "goods-travel-prep"
+  },
+  {
    "key": "wanko-1216-andwan",
    "date": "2026-12-28",
    "cat": "stay",
