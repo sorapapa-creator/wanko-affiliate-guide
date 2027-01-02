@@ -3711,13 +3711,13 @@
    "checked": "2026-10-07"
   },
   "c5-kukuru-cafe-dog-garden": {
-   "open": "11:00",
+   "open": "10:30",
    "close": "15:00",
-   "closed_days": "土曜・日曜",
-   "season": "L.O.14:30。運営者公式店舗案内を採用",
+   "closed_days": "日曜",
+   "season": "土曜と10:30〜11:00の利用は事前確認(公式の2つの案内で開店時刻と土曜の扱いが異なるため)",
    "dog_note": "",
-   "url": "https://www.doshin0707.com/service/kukuru-cafe",
-   "checked": "2026-10-07"
+   "url": "https://prtimes.jp/main/html/rd/p/000000001.000185375.html",
+   "checked": "2027-01-02"
   },
   "c5-forest-hills-nasu-dogpark": {
    "open": "09:00",
@@ -4080,13 +4080,13 @@
    "checked": "2026-10-07"
   },
   "c5-rotisserie-pyrenees-karuizawa": {
-   "open": "12:00",
-   "close": "21:30",
-   "closed_days": "月曜・火曜",
-   "season": "14:30〜17:00中休み",
+   "open": "11:30",
+   "close": "22:00",
+   "closed_days": "木曜",
+   "season": "15:00〜17:00は休業。2027年1/12〜2/19は工事のため休業、2/20再開予定。再開後も木曜定休。臨時営業の木曜あり",
    "dog_note": "",
-   "url": "http://karuizawa-primavera.jp/pyrenees",
-   "checked": "2026-10-07"
+   "url": "https://www.tablecheck.com/ja/karuizawa-pyrenees/reserve/message",
+   "checked": "2027-01-02"
   },
   "c5-mizu-no-ne-shimosuwa": {
    "open": "08:30",

@@ -1934,7 +1934,7 @@ function wankoStayCta(url) {
         else {
           // 3 段階を混ぜない: 施設は犬同伴可(掲載条件を確認済み)、客室・プランは pet / unknown(no は出さない)、空室は取得時点
           const pc = R.planCounts(h.plans, bk.dog); const petPlans = pc.petPlans; const unknown = pc.unknownPlans;  // 犬の大きさ・頭数が合わないプランは出さない
-          const status3 = `<ul class="vc-status3">${R.statusLines(pc, data.scanned_at).map((l) => `<li${l.warn ? ' class="warn"' : ""}><b>${esc(l.label)}:</b> ${esc(l.text)}</li>`).join("")}</ul>`;
+          const status3 = `<ul class="vc-status3">${R.statusLines(pc, data.scanned_at, place).map((l) => `<li${l.warn ? ' class="warn"' : ""}><b>${esc(l.label)}:</b> ${esc(l.text)}</li>`).join("")}</ul>`;
           const row = (p, kind, i) => `<li class="vc-plan${kind === "pet" ? " vc-pet" : ""}">${kind === "pet" ? '<span class="badge b-run">犬対応プラン</span>' : '<span class="badge">一般客室(犬同伴の可否は未確認)</span>'} <b>${yen(p.total)}</b><span class="note">(${adults}名1泊・楽天表示)</span><br><span class="note">${esc(p.plan || "")}${p.room ? ` ／ ${esc(p.room)}` : ""}</span><br>${p.url ? (i === 0
             ? `<a class="book-main" href="${esc(p.url)}" target="_blank" rel="noopener sponsored"><span class="book-main-label">広告｜楽天トラベルで空室・条件を確認</span><span class="book-main-cond">${esc(cond)}</span></a>`
             : `<a class="vc-book-alt" href="${esc(p.url)}" target="_blank" rel="noopener sponsored">広告｜このプランを楽天トラベルで確認</a>`) : ""}</li>`;  // 主ボタンは先頭のプランだけ(押す所を 1 つに)

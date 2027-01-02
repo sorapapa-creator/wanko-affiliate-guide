@@ -128,7 +128,7 @@
       const t = place ? dogFit(place, size, dogs) : { ng: false, notes: [] };
       if (t.ng) t.notes.forEach((s) => add(ng, `掲載情報に${s.replace(/の記載あり$/, "")}の記載`));
       if (ng.length) return { status: "ng", reasons: ng, ok, src };
-      add(check, r.mode === "manual" ? "公式の犬の条件が客室・棟・料金区分などで分かれるため、一律の上限として照合できません" : "公式に犬の大きさ・体重・頭数の一律の条件が見つかっていません");
+      add(check, r.check_reason ? r.check_reason : r.mode === "manual" ? "公式の犬の条件が客室・棟・料金区分などで分かれるため、一律の上限として照合できません" : "公式に犬の大きさ・体重・頭数の一律の条件が見つかっていません");
       t.notes.forEach((s) => add(check, s));
       return { status: "check", reasons: check, ok, src };
     }
@@ -218,13 +218,15 @@
 
   const fmtWhen = (iso) => (iso ? String(iso).replace("T", " ").slice(0, 16) : "");
   // 3 段階の状態を 1 行ずつ(体言止め)。{ label, text, warn } の配列。vacancy.js と planner.js が同じ文言で出す
-  const statusLines = (counts, scannedAt) => {
+  const statusLines = (counts, scannedAt, place) => {
+    const held = !!(place && place.acceptance_unconfirmed);  // 今も犬を受け入れているかを公式で確認できない宿(places.json の印)
     const c = counts || planCounts([]);
     const room = c.pet || c.unknown
       ? `犬対応プラン ${c.pet} 件 / 一般客室 ${c.unknown} 件(犬同伴の可否は未確認)${c.no ? `・ペット不可の記載 ${c.no} 件は非表示` : ""}${c.misfit ? `・犬の大きさ・頭数が合わない記載 ${c.misfit} 件は非表示` : ""}`
       : c.misfit ? `今回の犬の大きさ・頭数に合う空室なし(合わない記載 ${c.misfit} 件)` : "空室なし(ペット不可の記載のみ)";
     return [
-      { label: "施設", text: "犬同伴可(掲載条件を確認済み)", warn: false },
+      held ? { label: "施設", text: "今も犬を受け入れているかは公式で確認できません。予約前に宿へ確認", warn: true }
+        : { label: "施設", text: "犬同伴可(掲載条件を確認済み)", warn: false },
       { label: "客室・プラン", text: room, warn: c.onlyUnknown },
       { label: "空室", text: `楽天トラベル取得 ${fmtWhen(scannedAt)}・取得時点の情報。現在は予約先で確認`, warn: false },
     ];
